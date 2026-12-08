@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Atış Takip">
   <link rel="manifest" href="/atis-takip/manifest.json">
-<link rel="apple-touch-icon" href="icon-512.png?v=2">
+  <link rel="apple-touch-icon" href="icon-512.png?v=2">
   <title>Atış Takip ve Excel Veri İşleme Sistemi</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
@@ -27,7 +27,7 @@
       --text-ikincil: #6c757d;
     }
 
-- { box-sizing: border-box; }
+    * { box-sizing: border-box; }
 
     body {
       background-color: var(--bg-ana);
@@ -54,9 +54,9 @@
     .excel-karsilama-kart {
       background: #ffffff;
       border-radius: 14px;
-      max-width: 520px;
+      max-width: 580px;
       width: 100%;
-      padding: 28px 24px;
+      padding: 26px 22px;
       text-align: center;
       box-shadow: 0 12px 35px rgba(0,0,0,0.4);
     }
@@ -235,6 +235,7 @@
 
     .siradaki-grup-box { background: #fff; border: 1px dashed #6c757d; border-radius: 10px; font-size: 12px; }
     .arama-input-esnek { width: 100%; max-width: 280px; }
+    .excel-secim-checkbox { width: 19px; height: 19px; cursor: pointer; accent-color: #212529; flex-shrink: 0; }
 
     @media print {
       body, html { background: #fff !important; height: auto !important; overflow: visible !important; }
@@ -253,29 +254,33 @@
 
 <div id="zorunluExcelPerdesi">
   <div class="excel-karsilama-kart">
-    <div class="mb-3">
+    <div class="mb-2">
       <span class="badge bg-dark px-3 py-2 fs-6"><i class="bi bi-bullseye me-1"></i> ATIŞ TAKİP SİSTEMİ</span>
     </div>
-    <h4 class="fw-bold mb-2">Excel Dosyalarını Bağlayın ve Birleştirin</h4>
+    <h4 class="fw-bold mb-2">Excel Dosyalarını Yükleyin, Sıralayın ve Grup Seçin</h4>
     <p class="text-muted small mb-3">
-      İçinde <b>Kurs No</b> ve <b>Adı Soyadı</b> bulunan Excel dosyalarını yükleyin.<br>
-      <b>Ok butonlarıyla</b> Excel dosyalarının birleştirme sırasını istediğiniz gibi değiştirebilirsiniz.
+      İçinde <b>Kurs No</b> ve <b>Adı Soyadı</b> bulunan Excel dosyalarını toplu veya tek tek yükleyin.<br>
+      <b>Ok butonlarıyla</b> sırayı ayarlayın, <b>kutucuklarla</b> ilk atışa alacağınız dosyaları seçin; kalanlar beklemede kalır.
     </p>
 
     <div id="karsilamaYuklenenExcellerKutusu" class="text-start mb-3 p-2 bg-light border rounded" style="display:none;">
-      <div class="d-flex justify-content-between align-items-center mb-2 px-1">
-        <span class="fw-bold small text-dark"><i class="bi bi-list-ol me-1"></i> BİRLEŞTİRME SIRASI</span>
-        <span class="badge bg-dark" id="karsilamaToplamKayitRozet">0 KAYIT</span>
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 px-1 gap-1">
+        <span class="fw-bold small text-dark"><i class="bi bi-list-check me-1"></i> YÜKLENEN EXCELLER</span>
+        <div class="d-flex align-items-center gap-1">
+          <button type="button" onclick="tumExcelleriSecVeyaTemizle(true)" class="btn btn-outline-dark btn-sm py-0 px-2" style="font-size:11px; font-weight:700;">TÜMÜNÜ SEÇ</button>
+          <button type="button" onclick="tumExcelleriSecVeyaTemizle(false)" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:11px; font-weight:700;">SEÇİMİ TEMİZLE</button>
+          <span class="badge bg-dark" id="karsilamaToplamKayitRozet">0 SEÇİLİ</span>
+        </div>
       </div>
-      <div id="karsilamaExcelListesi" class="d-flex flex-column gap-1" style="max-height:190px; overflow-y:auto;"></div>
+      <div id="karsilamaExcelListesi" class="d-flex flex-column gap-1" style="max-height:220px; overflow-y:auto;"></div>
     </div>
 
     <div class="d-flex flex-column gap-2">
       <button type="button" id="btnKarsilamaExcelSec" onclick="excelDosyasiSecVeYukle('karsilama')" class="btn btn-gri btn-lg w-100 fw-bold py-3">
-        <i class="bi bi-file-earmark-excel me-2"></i> 1. EXCEL DOSYASINI SEÇ
+        <i class="bi bi-file-earmark-excel me-2"></i> EXCEL DOSYALARINI SEÇ
       </button>
       <button type="button" id="btnKarsilamaBirlestirBasla" onclick="karsilamaBirlestirVeBasla()" class="btn btn-success btn-lg w-100 fw-bold py-3" style="display:none;">
-        <i class="bi bi-check2-circle me-2"></i> BİRLEŞTİR VE SİSTEMİ AÇ
+        <i class="bi bi-check2-circle me-2"></i> SEÇİLİ EXCELLER İLE SİSTEMİ AÇ
       </button>
     </div>
 
@@ -355,7 +360,7 @@
                 <i class="bi bi-crosshair fs-5 text-secondary"></i>
               </div>
               <h6 class="fw-bold mb-1">Yeni Atış Başlat</h6>
-              <p class="text-muted small mb-0">Yeni atış faaliyeti oluşturun, silah türünü seçin, nezaretçileri ve atış yollarını planlayın.</p>
+              <p class="text-muted small mb-0">Yeni atış faaliyeti oluşturun veya beklemedeki Excel gruplarından seçip atışa alın.</p>
             </div>
             <button onclick="yeniFaaliyetSihirbaziAc()" class="btn btn-gri btn-sm w-100 fw-bold py-2">YENİ ATIŞ BAŞLAT</button>
           </div>
@@ -368,7 +373,7 @@
                 <i class="bi bi-people fs-5 text-secondary"></i>
               </div>
               <h6 class="fw-bold mb-1">Kursiyer</h6>
-              <p class="text-muted small mb-0">Birleştirilen Excel listesindeki personeli görüntüleyin, yeni Excel veya kursiyer ekleyin.</p>
+              <p class="text-muted small mb-0">Seçili Excel grubundaki personeli görüntüleyin, yeni Excel veya kursiyer ekleyin.</p>
             </div>
             <button onclick="sekmeAc('personel', document.querySelector('[data-sekme=personel]'))" class="btn btn-outline-dark btn-sm w-100 fw-bold py-2">KURSİYERLERİ AÇ</button>
           </div>
@@ -394,7 +399,7 @@
                 <i class="bi bi-trophy fs-5 text-secondary"></i>
               </div>
               <h6 class="fw-bold mb-1">Sonuçlar & Rapor</h6>
-              <p class="text-muted small mb-0">Sadece Excel'e işlenen güncel atış sonuçlarını ve katılım durumunu görüntüleyin.</p>
+              <p class="text-muted small mb-0">Tamamlanan tüm grupların birleşik atış sonuçlarını ve katılım durumunu görüntüleyin.</p>
             </div>
             <button onclick="sekmeAc('arsiv', document.querySelector('[data-sekme=arsiv]'))" class="btn btn-outline-dark btn-sm w-100 fw-bold py-2">SONUÇLARI GÖRÜNTÜLE</button>
           </div>
@@ -413,6 +418,16 @@
             <h5 class="fw-bold mt-2 mb-0 fs-6">Yeni Atış Faaliyeti Bilgileri</h5>
           </div>
           <span class="badge bg-secondary" id="yeniFaaliyetKodu">ATS-2026-0001</span>
+        </div>
+
+        <div class="p-2 mb-3 bg-light border rounded d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="small">
+            <span class="fw-bold text-dark"><i class="bi bi-layers-fill me-1"></i> ATIŞA ALINACAK EXCEL GRUBU:</span>
+            <span id="adim1SeciliExcelBilgi" class="fw-semibold text-muted">-</span>
+          </div>
+          <button type="button" onclick="excelGrupSecimModalAc()" class="btn btn-outline-dark btn-sm fw-bold">
+            <i class="bi bi-check2-square me-1"></i> EXCEL GRUBU SEÇ / DEĞİŞTİR
+          </button>
         </div>
 
         <div class="row g-3">
@@ -474,8 +489,11 @@
 
       <!-- ADIM 2: TOPLU YOKLAMA LİSTESİ -->
       <div id="atis-adim-2" class="custom-card" style="display:none;">
-        <div class="mb-3">
+        <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
           <button onclick="atisAdimGec(1)" class="btn btn-outline-dark btn-sm fw-bold px-3"><i class="bi bi-arrow-left me-1"></i> GERİ</button>
+          <button type="button" onclick="excelGrupSecimModalAc()" class="btn btn-outline-dark btn-sm fw-bold">
+            <i class="bi bi-check2-square me-1"></i> EXCEL GRUBUNU DEĞİŞTİR
+          </button>
         </div>
 
         <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3 gap-2">
@@ -483,7 +501,7 @@
             <span class="badge bg-secondary me-1">✓ FAALİYET</span>
             <span class="badge bg-dark me-1">2 TOPLU YOKLAMA</span>
             <span class="badge bg-secondary">3 NEZARETÇİLER</span>
-            <h5 class="fw-bold mt-2 mb-0 fs-6">Tüm Atıcılar Toplu Yoklama Listesi (<span id="adim2KisiSayisi">0</span> Kişi)</h5>
+            <h5 class="fw-bold mt-2 mb-0 fs-6">Seçili Grup Toplu Yoklama Listesi (<span id="adim2KisiSayisi">0</span> Kişi)</h5>
           </div>
           <div class="d-flex gap-2">
             <button onclick="tumuneYoklamaVer('GELDİ')" class="btn btn-outline-success btn-sm fw-bold">TÜMÜNE GELDİ</button>
@@ -491,7 +509,7 @@
           </div>
         </div>
 
-        <p class="small text-muted mb-3">BİRLEŞTİRİLEN EXCEL DOSYALARINDAKİ TÜM ATICILAR YÜKLENME SIRASINA GÖRE LİSTELENİR. KATILIM DURUMLARINI BELİRLEYİNİZ.</p>
+        <p class="small text-muted mb-3">SEÇİLİ EXCEL DOSYALARINDAKİ ATICILAR YÜKLENME SIRASINA GÖRE LİSTELENİR. KATILIM DURUMLARINI BELİRLEYİNİZ.</p>
         
         <div class="dgv-container mb-3" style="max-height: 380px;">
           <table class="dgv-table">
@@ -607,11 +625,16 @@
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div>
           <h4 class="fw-bold mb-0 fs-5">Kursiyer Personel Listesi</h4>
-          <small class="text-muted">Birleştirilen Excel listelerindeki personeli yüklenme sırasına göre görüntüleyin, yeni Excel veya kursiyer ekleyin.</small>
+          <small class="text-muted">Seçili Excel grubundaki personeli görüntüleyin, Excel grubunu değiştirin veya yeni Excel ekleyin.</small>
         </div>
-        <button type="button" onclick="excelDosyasiSecVeYukle('ekle')" class="btn btn-outline-dark btn-sm fw-bold px-3 py-2">
-          <i class="bi bi-file-earmark-plus me-1"></i> + EXCEL EKLE (SIRAYA BİRLEŞTİR)
-        </button>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" onclick="excelGrupSecimModalAc()" class="btn btn-outline-dark btn-sm fw-bold px-3 py-2">
+            <i class="bi bi-check2-square me-1"></i> EXCEL GRUBU SEÇ
+          </button>
+          <button type="button" onclick="excelDosyasiSecVeYukle('ekle')" class="btn btn-outline-dark btn-sm fw-bold px-3 py-2">
+            <i class="bi bi-file-earmark-plus me-1"></i> + EXCEL EKLE
+          </button>
+        </div>
       </div>
 
       <div class="custom-card mb-3">
@@ -656,7 +679,12 @@
 
       <div class="custom-card">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-          <h6 class="fw-bold mb-0">KURSİYER LİSTESİ (<span id="toplamPersonelSayisi">0</span> KAYIT)</h6>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <h6 class="fw-bold mb-0">SEÇİLİ GRUP KURSİYER LİSTESİ (<span id="toplamPersonelSayisi">0</span> KAYIT)</h6>
+            <button type="button" id="btnTumExcelGosterGizle" onclick="tumExcelGorunumuDegistir()" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:11px; font-weight:700;">
+              TÜM YÜKLENENLERİ GÖSTER
+            </button>
+          </div>
           <input type="text" id="tabloAramaInput" onkeyup="personelTablosunuCiz()" class="form-control form-control-sm arama-input-esnek" placeholder="KURS NO VEYA AD SOYAD ARA...">
         </div>
         <div class="dgv-container">
@@ -739,7 +767,7 @@
         <div class="d-flex align-items-center gap-2">
           <div>
             <h4 class="fw-bold mb-0 fs-5">Sonuçlar & Rapor</h4>
-            <small class="text-muted" id="muhimmatSarfOzet">Birleştirilen Excel'e işlenen güncel atış sonuçlarını ve katılım durumunu görüntüleyin.</small>
+            <small class="text-muted" id="muhimmatSarfOzet">Tamamlanan tüm Excel gruplarının birleşik atış sonuçlarını ve katılım durumunu görüntüleyin.</small>
           </div>
         </div>
       </div>
@@ -780,8 +808,8 @@
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div class="d-flex align-items-center gap-2">
           <div>
-            <h4 class="fw-bold mb-0 fs-5">Admin Paneli — Dosya, PDF Rapor ve Birlik Yönetimi</h4>
-            <small class="text-muted">Birleşik işlenmiş Excel indirme, sıraya yeni Excel ekleme, nezaretçi imzası ve PDF tutanak işlemleri burada toplanmıştır.</small>
+            <h4 class="fw-bold mb-0 fs-5">Admin Paneli — Dosya, Grup Seçimi, PDF Rapor ve Birlik Yönetimi</h4>
+            <small class="text-muted">Yüklenen Excel gruplarını seçme, sıralama, birleşik Excel indirme, nezaretçi imzası ve PDF tutanak işlemleri burada toplanmıştır.</small>
           </div>
         </div>
       </div>
@@ -789,15 +817,21 @@
       <div class="custom-card mb-3 border-dark">
         <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3 gap-2">
           <div>
-            <h6 class="fw-bold mb-0"><i class="bi bi-file-earmark-excel-fill text-success me-1"></i> Birleşik Excel Dosyası, Nezaretçi İmzası ve PDF Rapor İşlemleri</h6>
+            <h6 class="fw-bold mb-0"><i class="bi bi-file-earmark-excel-fill text-success me-1"></i> Yüklenen Excel Grupları, Nezaretçi İmzası ve PDF Rapor İşlemleri</h6>
             <small class="text-muted" id="adminBagliDosyaDetay">Orijinal Excel korunur; veriler uygulama yenilense bile otomatik kaydedilir.</small>
           </div>
           <span class="badge bg-success px-3 py-2" id="adminImzaDurumRozeti">İMZA DURUMU: BEKLİYOR</span>
         </div>
 
         <div id="adminBirlestirilenExcellerAlani" class="mb-3 p-2 bg-light border rounded" style="display:none;">
-          <div class="fw-bold small text-dark mb-2"><i class="bi bi-layers me-1"></i> BİRLEŞTİRİLEN EXCEL DOSYALARI (SIRAYI DÜZENLEYEBİLİRSİNİZ):</div>
-          <div id="adminBirlestirilenExcelListesi" class="d-flex flex-column gap-1"></div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-1">
+            <span class="fw-bold small text-dark"><i class="bi bi-layers me-1"></i> YÜKLENEN EXCEL DOSYALARI (KUTUCUKLA GRUP SEÇİN, OKLARLA SIRALAYIN):</span>
+            <div class="d-flex gap-1">
+              <button type="button" onclick="tumExcelleriSecVeyaTemizle(true)" class="btn btn-outline-dark btn-sm py-0 px-2" style="font-size:11px; font-weight:700;">TÜMÜNÜ SEÇ</button>
+              <button type="button" onclick="tumExcelleriSecVeyaTemizle(false)" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:11px; font-weight:700;">SEÇİMİ TEMİZLE</button>
+            </div>
+          </div>
+          <div id="adminBirlestirilenExcelListesi" class="d-flex flex-column gap-1" style="max-height:260px; overflow-y:auto;"></div>
         </div>
 
         <div class="row g-2">
@@ -808,7 +842,7 @@
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <button onclick="excelDosyasiSecVeYukle('ekle')" class="btn btn-outline-dark w-100 fw-bold py-2">
-              <i class="bi bi-file-earmark-plus me-1"></i> + EXCEL EKLE (BİRLEŞTİR)
+              <i class="bi bi-file-earmark-plus me-1"></i> + EXCEL EKLE (HAVUZA EKLE)
             </button>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
@@ -860,15 +894,49 @@
 </div>
 
 <!-- MODALLAR -->
+<!-- EXCEL GRUP SEÇİM VE SIRALAMA MODALI -->
+<div class="modal fade" id="excelGrupSecimModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title fw-bold"><i class="bi bi-layers-fill me-1"></i> ATIŞA ALINACAK EXCEL GRUPLARINI SEÇİN</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <small class="text-muted fw-semibold">
+            Atışa dahil edeceğiniz Excel dosyalarını işaretleyin ve oklarla sırasını düzenleyin. İşaretlenmeyen dosyalar beklemede kalır.
+          </small>
+          <div class="d-flex gap-1">
+            <button type="button" onclick="tumExcelleriSecVeyaTemizle(true)" class="btn btn-outline-dark btn-sm fw-bold">TÜMÜNÜ SEÇ</button>
+            <button type="button" onclick="tumExcelleriSecVeyaTemizle(false)" class="btn btn-outline-secondary btn-sm fw-bold">SEÇİMİ TEMİZLE</button>
+            <button type="button" onclick="excelDosyasiSecVeYukle('ekle')" class="btn btn-outline-dark btn-sm fw-bold">+ EXCEL EKLE</button>
+          </div>
+        </div>
+        <div class="alert alert-secondary py-2 px-3 small fw-bold mb-2" id="modalExcelSecimOzet">
+          0 EXCEL SEÇİLİ
+        </div>
+        <div id="modalExcelGrupListesi" class="d-flex flex-column gap-1"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">KAPAT</button>
+        <button type="button" onclick="excelGrupSeciminiOnayla()" class="btn btn-gri fw-bold px-4">
+          <i class="bi bi-check2-circle me-1"></i> SEÇİLİ GRUBU UYGULA
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal fade" id="topluRutbeModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title fw-bold">TÜM KURSİYERLERİN RÜTBESİNİ TOPLU DEĞİŞTİR</h5>
+        <h5 class="modal-title fw-bold">SEÇİLİ KURSİYERLERİN RÜTBESİNİ TOPLU DEĞİŞTİR</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        <p class="small text-muted mb-3">Bu işlem listedeki <b>tüm kursiyerlerin</b> rütbesini aynı anda seçtiğiniz yeni rütbe olarak güncelleyecektir.</p>
+        <p class="small text-muted mb-3">Bu işlem seçili gruptaki <b>tüm kursiyerlerin</b> rütbesini aynı anda seçtiğiniz yeni rütbe olarak güncelleyecektir.</p>
         <div class="mb-3">
           <label class="form-label small fw-bold">YENİ RÜTBE (SEÇİN VEYA YAZIN)</label>
           <input type="text" id="topluYeniRutbeInput" list="rutbeSecenekleri" class="form-control fw-bold" placeholder="YENİ RÜTBE GİRİNİZ">
@@ -936,12 +1004,12 @@
   <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title fw-bold"><i class="bi bi-list-check me-1"></i> ATIŞ LİSTESİ ÖN İZLEMESİ (SON KONTROL)</h5>
+        <h5 class="modal-title fw-bold"><i class="bi bi-list-check me-1"></i> SEÇİLİ GRUP ATIŞ ÖN İZLEMESİ (SON KONTROL)</h5>
       </div>
       <div class="modal-body">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <small class="text-muted fw-semibold">
-            Excel indirme adımına geçmeden önce tüm atış sonuçlarını kontrol ediniz. Yanlışlık varsa geriye dönebilir, doğruysa devam edebilirsiniz.
+            Bu gruptaki atış sonuçlarını kontrol ediniz. Yanlışlık varsa geriye dönebilir, doğruysa devam edebilirsiniz.
           </small>
           <div class="d-flex flex-wrap gap-2" id="atisOnIzlemeOzetRozetler"></div>
         </div>
@@ -981,16 +1049,16 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header bg-dark text-white">
-        <h5 class="modal-title fw-bold"><i class="bi bi-check-circle-fill text-success me-1"></i> TÜM ATIŞLAR TAMAMLANDI</h5>
+        <h5 class="modal-title fw-bold"><i class="bi bi-check-circle-fill text-success me-1"></i> SEÇİLİ GRUBUN ATIŞI TAMAMLANDI</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body text-center">
-        <p class="small text-muted mb-2">
-          Tüm atıcıların sonuçları Excel tablosuna işlendi.<br>
-          Lütfen <b>Nezaretçi İmzasını</b> atın (PDF çıktısında kullanılacaktır) ve isterseniz <b>Yeni İşlenmiş Excel</b> dosyasını indirin.
+        <p class="small text-muted mb-2" id="bitisModalAciklamaMetni">
+          Bu gruptaki atıcıların sonuçları işlendi ve koruma altına alındı.<br>
+          Beklemedeki diğer Excel gruplarına geçebilir veya birleşik Excel dosyasını indirebilirsiniz.
         </p>
         <div class="fw-bold small mb-1">NEZARETÇİ İMZASI</div>
-        <canvas id="bitisImzaCanvas" width="420" height="150" style="max-width:100%; border:2px dashed #6c757d; border-radius:8px; background:#fff; touch-action:none;"></canvas>
+        <canvas id="bitisImzaCanvas" width="420" height="140" style="max-width:100%; border:2px dashed #6c757d; border-radius:8px; background:#fff; touch-action:none;"></canvas>
         <div class="mt-2 d-flex justify-content-between align-items-center">
           <button type="button" onclick="bitisImzaTemizle()" class="btn btn-outline-secondary btn-sm">İMZAYI TEMİZLE</button>
           <button type="button" onclick="bitisImzaKaydet()" class="btn btn-outline-dark btn-sm fw-bold"><i class="bi bi-pen me-1"></i> İMZAYI KAYDET</button>
@@ -1000,11 +1068,14 @@
         </div>
       </div>
       <div class="modal-footer d-flex flex-column gap-2">
+        <button type="button" id="btnSonrakiExcelGrubuSec" onclick="sonrakiExcelGrubunaGecModaldan()" class="btn btn-success w-100 fw-bold py-2">
+          <i class="bi bi-arrow-right-circle me-1"></i> SONRAKİ EXCEL GRUBUNU SEÇ & YENİ ATIŞ BAŞLAT
+        </button>
         <button type="button" onclick="bitisImzaKaydetVeExcelIndir()" class="btn btn-gri w-100 fw-bold py-2">
-          <i class="bi bi-download me-1"></i> İMZAYI KAYDET & YENİ İŞLENMİŞ EXCEL İNDİR
+          <i class="bi bi-download me-1"></i> İMZAYI KAYDET & BİRLEŞİK EXCEL İNDİR
         </button>
         <button type="button" onclick="bitisModalKapatAdminGec()" class="btn btn-outline-secondary btn-sm w-100">
-          ŞİMDİ İNDİRME (DAHA SONRA ADMIN PANELİNDEN İNDİR)
+          ŞİMDİ İNDİRME (ADMIN PANELİNE GİT)
         </button>
       </div>
     </div>
@@ -1096,14 +1167,17 @@
   let yuklenenExcellerListesi = [];
   let excelYuklemeModu = "karsilama";
   let benzersizKayitSayac = 0;
+  let faaliyetSayac = 1;
   let kayitliImzaDataUrl = null;
   let aktifSekmeAdi = "anaekran";
   let aktifAtisAdimi = 1;
+  let tumExcelleriGoster = false;
 
   let birlikListesi = JSON.parse(localStorage.getItem(LS_KEY_BIRLIKLER) || "[]");
   let nezaretciListesi = JSON.parse(localStorage.getItem(LS_KEY_NEZARETCILER) || "[]");
 
   let excelTablosu = [];
+  let arsivlenmisAtisSonuclari = [];
 
   let aktifFaaliyet = {
     kod: "ATS-2026-0001",
@@ -1132,8 +1206,50 @@
 
   let seciliNezaretciId = null;
   let seciliSatirId = null;
+  let kayitZamanlayici = null;
+
+  function faaliyetKoduUret(numara) {
+    return `ATS-2026-${String(numara).padStart(4, '0')}`;
+  }
+
+  function aktifSeciliExcelIdSetiGetir() {
+    const set = new Set();
+    yuklenenExcellerListesi.forEach(ex => {
+      if (ex.secili !== false) set.add(ex.id);
+    });
+    return set;
+  }
+
+  function aktifGrupSatirlariniGetir() {
+    if (yuklenenExcellerListesi.length === 0) return excelTablosu;
+    const seciliSet = aktifSeciliExcelIdSetiGetir();
+    return excelTablosu.filter(k => seciliSet.has(k.kaynakExcelId) || k.kaynakExcelId === "manuel");
+  }
+
+  function tumIslenmisKayitlariGetir() {
+    const aktifGrup = aktifGrupSatirlariniGetir();
+    if (arsivlenmisAtisSonuclari.length === 0) {
+      return aktifGrup;
+    }
+    const aktifIslenmisVarMi = aktifGrup.some(k => (k.tarih && k.tarih.trim() !== "") || tamamlananKisiIdSet.has(String(k.id)));
+    if (!aktifIslenmisVarMi) {
+      return [...arsivlenmisAtisSonuclari];
+    }
+    return [...arsivlenmisAtisSonuclari, ...aktifGrup];
+  }
+
+  function oturumDurumunuGecikmeliKaydet() {
+    if (kayitZamanlayici) clearTimeout(kayitZamanlayici);
+    kayitZamanlayici = setTimeout(() => {
+      oturumDurumunuKaydet();
+    }, 300);
+  }
 
   function oturumDurumunuKaydet() {
+    if (kayitZamanlayici) {
+      clearTimeout(kayitZamanlayici);
+      kayitZamanlayici = null;
+    }
     try {
       if (!excelTablosu || excelTablosu.length === 0) return;
       if (document.getElementById('atis-adim-1') && document.getElementById('atis-adim-1').style.display !== 'none') {
@@ -1151,13 +1267,17 @@
         if (fHedefEl) aktifFaaliyet.hedefSayisi = Math.max(1, Number(fHedefEl.value) || 1);
       }
 
+      const sinirliYigin = siraGecmisYigini.slice(-15);
+
       const kayitPaketi = {
         bagliExcelDosyaAdi,
         yuklenenExcellerListesi,
+        faaliyetSayac,
         kayitliImzaDataUrl,
         aktifSekmeAdi,
         aktifAtisAdimi,
         excelTablosu,
+        arsivlenmisAtisSonuclari,
         aktifFaaliyet,
         yolAyarlari,
         atisKuyrugu,
@@ -1165,7 +1285,7 @@
         aktifYollar,
         atisBasladiMi,
         bitenSayisi,
-        siraGecmisYigini,
+        siraGecmisYigini: sinirliYigin,
         tamamlananKisiIds: Array.from(tamamlananKisiIdSet),
         atisVerisiKorumaMap
       };
@@ -1184,12 +1304,18 @@
 
       bagliExcelDosyaAdi = veri.bagliExcelDosyaAdi || "KAYITLI_OTURUM.XLSX";
       yuklenenExcellerListesi = Array.isArray(veri.yuklenenExcellerListesi) && veri.yuklenenExcellerListesi.length > 0
-        ? veri.yuklenenExcellerListesi
-        : [{ id: "excel_1", dosyaAdi: bagliExcelDosyaAdi, kayitSayisi: veri.excelTablosu.length }];
+        ? veri.yuklenenExcellerListesi.map(ex => ({
+            ...ex,
+            secili: ex.secili !== undefined ? Boolean(ex.secili) : true,
+            tamamlandi: Boolean(ex.tamamlandi)
+          }))
+        : [{ id: "excel_1", dosyaAdi: bagliExcelDosyaAdi, kayitSayisi: veri.excelTablosu.length, secili: true, tamamlandi: false }];
+      faaliyetSayac = Number(veri.faaliyetSayac) || 1;
       kayitliImzaDataUrl = veri.kayitliImzaDataUrl || null;
       aktifSekmeAdi = veri.aktifSekmeAdi || "anaekran";
       aktifAtisAdimi = Number(veri.aktifAtisAdimi) || 1;
       excelTablosu = veri.excelTablosu || [];
+      arsivlenmisAtisSonuclari = Array.isArray(veri.arsivlenmisAtisSonuclari) ? veri.arsivlenmisAtisSonuclari : [];
       aktifFaaliyet = { ...aktifFaaliyet, ...(veri.aktifFaaliyet || {}) };
       yolAyarlari = veri.yolAyarlari || {};
       atisKuyrugu = veri.atisKuyrugu || [];
@@ -1203,9 +1329,10 @@
 
       document.getElementById('zorunluExcelPerdesi').style.display = 'none';
       baglantiDurumunuGuncelle(bagliExcelDosyaAdi);
+      aktifExcelGrupBilgisiniGuncelle();
 
       selectListeleriniDoldur();
-      document.getElementById('yeniFaaliyetKodu').innerText = aktifFaaliyet.kod || "ATS-2026-0001";
+      document.getElementById('yeniFaaliyetKodu').innerText = aktifFaaliyet.kod || faaliyetKoduUret(faaliyetSayac);
       document.getElementById('fAdi').value = buyukHarfTr(aktifFaaliyet.adi || "");
       if (aktifFaaliyet.birlik) document.getElementById('fBirlikSelect').value = aktifFaaliyet.birlik;
       document.getElementById('fMermi').value = aktifFaaliyet.mermi || 3;
@@ -1279,10 +1406,13 @@
     bagliExcelDosyaAdi = "";
     yuklenenExcellerListesi = [];
     excelYuklemeModu = "karsilama";
+    faaliyetSayac = 1;
     kayitliImzaDataUrl = null;
     aktifSekmeAdi = "anaekran";
     aktifAtisAdimi = 1;
+    tumExcelleriGoster = false;
     excelTablosu = [];
+    arsivlenmisAtisSonuclari = [];
     yolAyarlari = {};
     atisKuyrugu = [];
     siraNumarasi = 1;
@@ -1312,6 +1442,7 @@
     const gizliInput = document.getElementById('gizliExcelInput');
     if (gizliInput) gizliInput.value = "";
 
+    document.getElementById('yeniFaaliyetKodu').innerText = "ATS-2026-0001";
     document.getElementById('fAdi').value = "";
     document.getElementById('fMermi').value = 3;
     document.getElementById('fGorevIfaSiniri').value = 3;
@@ -1359,6 +1490,87 @@
 
   function devamEdenAtisVarMi() {
     return aktifYollar.length > 0 || atisKuyrugu.length > 0 || bitenSayisi > 0 || tamamlananKisiIdSet.size > 0;
+  }
+
+  function aktifIslenmisVerileriArsiveKoru() {
+    const aktifGrup = aktifGrupSatirlariniGetir();
+    const islenmisSatirlar = aktifGrup.filter(k =>
+      tamamlananKisiIdSet.has(String(k.id)) || (k.tarih && String(k.tarih).trim() !== "")
+    );
+    if (islenmisSatirlar.length === 0) return 0;
+
+    islenmisSatirlar.forEach(satir => {
+      const kopya = JSON.parse(JSON.stringify(satir));
+      kopya.arsivId = `arsiv_${Date.now()}_${++benzersizKayitSayac}_${Math.random().toString(36).slice(2, 6)}`;
+      kopya.faaliyetAdi = kopya.faaliyetAdi || aktifFaaliyet.adi || "TEMEL ATIŞ EĞİTİMİ";
+      kopya.tabur = kopya.tabur || aktifFaaliyet.birlik || "1.TABUR";
+      kopya.silah = kopya.silah || aktifFaaliyet.silah || "TÜFEK";
+      arsivlenmisAtisSonuclari.push(kopya);
+    });
+
+    return islenmisSatirlar.length;
+  }
+
+  function tamamlananGrubuArsivleVeSifirla() {
+    aktifIslenmisVerileriArsiveKoru();
+
+    const seciliSet = aktifSeciliExcelIdSetiGetir();
+    yuklenenExcellerListesi.forEach(ex => {
+      if (seciliSet.has(ex.id)) {
+        ex.tamamlandi = true;
+        ex.secili = false;
+      }
+    });
+
+    excelTablosu.forEach(p => {
+      if (seciliSet.has(p.kaynakExcelId) || p.kaynakExcelId === "manuel") {
+        p.fisekSayisi = 0;
+        p.isabetliAtis = 0;
+        p.puanSonucu = null;
+        p.gorevIfa = "-";
+        p.yoklamaDurumu = "GELDİ";
+        p.tarih = "";
+        p.nezaretci = "";
+      }
+    });
+
+    atisKuyrugu = [];
+    aktifYollar = [];
+    siraNumarasi = 1;
+    bitenSayisi = 0;
+    atisBasladiMi = false;
+    siraGecmisYigini = [];
+    tamamlananKisiIdSet = new Set();
+    atisVerisiKorumaMap = {};
+
+    faaliyetSayac++;
+    aktifFaaliyet.kod = faaliyetKoduUret(faaliyetSayac);
+    aktifFaaliyet.adi = "";
+    aktifFaaliyet.baslamaZamani = "";
+    document.getElementById('yeniFaaliyetKodu').innerText = aktifFaaliyet.kod;
+    document.getElementById('fAdi').value = "";
+
+    const beklemedekiler = yuklenenExcellerListesi.filter(ex => !ex.tamamlandi);
+    if (beklemedekiler.length > 0 && beklemedekiler.length <= 4) {
+      beklemedekiler.forEach(ex => { ex.secili = true; });
+    }
+
+    baglantiDurumunuGuncelle(bagliExcelDosyaAdi);
+    aktifExcelGrupBilgisiniGuncelle();
+    tabloVeDurumGuncelle();
+  }
+
+  function sonrakiExcelGrubunaGecModaldan() {
+    const bitisModal = bootstrap.Modal.getInstance(document.getElementById('atisBitisVeImzaModal'));
+    if (bitisModal) bitisModal.hide();
+
+    tamamlananGrubuArsivleVeSifirla();
+    sekmeAc('atis', document.querySelector('[data-sekme=atis]'));
+    atisAdimGec(1);
+
+    setTimeout(() => {
+      excelGrupSecimModalAc();
+    }, 220);
   }
 
   function kisiAtisVerisiniKaydet(item) {
@@ -1431,9 +1643,10 @@
     const yolAdedi = aktifYolListesi.length;
     const varsayilanNezaretci = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
     const tarihSaat = cihazSaatiniAl();
+    const aktifGrup = aktifGrupSatirlariniGetir();
 
     const yeniKuyruk = [];
-    excelTablosu.forEach((p, idx) => {
+    aktifGrup.forEach((p, idx) => {
       const kisiIdStr = String(p.id);
       const durum = buyukHarfTr(p.yoklamaDurumu || "GELDİ");
       const atananYol = aktifYolListesi[idx % Math.max(1, yolAdedi)];
@@ -1592,7 +1805,7 @@
     } else {
       aktifFaaliyet.fisekPuanHaritasi[fisekNo] = Number(rakam);
     }
-    oturumDurumunuKaydet();
+    oturumDurumunuGecikmeliKaydet();
   }
 
   function fisekPuanHaritasiAktifMi() {
@@ -1629,8 +1842,32 @@
     return new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   }
 
+  function aktifExcelGrupBilgisiniGuncelle() {
+    const seciliExceller = yuklenenExcellerListesi.filter(ex => ex.secili !== false);
+    const aktifGrup = aktifGrupSatirlariniGetir();
+    const bekleyenExcelSayisi = yuklenenExcellerListesi.filter(ex => ex.secili === false && !ex.tamamlandi).length;
+    const tamamlananExcelSayisi = yuklenenExcellerListesi.filter(ex => ex.tamamlandi).length;
+
+    const bilgiEl = document.getElementById('adim1SeciliExcelBilgi');
+    if (bilgiEl) {
+      if (yuklenenExcellerListesi.length === 0) {
+        bilgiEl.innerText = "HENÜZ EXCEL YÜKLENMEDİ";
+      } else {
+        const adlar = seciliExceller.map(e => e.dosyaAdi).join(', ');
+        let ekDurum = "";
+        if (bekleyenExcelSayisi > 0) ekDurum += ` • ${bekleyenExcelSayisi} EXCEL BEKLEMEDE`;
+        if (tamamlananExcelSayisi > 0) ekDurum += ` • ${tamamlananExcelSayisi} EXCEL TAMAMLANDI`;
+        bilgiEl.innerHTML = `<span class="text-dark fw-bold">${seciliExceller.length} / ${yuklenenExcellerListesi.length} EXCEL SEÇİLİ (${aktifGrup.length} KİŞİ)</span> [${adlar || "-"}]${ekDurum}`;
+      }
+    }
+  }
+
   function ekranSayaclariniGuncelle() {
-    document.getElementById('anaEkranKayitRozeti').innerText = `${excelTablosu.length} KAYIT YÜKLÜ`;
+    const aktifGrup = aktifGrupSatirlariniGetir();
+    const seciliSayisi = yuklenenExcellerListesi.filter(ex => ex.secili !== false).length;
+    document.getElementById('anaEkranKayitRozeti').innerText = yuklenenExcellerListesi.length > 1
+      ? `${aktifGrup.length} SEÇİLİ (${seciliSayisi}/${yuklenenExcellerListesi.length} EXCEL)`
+      : `${aktifGrup.length} KAYIT YÜKLÜ`;
     document.getElementById('anaEkranNezaretciRozeti').innerText = `${nezaretciListesi.length} NEZARETÇİ`;
 
     const imzaRozet = document.getElementById('adminImzaDurumRozeti');
@@ -1647,8 +1884,9 @@
     const kart = document.getElementById('devamEdenAtisKarti');
     if (atisKuyrugu.length > 0 || aktifYollar.some(y => y.kisi !== null)) {
       kart.style.setProperty('display', 'flex', 'important');
-      document.getElementById('devamFaaliyetAdi').innerText = buyukHarfTr(aktifFaaliyet.adi);
-      document.getElementById('devamFaaliyetDetay').innerText = `${aktifFaaliyet.kod} • ${aktifFaaliyet.silah} • ${aktifFaaliyet.hedefTuru} • ${atisKuyrugu.length} ATICI • ${siraNumarasi}. SIRA`;
+      document.getElementById('devamFaaliyetAdi').innerText = buyukHarfTr(aktifFaaliyet.adi || "İSİMSİZ FAALİYET");
+      const arsivNotu = arsivlenmisAtisSonuclari.length > 0 ? ` • ${arsivlenmisAtisSonuclari.length} ÖNCEKİ KAYIT KORUNUYOR` : "";
+      document.getElementById('devamFaaliyetDetay').innerText = `${aktifFaaliyet.kod} • ${aktifFaaliyet.silah} • ${aktifFaaliyet.hedefTuru} • ${atisKuyrugu.length} ATICI • ${siraNumarasi}. SIRA${arsivNotu}`;
     } else {
       kart.style.setProperty('display', 'none', 'important');
     }
@@ -1748,6 +1986,124 @@
     return sonuc;
   }
 
+  function excelDurumRozetiHtml(ex) {
+    if (ex.secili !== false) {
+      return `<span class="badge bg-dark">SEÇİLİ</span>`;
+    }
+    if (ex.tamamlandi) {
+      return `<span class="badge bg-success">TAMAMLANDI ✓</span>`;
+    }
+    return `<span class="badge bg-secondary">BEKLEMEDE</span>`;
+  }
+
+  function excelListesiSatirHtmlOlustur(ex, idx, toplamAdet, kaldirButonuGoster) {
+    const seciliMi = ex.secili !== false;
+    return `
+      <div class="d-flex justify-content-between align-items-center ${seciliMi ? 'bg-white border-dark' : 'bg-light opacity-75'} border rounded px-2 py-2 gap-2">
+        <div class="d-flex align-items-center gap-2 text-truncate" style="min-width:0;">
+          <input type="checkbox" class="excel-secim-checkbox" ${seciliMi ? 'checked' : ''} onchange="yuklenenExcelSecimDegistir('${ex.id}', this.checked)" title="Atışa Dahil Et / Beklet">
+          <span class="badge bg-dark flex-shrink-0">${idx + 1}.</span>
+          <span class="fw-bold small text-truncate" title="${buyukHarfTr(ex.dosyaAdi)}">${buyukHarfTr(ex.dosyaAdi)}</span>
+        </div>
+        <div class="d-flex align-items-center gap-1 flex-shrink-0">
+          ${excelDurumRozetiHtml(ex)}
+          <span class="badge bg-secondary">${ex.kayitSayisi}</span>
+          <button type="button" onclick="yuklenenExcelSiraDegistir(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="btn btn-outline-dark btn-sm py-0 px-2" title="Yukarı Taşı">
+            <i class="bi bi-arrow-up"></i>
+          </button>
+          <button type="button" onclick="yuklenenExcelSiraDegistir(${idx}, 1)" ${idx === toplamAdet - 1 ? 'disabled' : ''} class="btn btn-outline-dark btn-sm py-0 px-2" title="Aşağı Taşı">
+            <i class="bi bi-arrow-down"></i>
+          </button>
+          ${kaldirButonuGoster ? `
+            <button type="button" onclick="yuklenenExcelKaldir('${ex.id}')" class="btn btn-outline-danger btn-sm py-0 px-2" title="Listeden Çıkar">
+              <i class="bi bi-x-lg"></i>
+            </button>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function yuklenenExcelSecimDegistir(excelId, seciliMi) {
+    const ex = yuklenenExcellerListesi.find(item => item.id === excelId);
+    if (!ex) return;
+    ex.secili = Boolean(seciliMi);
+
+    karsilamaExcelListesiniCiz();
+    excelGrupSecimModalListesiniCiz();
+    aktifExcelGrupBilgisiniGuncelle();
+
+    if (document.getElementById('zorunluExcelPerdesi').style.display === 'none') {
+      baglantiDurumunuGuncelle(bagliExcelDosyaAdi);
+      tabloVeDurumGuncelle();
+      if (document.getElementById('atis-adim-2').style.display === 'block') {
+        topluYoklamaListesiniCiz();
+      }
+    }
+  }
+
+  function tumExcelleriSecVeyaTemizle(seciliMi) {
+    yuklenenExcellerListesi.forEach(ex => {
+      ex.secili = Boolean(seciliMi);
+    });
+    karsilamaExcelListesiniCiz();
+    excelGrupSecimModalListesiniCiz();
+    aktifExcelGrupBilgisiniGuncelle();
+
+    if (document.getElementById('zorunluExcelPerdesi').style.display === 'none') {
+      baglantiDurumunuGuncelle(bagliExcelDosyaAdi);
+      tabloVeDurumGuncelle();
+      if (document.getElementById('atis-adim-2').style.display === 'block') {
+        topluYoklamaListesiniCiz();
+      }
+    }
+  }
+
+  function excelGrupSecimModalAc() {
+    excelGrupSecimModalListesiniCiz();
+    new bootstrap.Modal(document.getElementById('excelGrupSecimModal')).show();
+  }
+
+  function excelGrupSecimModalListesiniCiz() {
+    const listeEl = document.getElementById('modalExcelGrupListesi');
+    const ozetEl = document.getElementById('modalExcelSecimOzet');
+    if (!listeEl) return;
+
+    const seciliExceller = yuklenenExcellerListesi.filter(ex => ex.secili !== false);
+    const aktifGrup = aktifGrupSatirlariniGetir();
+    const bekleyenSayisi = yuklenenExcellerListesi.filter(ex => ex.secili === false && !ex.tamamlandi).length;
+    const tamamlananSayisi = yuklenenExcellerListesi.filter(ex => ex.tamamlandi).length;
+
+    if (ozetEl) {
+      ozetEl.innerText = `SEÇİLİ: ${seciliExceller.length} EXCEL (${aktifGrup.length} KİŞİ) • BEKLEMEDE: ${bekleyenSayisi} EXCEL • TAMAMLANAN: ${tamamlananSayisi} EXCEL`;
+    }
+
+    listeEl.innerHTML = yuklenenExcellerListesi.length === 0
+      ? `<div class="text-center text-muted py-3">HENÜZ EXCEL DOSYASI YÜKLENMEDİ.</div>`
+      : yuklenenExcellerListesi.map((ex, i) => excelListesiSatirHtmlOlustur(ex, i, yuklenenExcellerListesi.length, yuklenenExcellerListesi.length > 1)).join('');
+  }
+
+  function excelGrupSeciminiOnayla() {
+    const seciliSayisi = yuklenenExcellerListesi.filter(ex => ex.secili !== false).length;
+    if (seciliSayisi === 0) {
+      alert("LÜTFEN EN AZ 1 EXCEL DOSYASI SEÇİN!");
+      return;
+    }
+
+    const modalEl = document.getElementById('excelGrupSecimModal');
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    if (modal) modal.hide();
+
+    if (devamEdenAtisVarMi()) {
+      mevcutAtisiSenkronizeEtVeDevamEt();
+    } else {
+      baglantiDurumunuGuncelle(bagliExcelDosyaAdi);
+      aktifExcelGrupBilgisiniGuncelle();
+      tabloVeDurumGuncelle();
+      if (document.getElementById('atis-adim-2').style.display === 'block') {
+        topluYoklamaListesiniCiz();
+      }
+    }
+  }
+
   function karsilamaExcelListesiniCiz() {
     const kutu = document.getElementById('karsilamaYuklenenExcellerKutusu');
     const listeEl = document.getElementById('karsilamaExcelListesi');
@@ -1761,48 +2117,33 @@
       kutu.style.display = 'none';
       if (btnSec) {
         btnSec.className = "btn btn-gri btn-lg w-100 fw-bold py-3";
-        btnSec.innerHTML = `<i class="bi bi-file-earmark-excel me-2"></i> 1. EXCEL DOSYASINI SEÇ`;
+        btnSec.innerHTML = `<i class="bi bi-file-earmark-excel me-2"></i> EXCEL DOSYALARINI SEÇ`;
       }
       if (btnBasla) btnBasla.style.display = 'none';
       return;
     }
 
     kutu.style.display = 'block';
-    const sonrakiSira = yuklenenExcellerListesi.length + 1;
+    const seciliExceller = yuklenenExcellerListesi.filter(ex => ex.secili !== false);
+    const seciliKayitSayisi = aktifGrupSatirlariniGetir().length;
+    const beklemedeSayisi = yuklenenExcellerListesi.length - seciliExceller.length;
+
     if (btnSec) {
       btnSec.className = "btn btn-outline-dark fw-bold py-2 w-100";
-      btnSec.innerHTML = `<i class="bi bi-file-earmark-plus me-2"></i> + ${sonrakiSira}. EXCEL DOSYASINI EKLE`;
+      btnSec.innerHTML = `<i class="bi bi-file-earmark-plus me-2"></i> + DAHA FAZLA EXCEL EKLE (TOPLAM ${yuklenenExcellerListesi.length} DOSYA)`;
     }
     if (btnBasla) {
       btnBasla.style.display = 'block';
-      btnBasla.innerHTML = yuklenenExcellerListesi.length === 1
-        ? `<i class="bi bi-check2-circle me-2"></i> BU EXCEL İLE SİSTEMİ AÇ (${excelTablosu.length} KAYIT)`
-        : `<i class="bi bi-check2-circle me-2"></i> ${yuklenenExcellerListesi.length} EXCEL'İ BİRLEŞTİR VE AÇ (${excelTablosu.length} KAYIT)`;
+      const beklemeNotu = beklemedeSayisi > 0 ? ` • ${beklemedeSayisi} BEKLEMEDE` : "";
+      btnBasla.innerHTML = `<i class="bi bi-check2-circle me-2"></i> SEÇİLİ ${seciliExceller.length} EXCEL İLE SİSTEMİ AÇ (${seciliKayitSayisi} KİŞİ${beklemeNotu})`;
     }
     if (toplamRozet) {
-      toplamRozet.innerText = `${excelTablosu.length} KAYIT`;
+      toplamRozet.innerText = `${seciliExceller.length}/${yuklenenExcellerListesi.length} SEÇİLİ (${seciliKayitSayisi} KİŞİ)`;
     }
 
-    listeEl.innerHTML = yuklenenExcellerListesi.map((ex, idx) => `
-      <div class="d-flex justify-content-between align-items-center bg-white border rounded px-2 py-2 gap-2">
-        <div class="d-flex align-items-center gap-2 text-truncate" style="min-width:0;">
-          <span class="badge bg-dark flex-shrink-0">${idx + 1}. SIRA</span>
-          <span class="fw-bold small text-truncate" title="${buyukHarfTr(ex.dosyaAdi)}">${buyukHarfTr(ex.dosyaAdi)}</span>
-        </div>
-        <div class="d-flex align-items-center gap-1 flex-shrink-0">
-          <span class="badge bg-secondary me-1">${ex.kayitSayisi} KİŞİ</span>
-          <button type="button" onclick="yuklenenExcelSiraDegistir(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="btn btn-outline-dark btn-sm py-0 px-2" title="Yukarı Taşı">
-            <i class="bi bi-arrow-up"></i>
-          </button>
-          <button type="button" onclick="yuklenenExcelSiraDegistir(${idx}, 1)" ${idx === yuklenenExcellerListesi.length - 1 ? 'disabled' : ''} class="btn btn-outline-dark btn-sm py-0 px-2" title="Aşağı Taşı">
-            <i class="bi bi-arrow-down"></i>
-          </button>
-          <button type="button" onclick="yuklenenExcelKaldir('${ex.id}')" class="btn btn-outline-danger btn-sm py-0 px-2" title="Listeden Çıkar">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-      </div>
-    `).join('');
+    listeEl.innerHTML = yuklenenExcellerListesi
+      .map((ex, idx) => excelListesiSatirHtmlOlustur(ex, idx, yuklenenExcellerListesi.length, true))
+      .join('');
   }
 
   function yuklenenExcelSiraDegistir(index, yon) {
@@ -1834,7 +2175,7 @@
       const aktifYollarListesi = aktifOlanYollariGetir();
       const varsayilanNezaretci = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
       const yeniKuyruk = [];
-      excelTablosu.forEach((p, idx) => {
+      aktifGrupSatirlariniGetir().forEach((p, idx) => {
         const durum = buyukHarfTr(p.yoklamaDurumu || "GELDİ");
         if (durum === "GELDİ" && !tamamlananKisiIdSet.has(String(p.id))) {
           const atananYol = aktifYollarListesi.length > 0 ? aktifYollarListesi[idx % aktifYollarListesi.length] : null;
@@ -1849,6 +2190,8 @@
     }
 
     karsilamaExcelListesiniCiz();
+    excelGrupSecimModalListesiniCiz();
+    aktifExcelGrupBilgisiniGuncelle();
     baglantiDurumunuGuncelle(bagliExcelDosyaAdi);
     tabloVeDurumGuncelle();
     if (document.getElementById('atis-adim-2').style.display === 'block') {
@@ -1869,6 +2212,8 @@
       bagliExcelDosyaAdi = "";
     }
     karsilamaExcelListesiniCiz();
+    excelGrupSecimModalListesiniCiz();
+    aktifExcelGrupBilgisiniGuncelle();
     if (document.getElementById('zorunluExcelPerdesi').style.display === 'none') {
       baglantiDurumunuGuncelle(bagliExcelDosyaAdi);
       tabloVeDurumGuncelle();
@@ -1878,6 +2223,11 @@
   function karsilamaBirlestirVeBasla() {
     if (excelTablosu.length === 0) {
       alert("LÜTFEN EN AZ 1 EXCEL DOSYASI YÜKLEYİN!");
+      return;
+    }
+    const seciliSayisi = yuklenenExcellerListesi.filter(ex => ex.secili !== false).length;
+    if (seciliSayisi === 0) {
+      alert("LÜTFEN ATIŞA ALMAK İÇİN EN AZ 1 EXCEL DOSYASINI İŞARETLEYİN!");
       return;
     }
 
@@ -1899,6 +2249,7 @@
     document.getElementById('zorunluExcelPerdesi').style.display = 'none';
 
     sekmeAc('anaekran', document.querySelector('[data-sekme=anaekran]'), true);
+    aktifExcelGrupBilgisiniGuncelle();
     personelTablosunuCiz();
     arsivTablosunuCiz();
     ekranSayaclariniGuncelle();
@@ -1934,25 +2285,19 @@
           continue;
         }
 
+        const varsayilanSecili = (excelYuklemeModu === "karsilama");
+
         yuklenenExcellerListesi.push({
           id: excelId,
           dosyaAdi: buyukHarfTr(dosya.name),
-          kayitSayisi: cozulenSatirlar.length
+          kayitSayisi: cozulenSatirlar.length,
+          secili: varsayilanSecili,
+          tamamlandi: false
         });
 
         excelTablosu.push(...cozulenSatirlar);
         eklenenToplamKisi += cozulenSatirlar.length;
         eklenenDosyaAdlari.push(buyukHarfTr(dosya.name));
-
-        if (excelYuklemeModu === "ekle" && devamEdenAtisVarMi()) {
-          const aktifYollarListesi = aktifOlanYollariGetir();
-          const varsayilanNezaretci = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
-          cozulenSatirlar.forEach((p, idx) => {
-            const atananYol = aktifYollarListesi.length > 0 ? aktifYollarListesi[idx % aktifYollarListesi.length] : null;
-            const nezaretciAdi = (atananYol && atananYol.nezaretci && atananYol.nezaretci !== "-") ? atananYol.nezaretci : varsayilanNezaretci;
-            atisKuyrugu.push({ ...p, atananNezaretci: nezaretciAdi });
-          });
-        }
       }
 
       if (eklenenToplamKisi === 0) return;
@@ -1964,19 +2309,11 @@
       if (excelYuklemeModu === "karsilama") {
         karsilamaExcelListesiniCiz();
       } else {
+        excelGrupSecimModalListesiniCiz();
+        aktifExcelGrupBilgisiniGuncelle();
         baglantiDurumunuGuncelle(bagliExcelDosyaAdi);
         tabloVeDurumGuncelle();
-        if (document.getElementById('atis-adim-2').style.display === 'block') {
-          topluYoklamaListesiniCiz();
-        }
-        if (document.getElementById('atis-adim-4').style.display === 'block') {
-          const aktifYolListesi = aktifOlanYollariGetir();
-          const yolAdedi = Math.max(aktifYolListesi.length, aktifYollar.length);
-          document.getElementById('statToplam').innerText = bitenSayisi + atisKuyrugu.length;
-          document.getElementById('statBekleyen').innerText = Math.max(0, atisKuyrugu.length - yolAdedi);
-          siradakiGrupSeridiCiz();
-        }
-        alert(`${yuklenenExcellerListesi.length}. SIRA OLARAK EKLENDİ: ${eklenenDosyaAdlari.join(', ')} (+${eklenenToplamKisi} KİŞİ). TOPLAM BİRLEŞİK KAYIT: ${excelTablosu.length}`);
+        alert(`HAVUZA EKLENDİ: ${eklenenDosyaAdlari.join(', ')} (+${eklenenToplamKisi} KİŞİ). ATIŞA ALMAK İÇİN İLGİLİ DOSYANIN KUTUCUĞUNU İŞARETLEYEBİLİRSİNİZ.`);
       }
     } catch (err) {
       alert("EXCEL OKUMA HATASI: " + err.message);
@@ -2014,8 +2351,9 @@
   }
 
   function islenmisExcelWorkbookOlustur() {
-    const gecerliListe = excelTablosu.filter(k => (k.yoklamaDurumu && k.yoklamaDurumu !== "") || k.fisekSayisi > 0 || k.isabetliAtis > 0);
-    const exportListe = gecerliListe.length > 0 ? gecerliListe : excelTablosu;
+    const tumKayitlar = tumIslenmisKayitlariGetir();
+    const gecerliListe = tumKayitlar.filter(k => (k.yoklamaDurumu && k.yoklamaDurumu !== "") || k.fisekSayisi > 0 || k.isabetliAtis > 0);
+    const exportListe = gecerliListe.length > 0 ? gecerliListe : tumKayitlar;
 
     const varsayilanMermi = Number(aktifFaaliyet.mermi) || 3;
     const sinirDeger = Number(aktifFaaliyet.gorevIfaSiniri) || (aktifFaaliyet.hedefTuru === "SABİT HEDEF" ? 3 : 60);
@@ -2028,7 +2366,7 @@
       let isabetYazilacak = isabetliAtisDegeriOlustur(k);
 
       let gorevDurumu = k.gorevIfa;
-      if (!gorevDurumu && durum === "GELDİ") {
+      if ((!gorevDurumu || gorevDurumu === "-") && durum === "GELDİ") {
         gorevDurumu = gorevIfaDurumuHesapla(isabetSayisi, aktifFaaliyet.hedefTuru, sinirDeger);
       } else if (!gorevDurumu) {
         gorevDurumu = "-";
@@ -2083,13 +2421,14 @@
 
   function tabloVeDurumGuncelle() {
     ekranSayaclariniGuncelle();
-    personelTablosunuCiz();
-    arsivTablosunuCiz();
+    aktifExcelGrupBilgisiniGuncelle();
+    if (aktifSekmeAdi === 'personel') personelTablosunuCiz();
+    if (aktifSekmeAdi === 'arsiv') arsivTablosunuCiz();
     oturumDurumunuKaydet();
   }
 
   function islenmisExcelIndir() {
-    if (excelTablosu.length === 0) {
+    if (excelTablosu.length === 0 && arsivlenmisAtisSonuclari.length === 0) {
       alert("İNDİRİLECEK EXCEL VERİSİ YOK! ÖNCE BİR EXCEL DOSYASI BAĞLAYIN.");
       return;
     }
@@ -2119,45 +2458,29 @@
 
     if (dosyaAdi || yuklenenExcellerListesi.length > 0) {
       kutu.style.display = 'flex';
+      const seciliExceller = yuklenenExcellerListesi.filter(ex => ex.secili !== false);
       if (yuklenenExcellerListesi.length > 1) {
-        if (baslikEl) baslikEl.innerText = `${yuklenenExcellerListesi.length} EXCEL BİRLEŞTİRİLDİ`;
-        adEl.innerHTML = yuklenenExcellerListesi.map((ex, i) => `<div>${i + 1}. ${buyukHarfTr(ex.dosyaAdi)}</div>`).join('');
+        if (baslikEl) baslikEl.innerText = `${seciliExceller.length} / ${yuklenenExcellerListesi.length} EXCEL SEÇİLİ`;
+        adEl.innerHTML = seciliExceller.length > 0
+          ? seciliExceller.map((ex, i) => `<div>${i + 1}. ${buyukHarfTr(ex.dosyaAdi)}</div>`).join('')
+          : `<div>SEÇİLİ EXCEL YOK</div>`;
       } else {
         if (baslikEl) baslikEl.innerText = `EXCEL BAĞLI (OTOMATİK KAYIT)`;
         adEl.innerText = buyukHarfTr(dosyaAdi || (yuklenenExcellerListesi[0] && yuklenenExcellerListesi[0].dosyaAdi) || "-");
       }
 
       if (adminDetay) {
-        const dosyaSayisiMetni = yuklenenExcellerListesi.length > 1
-          ? `${yuklenenExcellerListesi.length} EXCEL BİRLEŞTİRİLDİ`
-          : `BAĞLI DOSYA: ${buyukHarfTr(dosyaAdi)}`;
-        adminDetay.innerHTML = `<span class="text-success fw-bold">● ${dosyaSayisiMetni}</span> (${excelTablosu.length} KAYIT • OTOMATİK KAYIT AKTİF)`;
+        const aktifGrup = aktifGrupSatirlariniGetir();
+        const korunanBilgi = arsivlenmisAtisSonuclari.length > 0 ? ` • ${arsivlenmisAtisSonuclari.length} ARŞİV KAYDI` : "";
+        adminDetay.innerHTML = `<span class="text-success fw-bold">● ${seciliExceller.length} / ${yuklenenExcellerListesi.length} EXCEL SEÇİLİ</span> (${aktifGrup.length} SEÇİLİ KİŞİ / ${excelTablosu.length} TOPLAM${korunanBilgi})`;
       }
 
       if (adminListeKutu && adminListeEl) {
         if (yuklenenExcellerListesi.length > 0) {
           adminListeKutu.style.display = 'block';
-          adminListeEl.innerHTML = yuklenenExcellerListesi.map((ex, i) => `
-            <div class="d-flex justify-content-between align-items-center bg-white border rounded px-2 py-2 gap-2">
-              <div class="d-flex align-items-center gap-2 text-truncate" style="min-width:0;">
-                <span class="badge bg-dark flex-shrink-0">${i + 1}. SIRA</span>
-                <span class="fw-bold small text-truncate" title="${buyukHarfTr(ex.dosyaAdi)}">${buyukHarfTr(ex.dosyaAdi)}</span>
-              </div>
-              <div class="d-flex align-items-center gap-1 flex-shrink-0">
-                <span class="badge bg-secondary me-1">${ex.kayitSayisi} KİŞİ</span>
-                <button type="button" onclick="yuklenenExcelSiraDegistir(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="btn btn-outline-dark btn-sm py-0 px-2" title="Yukarı Taşı">
-                  <i class="bi bi-arrow-up"></i>
-                </button>
-                <button type="button" onclick="yuklenenExcelSiraDegistir(${i}, 1)" ${i === yuklenenExcellerListesi.length - 1 ? 'disabled' : ''} class="btn btn-outline-dark btn-sm py-0 px-2" title="Aşağı Taşı">
-                  <i class="bi bi-arrow-down"></i>
-                </button>
-                ${yuklenenExcellerListesi.length > 1 ? `
-                  <button type="button" onclick="yuklenenExcelKaldir('${ex.id}')" class="btn btn-outline-danger btn-sm py-0 px-2" title="Listeden Çıkar">
-                    <i class="bi bi-x-lg"></i>
-                  </button>` : ''}
-              </div>
-            </div>
-          `).join('');
+          adminListeEl.innerHTML = yuklenenExcellerListesi
+            .map((ex, i) => excelListesiSatirHtmlOlustur(ex, i, yuklenenExcellerListesi.length, yuklenenExcellerListesi.length > 1))
+            .join('');
         } else {
           adminListeKutu.style.display = 'none';
         }
@@ -2180,6 +2503,7 @@
 
     if (sekmeAdi === 'atis') {
       selectListeleriniDoldur();
+      aktifExcelGrupBilgisiniGuncelle();
       hedefTuruArayuzGuncelle();
       geriAlButonunuGuncelle();
       if (document.getElementById('atis-adim-3').style.display === 'block') {
@@ -2242,21 +2566,21 @@
 
   function yeniFaaliyetSihirbaziAc() {
     if (devamEdenAtisVarMi()) {
-      const onay = confirm("DEVAM EDEN BİR ATIŞ VAR! MEVCUT VERİLERİ SIFIRLAYIP YENİ ATIŞ BAŞLATMAK İSTER MİSİNİZ?");
+      const onay = confirm("MEVCUT ATIŞ GRUBUNUN İŞLENMİŞ SONUÇLARI KORUNARAK YENİ ATIŞA GEÇİLSİN Mİ?");
       if (!onay) return;
-      atisKuyrugu = [];
-      aktifYollar = [];
-      siraNumarasi = 1;
-      bitenSayisi = 0;
-      atisBasladiMi = false;
-      siraGecmisYigini = [];
-      tamamlananKisiIdSet = new Set();
-      atisVerisiKorumaMap = {};
-      ekranSayaclariniGuncelle();
+      tamamlananGrubuArsivleVeSifirla();
     }
-    document.getElementById('yeniFaaliyetKodu').innerText = `ATS-2026-0001`;
+
+    document.getElementById('yeniFaaliyetKodu').innerText = aktifFaaliyet.kod || faaliyetKoduUret(faaliyetSayac);
     sekmeAc('atis', document.querySelector('[data-sekme=atis]'));
     atisAdimGec(1);
+
+    const beklemedeVarMi = yuklenenExcellerListesi.some(ex => !ex.tamamlandi);
+    if (yuklenenExcellerListesi.length > 1 && beklemedeVarMi) {
+      setTimeout(() => {
+        excelGrupSecimModalAc();
+      }, 180);
+    }
   }
 
   function secenekSec(grupId, btn) {
@@ -2296,6 +2620,13 @@
     }
 
     if (adimNo === 2) {
+      const seciliSayisi = yuklenenExcellerListesi.filter(ex => ex.secili !== false).length;
+      if (yuklenenExcellerListesi.length > 0 && seciliSayisi === 0) {
+        alert("LÜTFEN EN AZ 1 EXCEL GRUBU SEÇİN!");
+        excelGrupSecimModalAc();
+        return;
+      }
+
       const faaliyetAdiInput = document.getElementById('fAdi').value.trim();
       const seciliBirlik = document.getElementById('fBirlikSelect').value;
 
@@ -2324,7 +2655,7 @@
       aktifFaaliyet.yolSayisi = Math.max(1, Number(document.getElementById('fYolSayisi').value) || 10);
       aktifFaaliyet.hedefSayisi = Math.max(1, Number(document.getElementById('fHedefSayisi').value) || 1);
 
-      excelTablosu.forEach(p => {
+      aktifGrupSatirlariniGetir().forEach(p => {
         p.faaliyetAdi = aktifFaaliyet.adi;
         p.tabur = aktifFaaliyet.birlik;
         p.silah = aktifFaaliyet.silah;
@@ -2348,6 +2679,7 @@
 
     if (adimNo === 1) {
       selectListeleriniDoldur();
+      aktifExcelGrupBilgisiniGuncelle();
       document.getElementById('fAdi').value = buyukHarfTr(aktifFaaliyet.adi);
       if (aktifFaaliyet.birlik) document.getElementById('fBirlikSelect').value = aktifFaaliyet.birlik;
       document.getElementById('fMermi').value = aktifFaaliyet.mermi;
@@ -2388,10 +2720,10 @@
   function yolNezaretciAtamaCiz() {
     document.getElementById('adim3YolSayisiBaslik').innerText = aktifFaaliyet.yolSayisi;
     const alan = document.getElementById('yolNezaretciAtamaAlani');
-    alan.innerHTML = '';
     yollariBlokOlarakPaylastir();
 
     const gecerliNezaretciAdlari = nezaretciListesi.map(g => buyukHarfTr(`${g.rutbe} ${g.ad}`));
+    const kartlar = [];
 
     for (let y = 1; y <= aktifFaaliyet.yolSayisi; y++) {
       const ayar = yolAyarlari[y];
@@ -2404,14 +2736,14 @@
       if (nezaretciListesi.length === 0) {
         secenekler = `<option value="">NEZARETÇİ EKLENMEDİ</option>`;
       } else {
-        nezaretciListesi.forEach(g => {
+        secenekler = nezaretciListesi.map(g => {
           const tamAd = buyukHarfTr(`${g.rutbe} ${g.ad}`);
           const secili = ayar.nezaretci === tamAd ? 'selected' : '';
-          secenekler += `<option value="${tamAd}" ${secili}>${tamAd}</option>`;
-        });
+          return `<option value="${tamAd}" ${secili}>${tamAd}</option>`;
+        }).join('');
       }
 
-      alan.innerHTML += `
+      kartlar.push(`
         <div class="col">
           <div class="border rounded p-2 h-100 ${ayar.aktif ? 'bg-white' : 'bg-light opacity-50'}">
             <div class="d-flex justify-content-between align-items-center mb-1">
@@ -2425,8 +2757,9 @@
               ${secenekler}
             </select>
           </div>
-        </div>`;
+        </div>`);
     }
+    alan.innerHTML = kartlar.join('');
   }
 
   function yolNezaretciManuelSec(yolNo, secilenNezaretci) {
@@ -2452,20 +2785,20 @@
   }
 
   function topluYoklamaListesiniCiz() {
-    document.getElementById('adim2KisiSayisi').innerText = excelTablosu.length;
+    const aktifGrup = aktifGrupSatirlariniGetir();
+    document.getElementById('adim2KisiSayisi').innerText = aktifGrup.length;
     const tbody = document.getElementById('adim2TopluYoklamaTablo');
-    tbody.innerHTML = '';
 
-    if (excelTablosu.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">KURSİYER LİSTESİ BOŞ.</td></tr>`;
+    if (aktifGrup.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">SEÇİLİ GRUPTA KURSİYER YOK.</td></tr>`;
       return;
     }
 
-    excelTablosu.forEach((p, idx) => {
+    tbody.innerHTML = aktifGrup.map((p, idx) => {
       const rutbeGoster = (p.rutbe && p.rutbe.trim() !== "") ? buyukHarfTr(p.rutbe) : "-";
       const mevcutDurum = buyukHarfTr(p.yoklamaDurumu) || "GELDİ";
 
-      tbody.innerHTML += `
+      return `
         <tr>
           <td class="fw-bold">${idx + 1}</td>
           <td><span class="badge bg-secondary">${rutbeGoster}</span></td>
@@ -2487,19 +2820,19 @@
             </div>
           </td>
         </tr>`;
-    });
+    }).join('');
   }
 
   function topluYoklamaDurumGuncelle(kisiId, durum) {
     const p = excelTablosu.find(k => String(k.id) === String(kisiId));
     if (p) {
       p.yoklamaDurumu = buyukHarfTr(durum);
-      oturumDurumunuKaydet();
+      oturumDurumunuGecikmeliKaydet();
     }
   }
 
   function tumuneYoklamaVer(durum) {
-    excelTablosu.forEach(p => {
+    aktifGrupSatirlariniGetir().forEach(p => {
       p.yoklamaDurumu = buyukHarfTr(durum);
     });
     topluYoklamaListesiniCiz();
@@ -2507,7 +2840,8 @@
   }
 
   function atisiBaslat() {
-    if (excelTablosu.length === 0) return alert("ATIŞ BAŞLATMAK İÇİN ÖNCE KURSİYER EKLEMELİSİNİZ!");
+    const aktifGrup = aktifGrupSatirlariniGetir();
+    if (aktifGrup.length === 0) return alert("ATIŞ BAŞLATMAK İÇİN ÖNCE EXCEL GRUBU SEÇMELİ VEYA KURSİYER EKLEMELİSİNİZ!");
     const aktifYollarListesi = aktifOlanYollariGetir();
     if (aktifYollarListesi.length === 0) return alert("EN AZ 1 AKTİF ATIŞ YOLU SEÇMELİSİNİZ!");
 
@@ -2520,7 +2854,7 @@
     const tarihSaat = cihazSaatiniAl();
     atisKuyrugu = [];
 
-    excelTablosu.forEach((p, idx) => {
+    aktifGrup.forEach((p, idx) => {
       const durum = buyukHarfTr(p.yoklamaDurumu || "GELDİ");
       const atananYol = aktifYollarListesi[idx % aktifYollarListesi.length];
       const nezaretciAdi = (atananYol && atananYol.nezaretci && atananYol.nezaretci !== "-") ? atananYol.nezaretci : varsayilanNezaretci;
@@ -2568,12 +2902,13 @@
     const tbody = document.getElementById('atisOnIzlemeTabloGovde');
     const ozetEl = document.getElementById('atisOnIzlemeOzetRozetler');
     const varsayilanMermi = Number(aktifFaaliyet.mermi) || 3;
+    const aktifGrup = aktifGrupSatirlariniGetir();
 
     let basariliSayisi = 0;
     let basarisizSayisi = 0;
     let katilmayanSayisi = 0;
 
-    tbody.innerHTML = excelTablosu.map((k, idx) => {
+    tbody.innerHTML = aktifGrup.map((k, idx) => {
       const rutbeGoster = (k.rutbe && k.rutbe.trim() !== "") ? buyukHarfTr(k.rutbe) : "-";
       const durum = buyukHarfTr(k.yoklamaDurumu || "GELDİ");
       const puanGoster = puanDegeriOlustur(k);
@@ -2615,7 +2950,7 @@
 
     if (ozetEl) {
       ozetEl.innerHTML = `
-        <span class="badge bg-dark">TOPLAM: ${excelTablosu.length}</span>
+        <span class="badge bg-dark">GRUP TOPLAMI: ${aktifGrup.length}</span>
         <span class="badge bg-success">BAŞARILI: ${basariliSayisi}</span>
         <span class="badge bg-danger">BAŞARISIZ: ${basarisizSayisi}</span>
         <span class="badge bg-secondary">KATILMADI / DİĞER: ${katilmayanSayisi}</span>
@@ -2634,6 +2969,25 @@
   function atisOnIzlemeOnaylaDevamEt() {
     const onIzlemeModal = bootstrap.Modal.getInstance(document.getElementById('atisOnIzlemeModal'));
     if (onIzlemeModal) onIzlemeModal.hide();
+
+    const kalanExcelSayisi = yuklenenExcellerListesi.filter(ex => ex.secili === false && !ex.tamamlandi).length;
+    const sonrakiBtn = document.getElementById('btnSonrakiExcelGrubuSec');
+    const aciklamaEl = document.getElementById('bitisModalAciklamaMetni');
+
+    if (sonrakiBtn) {
+      if (kalanExcelSayisi > 0) {
+        sonrakiBtn.style.display = 'block';
+        sonrakiBtn.innerHTML = `<i class="bi bi-arrow-right-circle me-1"></i> SONRAKİ EXCEL GRUBUNU SEÇ (${kalanExcelSayisi} EXCEL BEKLEMEDE)`;
+      } else {
+        sonrakiBtn.style.display = 'block';
+        sonrakiBtn.innerHTML = `<i class="bi bi-plus-circle me-1"></i> YENİ ATIŞ BAŞLAT / EXCEL GRUBU SEÇ`;
+      }
+    }
+    if (aciklamaEl) {
+      aciklamaEl.innerHTML = kalanExcelSayisi > 0
+        ? `Bu grubun sonuçları işlendi. Havuzda bekleyen <b>${kalanExcelSayisi} Excel dosyası</b> daha var; sıradaki grubu seçip devam edebilir veya birleşik Excel'i indirebilirsiniz.`
+        : `Tüm seçili Excel gruplarının atışları tamamlandı ve sonuçlar birleştirildi. Aşağıdan imzalayıp birleşik Excel dosyasını indirebilirsiniz.`;
+    }
 
     setTimeout(() => {
       document.getElementById('bitisImzaOnayYazisi').style.display = kayitliImzaDataUrl ? 'block' : 'none';
@@ -2715,26 +3069,24 @@
 
   function yolKartlariniCiz() {
     const container = document.getElementById('yollarContainer');
-    container.innerHTML = '';
     const sabitHedefMi = aktifFaaliyet.hedefTuru === "SABİT HEDEF";
     const puanHaritasiVar = fisekPuanHaritasiAktifMi();
 
-    aktifYollar.forEach((item, index) => {
+    container.innerHTML = aktifYollar.map((item, index) => {
       if (!item.kisi) {
-        container.innerHTML += `
+        return `
           <div class="col">
             <div class="yol-kart opacity-50 h-100">
               <span class="yol-badge bg-secondary">${buyukHarfTr(item.yolAdi)}</span>
               <div class="text-center text-muted my-4">BOŞ YOL</div>
             </div>
           </div>`;
-        return;
       }
 
       const rutbeGoster = (item.kisi.rutbe && item.kisi.rutbe.trim() !== "") ? buyukHarfTr(item.kisi.rutbe) : "-";
 
       if (!atisBasladiMi) {
-        container.innerHTML += `
+        return `
           <div class="col">
             <div class="yol-kart h-100 d-flex flex-column justify-content-between">
               <div>
@@ -2748,7 +3100,6 @@
               </div>
             </div>
           </div>`;
-        return;
       }
 
       if (sabitHedefMi) {
@@ -2771,7 +3122,7 @@
           </div>
         `).join('');
 
-        container.innerHTML += `
+        return `
           <div class="col">
             <div class="yol-kart h-100 d-flex flex-column justify-content-between">
               <div>
@@ -2792,7 +3143,7 @@
           </div>`;
       } else {
         const girilenPuan = item.puan !== null && item.puan !== undefined ? item.puan : "";
-        container.innerHTML += `
+        return `
           <div class="col">
             <div class="yol-kart h-100 d-flex flex-column justify-content-between">
               <div>
@@ -2819,7 +3170,7 @@
             </div>
           </div>`;
       }
-    });
+    }).join('');
   }
 
   function dogrudanPuanYazildi(yolIndex, inputEl) {
@@ -2846,7 +3197,7 @@
       if (durumEl) durumEl.innerText = `${sayi} / 100`;
     }
     kisiAtisVerisiniKaydet(item);
-    oturumDurumunuKaydet();
+    oturumDurumunuGecikmeliKaydet();
   }
 
   function hedefVurusDegistir(yolIndex, hedefIndex, degisim) {
@@ -2867,7 +3218,7 @@
     }
     kisiAtisVerisiniKaydet(item);
     yolKartlariniCiz();
-    oturumDurumunuKaydet();
+    oturumDurumunuGecikmeliKaydet();
   }
 
   function excelSatiriniGuncelle(kisiId, guncellemeObjesi) {
@@ -2940,7 +3291,7 @@
 
     document.getElementById('siradakiGecisBilgiMetni').innerText = kalanKisi > 0
       ? `BU SIRADAKİ SONUÇLAR TABLOYA İŞLENECEK VE SIRADA BEKLEYEN ${kalanKisi} ATICIDAN SONRAKİ GRUP YOLLARA YERLEŞTİRİLECEKTİR.`
-      : `BU SON ATIŞ SIRASIYDI. KAYDETTİĞİNİZDE ATIŞ LİSTESİ ÖN İZLEME EKRANI AÇILACAKTIR.`;
+      : `BU GRUBUN SON ATIŞ SIRASIYDI. KAYDETTİĞİNİZDE ÖN İZLEME EKRANI AÇILACAKTIR.`;
 
     const icerik = document.getElementById('siraTamamlaIcerik');
     let html = '';
@@ -2978,6 +3329,7 @@
       excelTablosu: guncelExcelTablosuKopya,
       tamamlananKisiIds: Array.from(tamamlananKisiIdSet)
     });
+    if (siraGecmisYigini.length > 15) siraGecmisYigini.shift();
 
     bootstrap.Modal.getInstance(document.getElementById('siraTamamlaModal')).hide();
     const tarihSaat = cihazSaatiniAl();
@@ -3121,6 +3473,8 @@
       excelTablosu.push({
         id: `kisi_${Date.now()}_${++benzersizKayitSayac}_${Math.random().toString(36).slice(2, 6)}`,
         orijinalSira: excelTablosu.length + 1,
+        kaynakExcelId: "manuel",
+        kaynakExcelAdi: "ELLE EKLENEN",
         rutbe,
         kursNo,
         ad,
@@ -3171,8 +3525,8 @@
   }
 
   function topluRutbeModalAc() {
-    if (excelTablosu.length === 0) {
-      alert("LİSTEDE DEĞİŞTİRİLECEK KURSİYER BULUNAMADI!");
+    if (aktifGrupSatirlariniGetir().length === 0) {
+      alert("SEÇİLİ GRUPTA DEĞİŞTİRİLECEK KURSİYER BULUNAMADI!");
       return;
     }
     document.getElementById('topluYeniRutbeInput').value = "";
@@ -3183,20 +3537,30 @@
     let yeniRutbe = buyukHarfTr(document.getElementById('topluYeniRutbeInput').value.trim());
     if (!yeniRutbe) yeniRutbe = "-";
 
-    excelTablosu.forEach(p => {
+    aktifGrupSatirlariniGetir().forEach(p => {
       p.rutbe = yeniRutbe;
     });
 
     bootstrap.Modal.getInstance(document.getElementById('topluRutbeModal')).hide();
     tabloVeDurumGuncelle();
-    alert("TÜM KURSİYERLERİN RÜTBESİ BAŞARIYLA GÜNCELLENDİ!");
+    alert("SEÇİLİ GRUPTAKİ KURSİYERLERİN RÜTBESİ BAŞARIYLA GÜNCELLENDİ!");
+  }
+
+  function tumExcelGorunumuDegistir() {
+    tumExcelleriGoster = !tumExcelleriGoster;
+    const btn = document.getElementById('btnTumExcelGosterGizle');
+    if (btn) {
+      btn.innerText = tumExcelleriGoster ? "SADECE SEÇİLİ GRUBU GÖSTER" : "TÜM YÜKLENENLERİ GÖSTER";
+    }
+    personelTablosunuCiz();
   }
 
   function personelTablosunuCiz() {
     const tbody = document.getElementById('personelTabloGovde');
     const arama = buyukHarfTr(document.getElementById('tabloAramaInput').value);
-    document.getElementById('toplamPersonelSayisi').innerText = excelTablosu.length;
-    const filtre = excelTablosu.filter(p => buyukHarfTr(p.ad).includes(arama) || String(p.kursNo).includes(arama));
+    const kaynakListe = tumExcelleriGoster ? excelTablosu : aktifGrupSatirlariniGetir();
+    document.getElementById('toplamPersonelSayisi').innerText = kaynakListe.length;
+    const filtre = kaynakListe.filter(p => buyukHarfTr(p.ad).includes(arama) || String(p.kursNo).includes(arama));
 
     tbody.innerHTML = filtre.length === 0 ? `<tr><td colspan="10" class="text-center py-4 text-muted">KURSİYER LİSTESİ BOŞ.</td></tr>` :
       filtre.map((p, i) => {
@@ -3226,8 +3590,9 @@
   function arsivTablosunuCiz() {
     const arama = buyukHarfTr(document.getElementById('arsivArama').value);
     const tbody = document.getElementById('arsivTabloGovde');
-    document.getElementById('islenmisKayitSayisi').innerText = excelTablosu.length;
-    const filtre = excelTablosu.filter(a => buyukHarfTr(a.ad).includes(arama) || String(a.kursNo).includes(arama));
+    const tumKayitlar = tumIslenmisKayitlariGetir();
+    document.getElementById('islenmisKayitSayisi').innerText = tumKayitlar.length;
+    const filtre = tumKayitlar.filter(a => buyukHarfTr(a.ad).includes(arama) || String(a.kursNo).includes(arama) || buyukHarfTr(a.faaliyetAdi || "").includes(arama));
 
     tbody.innerHTML = filtre.length === 0
       ? `<tr><td colspan="14" class="text-center py-4 text-muted">HENÜZ KURSİYER KAYDI YOK.</td></tr>`
@@ -3308,7 +3673,7 @@
     islenmisExcelIndir();
     const modal = bootstrap.Modal.getInstance(document.getElementById('atisBitisVeImzaModal'));
     if (modal) modal.hide();
-    sekmeAc('personel', document.querySelector('[data-sekme=personel]'));
+    sekmeAc('arsiv', document.querySelector('[data-sekme=arsiv]'));
   }
 
   function bitisModalKapatAdminGec() {
@@ -3338,6 +3703,7 @@
   }
 
   function raporYazdirAc() {
+    const tumKayitlar = tumIslenmisKayitlariGetir();
     document.getElementById('raporCiktiAlani').innerHTML = `
       <div class="border-bottom pb-2 mb-3 d-flex justify-content-between">
         <div>
@@ -3348,7 +3714,7 @@
       </div>
 
       <table class="table table-bordered table-sm small mb-3">
-        <tr><th>TABUR / BİRLİK</th><td>${buyukHarfTr(aktifFaaliyet.birlik || "-")}</td><th>TOPLAM ATICI</th><td>${excelTablosu.length} KİŞİ</td></tr>
+        <tr><th>TABUR / BİRLİK</th><td>${buyukHarfTr(aktifFaaliyet.birlik || "-")}</td><th>TOPLAM KAYIT</th><td>${tumKayitlar.length} KAYIT</td></tr>
       </table>
 
       <h6 class="fw-bold">ATICI SONUÇLARI VE GÖREV İFA DURUMU</h6>
@@ -3372,7 +3738,7 @@
           </tr>
         </thead>
         <tbody>
-          ${excelTablosu.map((a, i) => {
+          ${tumKayitlar.map((a, i) => {
             const rutbeGoster = (a.rutbe && a.rutbe.trim() !== "") ? buyukHarfTr(a.rutbe) : "-";
             const durum = buyukHarfTr(a.yoklamaDurumu || "GELDİ");
             const puanGoster = puanDegeriOlustur(a);
