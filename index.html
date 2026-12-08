@@ -260,12 +260,12 @@
     <h4 class="fw-bold mb-2">Excel Dosyası Bağlayın</h4>
     <p class="text-muted small mb-4">
       Sistemi kullanabilmek için içinde <b>Kurs No</b> ve <b>Adı Soyadı</b> bulunan Excel dosyanızı bağlamanız gerekmektedir.<br><br>
-      <span class="text-dark fw-semibold"><i class="bi bi-shield-check me-1"></i> Orijinal Excel dosyası korunur; işlemler sonunda detaylı yeni Excel oluşturulur.</span>
+      <span class="text-dark fw-semibold"><i class="bi bi-shield-check me-1"></i> Orijinal Excel dosyası korunur; tüm işlemler cihaz hafızasında otomatik saklanır.</span>
     </p>
-    <button onclick="excelDosyasiSecVeYukle()" class="btn btn-gri btn-lg w-100 fw-bold py-3">
+    <button type="button" onclick="excelDosyasiSecVeYukle()" class="btn btn-gri btn-lg w-100 fw-bold py-3">
       <i class="bi bi-file-earmark-excel me-2"></i> EXCEL DOSYASI BAĞLA
     </button>
-    <input type="file" id="gizliExcelInput" accept=".xlsx,.xls" hidden onchange="excelDosyaSecildi(this)">
+    <input type="file" id="gizliExcelInput" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="position:fixed; left:-9999px; width:1px; height:1px; opacity:0;" onchange="excelDosyaSecildi(this)">
   </div>
 </div>
 
@@ -302,13 +302,13 @@
     <div id="excelBagliKutusu" class="excel-bagli-gosterge" style="display:none;">
       <span class="excel-bagli-nokta"></span>
       <div class="lh-sm">
-        <div class="fw-bold text-success-emphasis" style="color:#75b798 !important; font-size:11px;">EXCEL BAĞLI</div>
+        <div class="fw-bold text-success-emphasis" style="color:#75b798 !important; font-size:11px;">EXCEL BAĞLI (OTOMATİK KAYIT)</div>
         <div id="solMenuDosyaAdi" class="fw-semibold text-white" style="font-size:11.5px;">-</div>
       </div>
     </div>
 
     <div class="sidebar-footer mt-auto p-3 border-top border-secondary" style="font-size: 11px; color: #adb5bd;">
-      <i class="bi bi-shield-check me-1"></i> Orijinal Excel korunur; sonuçlar yeni işlenmiş Excel olarak oluşturulur.
+      <i class="bi bi-shield-check me-1"></i> Orijinal Excel korunur; veriler uygulama yenilense bile cihaz hafızasında kalır.
     </div>
   </div>
 
@@ -327,7 +327,7 @@
           <h6 class="fw-bold mb-0" id="devamFaaliyetAdi">-</h6>
           <small class="text-muted" id="devamFaaliyetDetay">-</small>
         </div>
-        <button onclick="sekmeAc('atis', document.querySelector('[data-sekme=atis]')); atisAdimGec(4);" class="btn btn-gri btn-sm fw-bold px-3 py-2">
+        <button onclick="sekmeAc('atis', document.querySelector('[data-sekme=atis]')); atisAdimGec(aktifAtisAdimi || 4);" class="btn btn-gri btn-sm fw-bold px-3 py-2">
           <i class="bi bi-play-fill me-1"></i> ATIŞA DEVAM ET
         </button>
       </div>
@@ -404,11 +404,11 @@
         <div class="row g-3">
           <div class="col-12 col-md-6">
             <label class="form-label small fw-bold">FAALİYET ADI * (ZORUNLU)</label>
-            <input type="text" id="fAdi" class="form-control form-control-sm fw-bold" placeholder="FAALİYET ADINI ELLE GİRİNİZ" required>
+            <input type="text" id="fAdi" class="form-control form-control-sm fw-bold" placeholder="FAALİYET ADINI ELLE GİRİNİZ" required oninput="oturumDurumunuKaydet()">
           </div>
           <div class="col-12 col-md-6">
             <label class="form-label small fw-bold">TABUR / BİRLİK * <a href="#" onclick="sekmeAc('admin', document.querySelector('[data-sekme=admin]')); return false;" class="text-dark ms-1">[+ EKLE]</a></label>
-            <select id="fBirlikSelect" class="form-select form-select-sm fw-bold"></select>
+            <select id="fBirlikSelect" class="form-select form-select-sm fw-bold" onchange="oturumDurumunuKaydet()"></select>
           </div>
 
           <div class="col-12 col-md-6">
@@ -430,19 +430,19 @@
 
           <div class="col-6 col-md-3">
             <label class="form-label small fw-bold">KİŞİ BAŞI FİŞEK</label>
-            <input type="number" id="fMermi" class="form-control form-control-sm fw-bold" value="5" min="1" max="50" oninput="fisekPuanKutulariniCiz()">
+            <input type="number" id="fMermi" class="form-control form-control-sm fw-bold" value="5" min="1" max="50" oninput="fisekPuanKutulariniCiz(); oturumDurumunuKaydet();">
           </div>
           <div class="col-6 col-md-3">
             <label class="form-label small fw-bold" id="gorevIfaBaslikLabel">GÖREV İFA (BAŞARI SINIRI)</label>
-            <input type="number" id="fGorevIfaSiniri" class="form-control form-control-sm fw-bold" value="3" min="1">
+            <input type="number" id="fGorevIfaSiniri" class="form-control form-control-sm fw-bold" value="3" min="1" oninput="oturumDurumunuKaydet()">
           </div>
           <div class="col-6 col-md-3">
             <label class="form-label small fw-bold">ATIŞ YOLU SAYISI</label>
-            <input type="number" id="fYolSayisi" class="form-control form-control-sm fw-bold" value="10" min="1" max="50">
+            <input type="number" id="fYolSayisi" class="form-control form-control-sm fw-bold" value="10" min="1" max="50" oninput="oturumDurumunuKaydet()">
           </div>
           <div class="col-6 col-md-3" id="yoldakiHedefSayisiKutusu">
             <label class="form-label small fw-bold">1 YOLDAKİ HEDEF SAYISI</label>
-            <input type="number" id="fHedefSayisi" class="form-control form-control-sm fw-bold" value="2" min="1" max="10">
+            <input type="number" id="fHedefSayisi" class="form-control form-control-sm fw-bold" value="2" min="1" max="10" oninput="oturumDurumunuKaydet()">
           </div>
 
           <div class="col-12" id="fisekPuanlariBolumu">
@@ -775,7 +775,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3 gap-2">
           <div>
             <h6 class="fw-bold mb-0"><i class="bi bi-file-earmark-excel-fill text-success me-1"></i> Excel Dosyası, Nezaretçi İmzası ve PDF Rapor İşlemleri</h6>
-            <small class="text-muted" id="adminBagliDosyaDetay">Orijinal Excel korunur; detaylı yeni işlenmiş Excel oluşturulur.</small>
+            <small class="text-muted" id="adminBagliDosyaDetay">Orijinal Excel korunur; veriler uygulama yenilense bile otomatik kaydedilir.</small>
           </div>
           <span class="badge bg-success px-3 py-2" id="adminImzaDurumRozeti">İMZA DURUMU: BEKLİYOR</span>
         </div>
@@ -801,6 +801,13 @@
               <i class="bi bi-file-earmark-pdf me-1"></i> PDF RAPOR OLUŞTUR
             </button>
           </div>
+        </div>
+
+        <div class="border-top mt-3 pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <small class="text-muted">Tüm veriler cihaz hafızasında otomatik korunur. Yeni bir Excel listesiyle sıfırdan başlamak için oturumu sıfırlayın:</small>
+          <button type="button" onclick="tumOturumuSifirla()" class="btn btn-outline-danger btn-sm fw-bold px-3">
+            <i class="bi bi-trash3 me-1"></i> OTURUMU SIFIRLA (YENİ EXCEL)
+          </button>
         </div>
       </div>
 
@@ -904,6 +911,52 @@
   </div>
 </div>
 
+<!-- ATIŞ BİTİŞİ ÖN İZLEME VE KONTROL MODALI -->
+<div class="modal fade" id="atisOnIzlemeModal" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title fw-bold"><i class="bi bi-list-check me-1"></i> ATIŞ LİSTESİ ÖN İZLEMESİ (SON KONTROL)</h5>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <small class="text-muted fw-semibold">
+            Excel indirme adımına geçmeden önce tüm atış sonuçlarını kontrol ediniz. Yanlışlık varsa geriye dönebilir, doğruysa devam edebilirsiniz.
+          </small>
+          <div class="d-flex flex-wrap gap-2" id="atisOnIzlemeOzetRozetler"></div>
+        </div>
+        <div class="dgv-container" style="max-height: 55vh;">
+          <table class="dgv-table">
+            <thead>
+              <tr>
+                <th>SIRA</th>
+                <th>RÜTBE</th>
+                <th>KURS NO</th>
+                <th>ADI SOYADI</th>
+                <th>FİŞEK SAYISI</th>
+                <th>PUAN</th>
+                <th>İSABETLİ ATIŞ</th>
+                <th>GÖREV İFA</th>
+                <th>YOKLAMA DURUMU</th>
+                <th>NEZARETÇİ</th>
+              </tr>
+            </thead>
+            <tbody id="atisOnIzlemeTabloGovde"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer d-flex flex-wrap justify-content-between gap-2">
+        <button type="button" onclick="atisOnIzlemeGeriDon()" class="btn btn-outline-danger fw-bold px-4 py-2">
+          <i class="bi bi-arrow-counterclockwise me-1"></i> GERİYE DÖN / DÜZENLE
+        </button>
+        <button type="button" onclick="atisOnIzlemeOnaylaDevamEt()" class="btn btn-gri fw-bold px-4 py-2">
+          <i class="bi bi-check-circle me-1"></i> DOĞRU, DEVAM ET
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal fade" id="atisBitisVeImzaModal" tabindex="-1" data-bs-backdrop="static">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
@@ -986,6 +1039,7 @@
 
   function modalPerdeTemizleOzel() {
     setTimeout(() => {
+      if (document.querySelectorAll('.modal.show').length > 0) return;
       document.querySelectorAll('.modal-backdrop').forEach(p => p.remove());
       document.body.classList.remove('modal-open');
       document.body.style.overflow = '';
@@ -1016,10 +1070,12 @@
 
   const LS_KEY_NEZARETCILER = "atis_sistemi_kalici_nezaretciler_v2";
   const LS_KEY_BIRLIKLER = "atis_sistemi_kalici_birlikler_v1";
+  const LS_KEY_OTURUM_DURUMU = "atis_sistemi_kalici_oturum_v1";
 
   let bagliExcelDosyaAdi = "";
   let kayitliImzaDataUrl = null;
   let aktifSekmeAdi = "anaekran";
+  let aktifAtisAdimi = 1;
 
   let birlikListesi = JSON.parse(localStorage.getItem(LS_KEY_BIRLIKLER) || "[]");
   let nezaretciListesi = JSON.parse(localStorage.getItem(LS_KEY_NEZARETCILER) || "[]");
@@ -1048,15 +1104,226 @@
   let bitenSayisi = 0;
 
   let siraGecmisYigini = [];
-
-  // Önceki sıralarda atışını tamamlayıp tabloya işlenen kişilerin ID kümesi
   let tamamlananKisiIdSet = new Set();
-
-  // Yoklamaya dönüldüğünde yollardaki vuruş/puan verilerini kişi bazında koruyan harita
   let atisVerisiKorumaMap = {};
 
   let seciliNezaretciId = null;
   let seciliSatirId = null;
+
+  function oturumDurumunuKaydet() {
+    try {
+      if (!excelTablosu || excelTablosu.length === 0) return;
+      if (document.getElementById('atis-adim-1') && document.getElementById('atis-adim-1').style.display !== 'none') {
+        const fAdiEl = document.getElementById('fAdi');
+        const fBirlikEl = document.getElementById('fBirlikSelect');
+        const fMermiEl = document.getElementById('fMermi');
+        const fGorevEl = document.getElementById('fGorevIfaSiniri');
+        const fYolEl = document.getElementById('fYolSayisi');
+        const fHedefEl = document.getElementById('fHedefSayisi');
+        if (fAdiEl) aktifFaaliyet.adi = buyukHarfTr(fAdiEl.value);
+        if (fBirlikEl) aktifFaaliyet.birlik = buyukHarfTr(fBirlikEl.value);
+        if (fMermiEl) aktifFaaliyet.mermi = Math.max(1, Number(fMermiEl.value) || 5);
+        if (fGorevEl) aktifFaaliyet.gorevIfaSiniri = Math.max(1, Number(fGorevEl.value) || 3);
+        if (fYolEl) aktifFaaliyet.yolSayisi = Math.max(1, Number(fYolEl.value) || 10);
+        if (fHedefEl) aktifFaaliyet.hedefSayisi = Math.max(1, Number(fHedefEl.value) || 2);
+      }
+
+      const kayitPaketi = {
+        bagliExcelDosyaAdi,
+        kayitliImzaDataUrl,
+        aktifSekmeAdi,
+        aktifAtisAdimi,
+        excelTablosu,
+        aktifFaaliyet,
+        yolAyarlari,
+        atisKuyrugu,
+        siraNumarasi,
+        aktifYollar,
+        atisBasladiMi,
+        bitenSayisi,
+        siraGecmisYigini,
+        tamamlananKisiIds: Array.from(tamamlananKisiIdSet),
+        atisVerisiKorumaMap
+      };
+      localStorage.setItem(LS_KEY_OTURUM_DURUMU, JSON.stringify(kayitPaketi));
+    } catch (e) {
+      console.warn("Oturum durumu kaydedilemedi:", e);
+    }
+  }
+
+  function oturumDurumunuYukle() {
+    try {
+      const ham = localStorage.getItem(LS_KEY_OTURUM_DURUMU);
+      if (!ham) return false;
+      const veri = JSON.parse(ham);
+      if (!veri || !Array.isArray(veri.excelTablosu) || veri.excelTablosu.length === 0) return false;
+
+      bagliExcelDosyaAdi = veri.bagliExcelDosyaAdi || "KAYITLI_OTURUM.XLSX";
+      kayitliImzaDataUrl = veri.kayitliImzaDataUrl || null;
+      aktifSekmeAdi = veri.aktifSekmeAdi || "anaekran";
+      aktifAtisAdimi = Number(veri.aktifAtisAdimi) || 1;
+      excelTablosu = veri.excelTablosu || [];
+      aktifFaaliyet = { ...aktifFaaliyet, ...(veri.aktifFaaliyet || {}) };
+      yolAyarlari = veri.yolAyarlari || {};
+      atisKuyrugu = veri.atisKuyrugu || [];
+      siraNumarasi = Number(veri.siraNumarasi) || 1;
+      aktifYollar = veri.aktifYollar || [];
+      atisBasladiMi = Boolean(veri.atisBasladiMi);
+      bitenSayisi = Number(veri.bitenSayisi) || 0;
+      siraGecmisYigini = veri.siraGecmisYigini || [];
+      tamamlananKisiIdSet = new Set(veri.tamamlananKisiIds || []);
+      atisVerisiKorumaMap = veri.atisVerisiKorumaMap || {};
+
+      document.getElementById('zorunluExcelPerdesi').style.display = 'none';
+      baglantiDurumunuGuncelle(bagliExcelDosyaAdi);
+
+      selectListeleriniDoldur();
+      document.getElementById('yeniFaaliyetKodu').innerText = aktifFaaliyet.kod || "ATS-2026-0001";
+      document.getElementById('fAdi').value = buyukHarfTr(aktifFaaliyet.adi || "");
+      if (aktifFaaliyet.birlik) document.getElementById('fBirlikSelect').value = aktifFaaliyet.birlik;
+      document.getElementById('fMermi').value = aktifFaaliyet.mermi || 5;
+      document.getElementById('fGorevIfaSiniri').value = aktifFaaliyet.gorevIfaSiniri || 3;
+      document.getElementById('fYolSayisi').value = aktifFaaliyet.yolSayisi || 10;
+      document.getElementById('fHedefSayisi').value = aktifFaaliyet.hedefSayisi || 2;
+
+      document.querySelectorAll('#grpSilah .secenek-btn').forEach(b => {
+        b.classList.toggle('aktif', buyukHarfTr(b.innerText) === buyukHarfTr(aktifFaaliyet.silah));
+      });
+      document.querySelectorAll('#grpHedef .secenek-btn').forEach(b => {
+        b.classList.toggle('aktif', buyukHarfTr(b.innerText) === buyukHarfTr(aktifFaaliyet.hedefTuru));
+      });
+
+      fisekPuanKutulariniCiz();
+      hedefTuruArayuzGuncelle();
+
+      [1, 2, 3, 4].forEach(n => {
+        const el = document.getElementById('atis-adim-' + n);
+        if (el) el.style.display = (n === aktifAtisAdimi) ? 'block' : 'none';
+      });
+
+      if (aktifAtisAdimi === 2) {
+        topluYoklamaListesiniCiz();
+      } else if (aktifAtisAdimi === 3) {
+        yolNezaretciAtamaCiz();
+      } else if (aktifAtisAdimi === 4) {
+        const aktifYolListesi = aktifOlanYollariGetir();
+        const yolAdedi = Math.max(aktifYolListesi.length, aktifYollar.length);
+        document.getElementById('aktifSiraNo').innerText = siraNumarasi;
+        document.getElementById('statBiten').innerText = bitenSayisi;
+        document.getElementById('statToplam').innerText = bitenSayisi + atisKuyrugu.length;
+        document.getElementById('statBekleyen').innerText = Math.max(0, atisKuyrugu.length - yolAdedi);
+
+        if (atisBasladiMi) {
+          document.getElementById('rozetAsama1').className = "badge bg-secondary";
+          document.getElementById('rozetAsama2').className = "badge bg-dark";
+          document.getElementById('btnSirayiBaslat').style.display = "none";
+          document.getElementById('btnSirayiTamamla').style.display = "inline-block";
+          document.getElementById('atisYonergeMetni').innerText = aktifFaaliyet.hedefTuru === "SABİT HEDEF"
+            ? "SABİT HEDEF: HER HEDEFİN + / - BUTONLARIYLA VURUŞ SAYISINI GİRİN. ATIŞ BİTİNCE ATIŞI BİTİR & SIRAYI TAMAMLA BUTONUNA BASIN."
+            : "PUANLI HEDEF: PUAN KUTUSUNA DOKUNUP EN FAZLA 100 ÜZERİNDEN ALDIĞI PUANI YAZIN. ATIŞ BİTİNCE ATIŞI BİTİR & SIRAYI TAMAMLA BUTONUNA BASIN.";
+        } else {
+          document.getElementById('rozetAsama1').className = "badge bg-dark";
+          document.getElementById('rozetAsama2').className = "badge bg-secondary";
+          document.getElementById('btnSirayiBaslat').style.display = "inline-block";
+          document.getElementById('btnSirayiTamamla').style.display = "none";
+        }
+        siradakiGrupSeridiCiz();
+        yolKartlariniCiz();
+      }
+
+      sekmeAc(aktifSekmeAdi, document.querySelector(`[data-sekme=${aktifSekmeAdi}]`), true);
+
+      if (aktifSekmeAdi === 'atis' && aktifAtisAdimi === 4 && atisKuyrugu.length === 0 && tamamlananKisiIdSet.size > 0) {
+        atisOnIzlemeModalAc();
+      }
+      return true;
+    } catch (e) {
+      console.warn("Oturum durumu yüklenemedi:", e);
+      return false;
+    }
+  }
+
+  function tumOturumuSifirla() {
+    const onay = confirm("TÜM AKTİF ATIŞ VE EXCEL VERİLERİ SİLİNECEK VE YENİ EXCEL YÜKLEME EKRANINA DÖNÜLECEKTİR. ONAYLIYOR MUSUNUZ?");
+    if (!onay) return;
+
+    localStorage.removeItem(LS_KEY_OTURUM_DURUMU);
+
+    bagliExcelDosyaAdi = "";
+    kayitliImzaDataUrl = null;
+    aktifSekmeAdi = "anaekran";
+    aktifAtisAdimi = 1;
+    excelTablosu = [];
+    yolAyarlari = {};
+    atisKuyrugu = [];
+    siraNumarasi = 1;
+    aktifYollar = [];
+    atisBasladiMi = false;
+    bitenSayisi = 0;
+    siraGecmisYigini = [];
+    tamamlananKisiIdSet = new Set();
+    atisVerisiKorumaMap = {};
+    seciliNezaretciId = null;
+    seciliSatirId = null;
+
+    aktifFaaliyet = {
+      kod: "ATS-2026-0001",
+      adi: "",
+      birlik: "",
+      silah: "TÜFEK",
+      hedefTuru: "SABİT HEDEF",
+      mermi: 5,
+      gorevIfaSiniri: 3,
+      yolSayisi: 10,
+      hedefSayisi: 2,
+      baslamaZamani: "",
+      fisekPuanHaritasi: {}
+    };
+
+    const gizliInput = document.getElementById('gizliExcelInput');
+    if (gizliInput) gizliInput.value = "";
+
+    document.getElementById('fAdi').value = "";
+    document.getElementById('fMermi').value = 5;
+    document.getElementById('fGorevIfaSiniri').value = 3;
+    document.getElementById('fYolSayisi').value = 10;
+    document.getElementById('fHedefSayisi').value = 2;
+    document.querySelectorAll('#grpSilah .secenek-btn').forEach((b, idx) => b.classList.toggle('aktif', idx === 0));
+    document.querySelectorAll('#grpHedef .secenek-btn').forEach((b, idx) => b.classList.toggle('aktif', idx === 0));
+    selectListeleriniDoldur();
+    fisekPuanKutulariniCiz();
+    hedefTuruArayuzGuncelle();
+
+    [1, 2, 3, 4].forEach(n => {
+      const el = document.getElementById('atis-adim-' + n);
+      if (el) el.style.display = (n === 1) ? 'block' : 'none';
+    });
+
+    ['imzaCanvas', 'bitisImzaCanvas'].forEach(cId => {
+      const c = document.getElementById(cId);
+      if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+    });
+    const onayYazi = document.getElementById('bitisImzaOnayYazisi');
+    if (onayYazi) onayYazi.style.display = 'none';
+
+    document.getElementById('excelBagliKutusu').style.display = 'none';
+    document.getElementById('solMenuDosyaAdi').innerText = "-";
+    const adminDetay = document.getElementById('adminBagliDosyaDetay');
+    if (adminDetay) adminDetay.innerText = "Orijinal Excel korunur; veriler uygulama yenilense bile otomatik kaydedilir.";
+
+    sekmeAc('anaekran', document.querySelector('[data-sekme=anaekran]'), true);
+    ekranSayaclariniGuncelle();
+    personelTablosunuCiz();
+    arsivTablosunuCiz();
+    geriAlButonunuGuncelle();
+
+    document.getElementById('zorunluExcelPerdesi').style.display = 'flex';
+  }
+
+  window.addEventListener('beforeunload', oturumDurumunuKaydet);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') oturumDurumunuKaydet();
+  });
 
   function devamEdenAtisVarMi() {
     return aktifYollar.length > 0 || atisKuyrugu.length > 0 || bitenSayisi > 0 || tamamlananKisiIdSet.size > 0;
@@ -1133,7 +1400,6 @@
     const varsayilanNezaretci = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
     const tarihSaat = cihazSaatiniAl();
 
-    // Excel listesindeki orijinal sırayı koruyarak GELDİ olan ve önceki sıralarda tamamlanmamış atıcıları kuyruğa diz
     const yeniKuyruk = [];
     excelTablosu.forEach((p, idx) => {
       const kisiIdStr = String(p.id);
@@ -1143,7 +1409,6 @@
 
       if (durum === "GELDİ") {
         if (!tamamlananKisiIdSet.has(kisiIdStr)) {
-          // Daha önce yok yazılıp BAŞARISIZ işlendiyse bekleme durumuna sıfırla
           if (p.gorevIfa === "BAŞARISIZ" && (!p.isabetliAtis || p.isabetliAtis === 0) && p.puanSonucu === null) {
             p.tarih = "";
             p.gorevIfa = "-";
@@ -1151,7 +1416,6 @@
           yeniKuyruk.push({ ...p, atananNezaretci: nezaretciAdi });
         }
       } else {
-        // Durumu GELDİ değilse (KATILMADI, RAPORLU, İZİNLİ) tamamlananlardan çıkar ve BAŞARISIZ işle
         tamamlananKisiIdSet.delete(kisiIdStr);
         excelSatiriniGuncelle(p.id, {
           tarih: tarihSaat,
@@ -1195,7 +1459,6 @@
       document.getElementById('btnSirayiTamamla').style.display = "none";
     }
 
-    // Yollara orijinal sıradaki ilk yolAdedi kadar atıcıyı yerleştir; sıra kaydıkça her atıcının kendi verisi geri yüklenir
     aktifYollar = [];
     const hedefAdedi = Math.max(1, Number(aktifFaaliyet.hedefSayisi) || 2);
     for (let i = 0; i < yolAdedi; i++) {
@@ -1222,6 +1485,7 @@
     yolKartlariniCiz();
     tabloVeDurumGuncelle();
     geriAlButonunuGuncelle();
+    oturumDurumunuKaydet();
   }
 
   function oncekiAtisSirasınaGeriDon() {
@@ -1263,6 +1527,7 @@
     yolKartlariniCiz();
     tabloVeDurumGuncelle();
     geriAlButonunuGuncelle();
+    oturumDurumunuKaydet();
     window.scrollTo(0, 0);
   }
 
@@ -1295,6 +1560,7 @@
     } else {
       aktifFaaliyet.fisekPuanHaritasi[fisekNo] = Number(rakam);
     }
+    oturumDurumunuKaydet();
   }
 
   function fisekPuanHaritasiAktifMi() {
@@ -1314,12 +1580,16 @@
     adminListeleriniCiz();
     selectListeleriniDoldur();
     fisekPuanKutulariniCiz();
-    personelTablosunuCiz();
-    nezaretciTablosunuCiz();
-    arsivTablosunuCiz();
     hedefTuruArayuzGuncelle();
-    ekranSayaclariniGuncelle();
-    geriAlButonunuGuncelle();
+
+    const geriYuklendi = oturumDurumunuYukle();
+    if (!geriYuklendi) {
+      personelTablosunuCiz();
+      nezaretciTablosunuCiz();
+      arsivTablosunuCiz();
+      ekranSayaclariniGuncelle();
+      geriAlButonunuGuncelle();
+    }
   });
 
   function cihazSaatiniAl() {
@@ -1387,7 +1657,10 @@
   }
 
   function excelDosyasiSecVeYukle() {
-    document.getElementById('gizliExcelInput').click();
+    const input = document.getElementById('gizliExcelInput');
+    if (!input) return;
+    input.value = "";
+    input.click();
   }
 
   async function excelDosyaSecildi(input) {
@@ -1458,18 +1731,27 @@
       aktifYollar = [];
       siraNumarasi = 1;
       bitenSayisi = 0;
+      atisBasladiMi = false;
       siraGecmisYigini = [];
       tamamlananKisiIdSet = new Set();
       atisVerisiKorumaMap = {};
       bagliExcelDosyaAdi = dosya.name;
+      aktifAtisAdimi = 1;
+
+      [1, 2, 3, 4].forEach(n => {
+        const el = document.getElementById('atis-adim-' + n);
+        if (el) el.style.display = (n === 1) ? 'block' : 'none';
+      });
 
       document.getElementById('zorunluExcelPerdesi').style.display = 'none';
 
+      sekmeAc('anaekran', document.querySelector('[data-sekme=anaekran]'), true);
       personelTablosunuCiz();
       arsivTablosunuCiz();
       ekranSayaclariniGuncelle();
       geriAlButonunuGuncelle();
       baglantiDurumunuGuncelle(dosya.name);
+      oturumDurumunuKaydet();
     } catch (err) {
       alert("EXCEL OKUMA HATASI: " + err.message);
     } finally {
@@ -1577,6 +1859,7 @@
     ekranSayaclariniGuncelle();
     personelTablosunuCiz();
     arsivTablosunuCiz();
+    oturumDurumunuKaydet();
   }
 
   function islenmisExcelIndir() {
@@ -1600,12 +1883,12 @@
       kutu.style.display = 'flex';
       adEl.innerText = buyukHarfTr(dosyaAdi);
       if (adminDetay) {
-        adminDetay.innerHTML = `<span class="text-success fw-bold">● BAĞLI DOSYA: ${buyukHarfTr(dosyaAdi)}</span> (${excelTablosu.length} KAYIT • ORİJİNAL DOSYA KORUNUYOR)`;
+        adminDetay.innerHTML = `<span class="text-success fw-bold">● BAĞLI DOSYA: ${buyukHarfTr(dosyaAdi)}</span> (${excelTablosu.length} KAYIT • OTOMATİK KAYIT AKTİF)`;
       }
     }
   }
 
-  function sekmeAc(sekmeAdi, btnElement) {
+  function sekmeAc(sekmeAdi, btnElement, kayitAtla = false) {
     if (aktifSekmeAdi === 'atis' && document.getElementById('atis-adim-4').style.display !== 'none') {
       mevcutYollarVerisiniKorumayaAl();
     }
@@ -1633,6 +1916,7 @@
       adminListeleriniCiz();
       ekranSayaclariniGuncelle();
     }
+    if (!kayitAtla) oturumDurumunuKaydet();
     window.scrollTo(0, 0);
   }
 
@@ -1700,12 +1984,15 @@
   function secenekSec(grupId, btn) {
     document.querySelectorAll(`#${grupId} .secenek-btn`).forEach(b => b.classList.remove('aktif'));
     btn.classList.add('aktif');
+    if (grupId === 'grpSilah') aktifFaaliyet.silah = buyukHarfTr(btn.innerText);
+    oturumDurumunuKaydet();
   }
 
   function hedefTuruDegisti(tur, btn) {
     secenekSec('grpHedef', btn);
     aktifFaaliyet.hedefTuru = buyukHarfTr(tur);
     hedefTuruArayuzGuncelle();
+    oturumDurumunuKaydet();
   }
 
   function hedefTuruArayuzGuncelle() {
@@ -1779,6 +2066,7 @@
       if (el) el.style.display = 'none';
     });
     document.getElementById('atis-adim-' + adimNo).style.display = 'block';
+    aktifAtisAdimi = adimNo;
 
     if (adimNo === 1) {
       selectListeleriniDoldur();
@@ -1794,6 +2082,7 @@
     if (adimNo === 4) {
       geriAlButonunuGuncelle();
     }
+    oturumDurumunuKaydet();
     window.scrollTo(0, 0);
   }
 
@@ -1853,7 +2142,7 @@
                 <input class="form-check-input" type="checkbox" ${ayar.aktif ? 'checked' : ''} onchange="yolAktiflikDegistir(${y}, this.checked)" title="Yolu Aç/Kapat">
               </div>
             </div>
-            <input type="text" class="form-control form-control-sm fw-bold mb-1" value="${buyukHarfTr(ayar.ad)}" onchange="yolAyarlari[${y}].ad = buyukHarfTr(this.value || 'YOL ${y}')" placeholder="YOL ADI">
+            <input type="text" class="form-control form-control-sm fw-bold mb-1" value="${buyukHarfTr(ayar.ad)}" onchange="yolAyarlari[${y}].ad = buyukHarfTr(this.value || 'YOL ${y}'); oturumDurumunuKaydet();" placeholder="YOL ADI">
             <select class="form-select form-select-sm fw-bold" ${!ayar.aktif ? 'disabled' : ''} onchange="yolNezaretciManuelSec(${y}, this.value)">
               ${secenekler}
             </select>
@@ -1865,11 +2154,13 @@
   function yolNezaretciManuelSec(yolNo, secilenNezaretci) {
     yolAyarlari[yolNo].nezaretci = buyukHarfTr(secilenNezaretci);
     yolAyarlari[yolNo].manuelDegisti = true;
+    oturumDurumunuKaydet();
   }
 
   function yolAktiflikDegistir(yolNo, durum) {
     yolAyarlari[yolNo].aktif = durum;
     yolNezaretciAtamaCiz();
+    oturumDurumunuKaydet();
   }
 
   function aktifOlanYollariGetir() {
@@ -1925,6 +2216,7 @@
     const p = excelTablosu.find(k => String(k.id) === String(kisiId));
     if (p) {
       p.yoklamaDurumu = buyukHarfTr(durum);
+      oturumDurumunuKaydet();
     }
   }
 
@@ -1933,6 +2225,7 @@
       p.yoklamaDurumu = buyukHarfTr(durum);
     });
     topluYoklamaListesiniCiz();
+    oturumDurumunuKaydet();
   }
 
   function atisiBaslat() {
@@ -1940,7 +2233,6 @@
     const aktifYollarListesi = aktifOlanYollariGetir();
     if (aktifYollarListesi.length === 0) return alert("EN AZ 1 AKTİF ATIŞ YOLU SEÇMELİSİNİZ!");
 
-    // Eğer devam eden bir atış varsa (yoklama düzeltmesi sonrası), verileri kaybetmeden sırayı kaydırarak senkronize et
     if (devamEdenAtisVarMi()) {
       mevcutAtisiSenkronizeEtVeDevamEt();
       return;
@@ -1994,6 +2286,83 @@
     return 0;
   }
 
+  function atisOnIzlemeModalAc() {
+    const tbody = document.getElementById('atisOnIzlemeTabloGovde');
+    const ozetEl = document.getElementById('atisOnIzlemeOzetRozetler');
+    const varsayilanMermi = Number(aktifFaaliyet.mermi) || 5;
+
+    let basariliSayisi = 0;
+    let basarisizSayisi = 0;
+    let katilmayanSayisi = 0;
+
+    tbody.innerHTML = excelTablosu.map((k, idx) => {
+      const rutbeGoster = (k.rutbe && k.rutbe.trim() !== "") ? buyukHarfTr(k.rutbe) : "-";
+      const durum = buyukHarfTr(k.yoklamaDurumu || "GELDİ");
+      const puanGoster = puanDegeriOlustur(k);
+      const isabetGoster = isabetliAtisDegeriOlustur(k);
+      const fisekGoster = k.fisekSayisi > 0 ? k.fisekSayisi : varsayilanMermi;
+      const gorevDurumu = k.gorevIfa || "-";
+
+      if (durum !== "GELDİ") {
+        katilmayanSayisi++;
+      } else if (gorevDurumu === "BAŞARILI") {
+        basariliSayisi++;
+      } else {
+        basarisizSayisi++;
+      }
+
+      let nezGoster = k.nezaretci;
+      if (!nezGoster || nezGoster.trim() === "" || nezGoster === "-") {
+        nezGoster = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
+      }
+
+      const gorevBadge = gorevDurumu === 'BAŞARILI'
+        ? 'bg-success'
+        : (gorevDurumu === 'BAŞARISIZ' ? 'bg-danger' : 'bg-secondary');
+
+      return `
+        <tr>
+          <td class="fw-bold">${idx + 1}</td>
+          <td><span class="badge bg-secondary">${rutbeGoster}</span></td>
+          <td class="fw-bold">${String(k.kursNo)}</td>
+          <td class="fw-bold">${buyukHarfTr(k.ad)}</td>
+          <td>${fisekGoster}</td>
+          <td class="fw-bold">${puanGoster}</td>
+          <td class="fw-bold">${isabetGoster}</td>
+          <td><span class="badge ${gorevBadge}">${gorevDurumu}</span></td>
+          <td class="small fw-bold">${durum}</td>
+          <td class="small">${nezGoster}</td>
+        </tr>`;
+    }).join('');
+
+    if (ozetEl) {
+      ozetEl.innerHTML = `
+        <span class="badge bg-dark">TOPLAM: ${excelTablosu.length}</span>
+        <span class="badge bg-success">BAŞARILI: ${basariliSayisi}</span>
+        <span class="badge bg-danger">BAŞARISIZ: ${basarisizSayisi}</span>
+        <span class="badge bg-secondary">KATILMADI / DİĞER: ${katilmayanSayisi}</span>
+      `;
+    }
+
+    new bootstrap.Modal(document.getElementById('atisOnIzlemeModal')).show();
+  }
+
+  function atisOnIzlemeGeriDon() {
+    const onIzlemeModal = bootstrap.Modal.getInstance(document.getElementById('atisOnIzlemeModal'));
+    if (onIzlemeModal) onIzlemeModal.hide();
+    oncekiAtisSirasınaGeriDon();
+  }
+
+  function atisOnIzlemeOnaylaDevamEt() {
+    const onIzlemeModal = bootstrap.Modal.getInstance(document.getElementById('atisOnIzlemeModal'));
+    if (onIzlemeModal) onIzlemeModal.hide();
+
+    setTimeout(() => {
+      document.getElementById('bitisImzaOnayYazisi').style.display = kayitliImzaDataUrl ? 'block' : 'none';
+      new bootstrap.Modal(document.getElementById('atisBitisVeImzaModal')).show();
+    }, 220);
+  }
+
   function siradakiGrubuYollaraYerlestir() {
     const aktifYolListesi = aktifOlanYollariGetir();
     const yolAdedi = aktifYolListesi.length;
@@ -2002,8 +2371,8 @@
     if (atisKuyrugu.length === 0) {
       tabloVeDurumGuncelle();
       geriAlButonunuGuncelle();
-      document.getElementById('bitisImzaOnayYazisi').style.display = kayitliImzaDataUrl ? 'block' : 'none';
-      new bootstrap.Modal(document.getElementById('atisBitisVeImzaModal')).show();
+      oturumDurumunuKaydet();
+      atisOnIzlemeModalAc();
       return;
     }
 
@@ -2044,6 +2413,7 @@
     yolKartlariniCiz();
     ekranSayaclariniGuncelle();
     geriAlButonunuGuncelle();
+    oturumDurumunuKaydet();
   }
 
   function siradakiGrupSeridiCiz() {
@@ -2198,6 +2568,7 @@
       if (durumEl) durumEl.innerText = `${sayi} / 100`;
     }
     kisiAtisVerisiniKaydet(item);
+    oturumDurumunuKaydet();
   }
 
   function hedefVurusDegistir(yolIndex, hedefIndex, degisim) {
@@ -2218,6 +2589,7 @@
     }
     kisiAtisVerisiniKaydet(item);
     yolKartlariniCiz();
+    oturumDurumunuKaydet();
   }
 
   function excelSatiriniGuncelle(kisiId, guncellemeObjesi) {
@@ -2252,6 +2624,7 @@
       : "PUANLI HEDEF: PUAN KUTUSUNA DOKUNUP EN FAZLA 100 ÜZERİNDEN ALDIĞI PUANI YAZIN. ATIŞ BİTİNCE ATIŞI BİTİR & SIRAYI TAMAMLA BUTONUNA BASIN.";
 
     yolKartlariniCiz();
+    oturumDurumunuKaydet();
   }
 
   function duzeltModalAc(index) {
@@ -2277,6 +2650,7 @@
     item.gecmis.unshift(`${cihazSaatiniAl()} NOT: "${notMetni}"`);
     kisiAtisVerisiniKaydet(item);
     duzeltGecmisYenile(item);
+    oturumDurumunuKaydet();
   }
 
   function siraTamamlaOnayAc() {
@@ -2288,7 +2662,7 @@
 
     document.getElementById('siradakiGecisBilgiMetni').innerText = kalanKisi > 0
       ? `BU SIRADAKİ SONUÇLAR TABLOYA İŞLENECEK VE SIRADA BEKLEYEN ${kalanKisi} ATICIDAN SONRAKİ GRUP YOLLARA YERLEŞTİRİLECEKTİR.`
-      : `BU SON ATIŞ SIRASIYDI. KAYDETTİĞİNİZDE TÜM SONUÇLAR TABLOYA İŞLENECEK VE NEZARETÇİ İMZASI EKRANI AÇILACAKTIR.`;
+      : `BU SON ATIŞ SIRASIYDI. KAYDETTİĞİNİZDE ATIŞ LİSTESİ ÖN İZLEME EKRANI AÇILACAKTIR.`;
 
     const icerik = document.getElementById('siraTamamlaIcerik');
     let html = '';
@@ -2640,6 +3014,7 @@
     kayitliImzaDataUrl = null;
     document.getElementById('bitisImzaOnayYazisi').style.display = 'none';
     ekranSayaclariniGuncelle();
+    oturumDurumunuKaydet();
   }
 
   function bitisImzaKaydet() {
@@ -2647,6 +3022,7 @@
     kayitliImzaDataUrl = canvas.toDataURL('image/png');
     document.getElementById('bitisImzaOnayYazisi').style.display = 'block';
     ekranSayaclariniGuncelle();
+    oturumDurumunuKaydet();
   }
 
   function bitisImzaKaydetVeExcelIndir() {
@@ -2672,12 +3048,14 @@
     canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
     kayitliImzaDataUrl = null;
     ekranSayaclariniGuncelle();
+    oturumDurumunuKaydet();
   }
 
   function imzaKaydet() {
     kayitliImzaDataUrl = document.getElementById('imzaCanvas').toDataURL('image/png');
     bootstrap.Modal.getInstance(document.getElementById('imzaModal')).hide();
     ekranSayaclariniGuncelle();
+    oturumDurumunuKaydet();
     alert("NEZARETÇİ İMZASI KAYDEDİLDİ!");
   }
 
