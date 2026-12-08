@@ -327,7 +327,7 @@
           <h6 class="fw-bold mb-0" id="devamFaaliyetAdi">-</h6>
           <small class="text-muted" id="devamFaaliyetDetay">-</small>
         </div>
-        <button onclick="sekmeAc('atis', document.querySelector('[data-sekme=atis]')); atisAdimGec(3);" class="btn btn-gri btn-sm fw-bold px-3 py-2">
+        <button onclick="sekmeAc('atis', document.querySelector('[data-sekme=atis]')); atisAdimGec(4);" class="btn btn-gri btn-sm fw-bold px-3 py-2">
           <i class="bi bi-play-fill me-1"></i> ATIŞA DEVAM ET
         </button>
       </div>
@@ -430,7 +430,7 @@
 
           <div class="col-6 col-md-3">
             <label class="form-label small fw-bold">KİŞİ BAŞI FİŞEK</label>
-            <input type="number" id="fMermi" class="form-control form-control-sm fw-bold" value="5" min="1">
+            <input type="number" id="fMermi" class="form-control form-control-sm fw-bold" value="5" min="1" max="50" oninput="fisekPuanKutulariniCiz()">
           </div>
           <div class="col-6 col-md-3">
             <label class="form-label small fw-bold" id="gorevIfaBaslikLabel">GÖREV İFA (BAŞARI SINIRI)</label>
@@ -443,6 +443,13 @@
           <div class="col-6 col-md-3" id="yoldakiHedefSayisiKutusu">
             <label class="form-label small fw-bold">1 YOLDAKİ HEDEF SAYISI</label>
             <input type="number" id="fHedefSayisi" class="form-control form-control-sm fw-bold" value="2" min="1" max="10">
+          </div>
+
+          <div class="col-12" id="fisekPuanlariBolumu">
+            <div class="p-2 bg-light border rounded">
+              <label class="form-label small fw-bold mb-1 d-block">İSABETLİ FİŞEK SAYISINA GÖRE PUAN KARŞILIKLARI (ELLE GİRİNİZ — ÖRN: 2 FİŞEK = 60 PUAN)</label>
+              <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-2" id="fisekPuanlariAlani"></div>
+            </div>
           </div>
         </div>
 
@@ -466,7 +473,7 @@
           </div>
           <div class="d-flex gap-2">
             <button onclick="tumuneYoklamaVer('GELDİ')" class="btn btn-outline-success btn-sm fw-bold">TÜMÜNE GELDİ</button>
-            <button onclick="tumuneYoklamaVer('GELMEDİ')" class="btn btn-outline-danger btn-sm fw-bold">TÜMÜNE GELMEDİ</button>
+            <button onclick="tumuneYoklamaVer('KATILMADI')" class="btn btn-outline-danger btn-sm fw-bold">TÜMÜNE KATILMADI</button>
           </div>
         </div>
 
@@ -487,8 +494,8 @@
           </table>
         </div>
 
-        <div class="text-end pt-3 border-top">
-          <button onclick="atisAdimGec(3)" class="btn btn-gri fw-bold px-4 py-2">
+        <div class="d-flex flex-wrap justify-content-end gap-2 pt-3 border-top">
+          <button onclick="atisAdimGec(3)" class="btn btn-gri fw-bold px-4 py-2" id="btnYoklamaIleri">
             İLERİ: NEZARETÇİ DAĞITIMI <i class="bi bi-arrow-right ms-1"></i>
           </button>
         </div>
@@ -516,7 +523,7 @@
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 row-cols-xl-5 g-3" id="yolNezaretciAtamaAlani"></div>
 
         <div class="text-end mt-3 pt-3 border-top">
-          <button onclick="atisiBaslat()" class="btn btn-gri fw-bold px-4 py-2">
+          <button onclick="atisiBaslat()" class="btn btn-gri fw-bold px-4 py-2" id="btnAtisiBaslat">
             <i class="bi bi-bullseye me-1"></i> ATIŞI BAŞLAT
           </button>
         </div>
@@ -524,8 +531,13 @@
 
       <!-- ADIM 4: AKTİF ATIŞ VE YOL YÖNETİMİ -->
       <div id="atis-adim-4" style="display:none;">
-        <div class="mb-3">
-          <button onclick="atisAdimGec(3)" class="btn btn-outline-dark btn-sm fw-bold px-3"><i class="bi bi-arrow-left me-1"></i> GERİ</button>
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+          <div class="d-flex flex-wrap gap-2">
+            <button id="btnBirlesikGeriAl" onclick="birlesikGeriAlIslevi()" class="btn btn-warning btn-sm fw-bold px-3 text-dark" title="Önceki atış sırasına geri dönün veya yoklama adımına geçin">
+              <i class="bi bi-arrow-counterclockwise me-1"></i> GERİ AL
+            </button>
+          </div>
+          <span class="badge bg-secondary" id="geriAlYiginBilgi">ÖNCEKİ SIRA: 0 (GERİ AL İLE YOKLAMA)</span>
         </div>
 
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
@@ -603,6 +615,12 @@
               <option value="ASTSUBAY">
               <option value="UZMAN ERBAŞ">
             </datalist>
+            <datalist id="puanSecenekleri">
+              <option value="0">
+              <option value="60">
+              <option value="80">
+              <option value="100">
+            </datalist>
           </div>
           <div class="col-6 col-md-3">
             <label class="form-label small fw-bold mb-1">KURS NO *</label>
@@ -635,7 +653,8 @@
                 <th class="table-secondary">KURS NO</th>
                 <th class="table-secondary">ADI SOYADI</th>
                 <th>FİŞEK SAYISI</th>
-                <th>İSABETLİ ATIŞ/PUAN</th>
+                <th>PUAN</th>
+                <th>İSABETLİ ATIŞ</th>
                 <th>GÖREV İFA</th>
                 <th>YOKLAMA DURUMU</th>
                 <th class="text-center">İŞLEM</th>
@@ -729,7 +748,8 @@
                 <th>TARİH</th>
                 <th>NEZARETÇİ</th>
                 <th>FİŞEK SAYISI</th>
-                <th>İSABETLİ ATIŞ/PUAN</th>
+                <th>PUAN</th>
+                <th>İSABETLİ ATIŞ</th>
                 <th>GÖREV İFA</th>
                 <th>YOKLAMA DURUMU</th>
               </tr>
@@ -983,7 +1003,7 @@
       e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
       return;
     }
-    if (e.target.classList.contains('puan-numpad-input')) return;
+    if (e.target.classList.contains('puan-numpad-input') || e.target.classList.contains('fisek-puan-input')) return;
     if (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type === 'text')) {
       const imlecBas = e.target.selectionStart;
       const imlecSon = e.target.selectionEnd;
@@ -1016,7 +1036,8 @@
     gorevIfaSiniri: 3,
     yolSayisi: 10,
     hedefSayisi: 2,
-    baslamaZamani: ""
+    baslamaZamani: "",
+    fisekPuanHaritasi: {}
   };
 
   let yolAyarlari = {};
@@ -1026,8 +1047,259 @@
   let atisBasladiMi = false;
   let bitenSayisi = 0;
 
+  let siraGecmisYigini = [];
+
+  // Önceki sıralarda atışını tamamlayıp tabloya işlenen kişilerin ID kümesi
+  let tamamlananKisiIdSet = new Set();
+
+  // Yoklamaya dönüldüğünde yollardaki vuruş/puan verilerini kişi bazında koruyan harita
+  let atisVerisiKorumaMap = {};
+
   let seciliNezaretciId = null;
   let seciliSatirId = null;
+
+  function devamEdenAtisVarMi() {
+    return aktifYollar.length > 0 || atisKuyrugu.length > 0 || bitenSayisi > 0 || tamamlananKisiIdSet.size > 0;
+  }
+
+  function kisiAtisVerisiniKaydet(item) {
+    if (!item || !item.kisi) return;
+    atisVerisiKorumaMap[String(item.kisi.id)] = {
+      hedefVuruslari: [...(item.hedefVuruslari || [])],
+      puan: item.puan,
+      vurusGirildiMi: item.vurusGirildiMi,
+      not: item.not || "",
+      gecmis: [...(item.gecmis || [])]
+    };
+  }
+
+  function mevcutYollarVerisiniKorumayaAl() {
+    aktifYollar.forEach(item => {
+      if (item && item.kisi) {
+        kisiAtisVerisiniKaydet(item);
+      }
+    });
+  }
+
+  function kisiKorunanVerisiniUygula(item) {
+    if (!item || !item.kisi) return item;
+    const saved = atisVerisiKorumaMap[String(item.kisi.id)];
+    if (saved) {
+      const hedefAdedi = Math.max(1, Number(aktifFaaliyet.hedefSayisi) || 2);
+      const vurusDizisi = new Array(hedefAdedi).fill(0);
+      (saved.hedefVuruslari || []).forEach((val, idx) => {
+        if (idx < hedefAdedi) vurusDizisi[idx] = Number(val) || 0;
+      });
+      item.hedefVuruslari = vurusDizisi;
+      item.puan = saved.puan !== undefined ? saved.puan : null;
+      item.vurusGirildiMi = Boolean(saved.vurusGirildiMi);
+      item.not = saved.not || "";
+      item.gecmis = [...(saved.gecmis || [])];
+    }
+    return item;
+  }
+
+  function geriAlButonunuGuncelle() {
+    const btn = document.getElementById('btnBirlesikGeriAl');
+    const bilgi = document.getElementById('geriAlYiginBilgi');
+    const adet = siraGecmisYigini.length;
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = adet > 0
+        ? `<i class="bi bi-arrow-counterclockwise me-1"></i> GERİ AL (${adet}. SIRA)`
+        : `<i class="bi bi-arrow-counterclockwise me-1"></i> GERİ AL`;
+    }
+    if (bilgi) {
+      bilgi.innerText = adet > 0
+        ? `ÖNCEKİ SIRA: ${adet} (GERİ AL İLE DÖN)`
+        : `ÖNCEKİ SIRA: 0 (GERİ AL İLE YOKLAMA)`;
+    }
+  }
+
+  function birlesikGeriAlIslevi() {
+    if (siraGecmisYigini.length > 0) {
+      oncekiAtisSirasınaGeriDon();
+    } else {
+      mevcutYollarVerisiniKorumayaAl();
+      atisAdimGec(2);
+    }
+  }
+
+  function mevcutAtisiSenkronizeEtVeDevamEt() {
+    mevcutYollarVerisiniKorumayaAl();
+
+    const aktifYolListesi = aktifOlanYollariGetir();
+    const yolAdedi = aktifYolListesi.length;
+    const varsayilanNezaretci = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
+    const tarihSaat = cihazSaatiniAl();
+
+    // Excel listesindeki orijinal sırayı koruyarak GELDİ olan ve önceki sıralarda tamamlanmamış atıcıları kuyruğa diz
+    const yeniKuyruk = [];
+    excelTablosu.forEach((p, idx) => {
+      const kisiIdStr = String(p.id);
+      const durum = buyukHarfTr(p.yoklamaDurumu || "GELDİ");
+      const atananYol = aktifYolListesi[idx % Math.max(1, yolAdedi)];
+      const nezaretciAdi = (atananYol && atananYol.nezaretci && atananYol.nezaretci !== "-") ? atananYol.nezaretci : varsayilanNezaretci;
+
+      if (durum === "GELDİ") {
+        if (!tamamlananKisiIdSet.has(kisiIdStr)) {
+          // Daha önce yok yazılıp BAŞARISIZ işlendiyse bekleme durumuna sıfırla
+          if (p.gorevIfa === "BAŞARISIZ" && (!p.isabetliAtis || p.isabetliAtis === 0) && p.puanSonucu === null) {
+            p.tarih = "";
+            p.gorevIfa = "-";
+          }
+          yeniKuyruk.push({ ...p, atananNezaretci: nezaretciAdi });
+        }
+      } else {
+        // Durumu GELDİ değilse (KATILMADI, RAPORLU, İZİNLİ) tamamlananlardan çıkar ve BAŞARISIZ işle
+        tamamlananKisiIdSet.delete(kisiIdStr);
+        excelSatiriniGuncelle(p.id, {
+          tarih: tarihSaat,
+          nezaretci: nezaretciAdi,
+          fisekSayisi: aktifFaaliyet.mermi,
+          isabetliAtis: 0,
+          puanSonucu: null,
+          gorevIfa: "BAŞARISIZ",
+          yoklamaDurumu: durum
+        });
+      }
+    });
+
+    atisKuyrugu = yeniKuyruk;
+    bitenSayisi = tamamlananKisiIdSet.size;
+
+    const oncekiAtisBasladiMi = atisBasladiMi;
+    atisAdimGec(4);
+
+    if (atisKuyrugu.length === 0) {
+      siradakiGrubuYollaraYerlestir();
+      return;
+    }
+
+    atisBasladiMi = oncekiAtisBasladiMi;
+
+    document.getElementById('aktifSiraNo').innerText = siraNumarasi;
+    document.getElementById('statBiten').innerText = bitenSayisi;
+    document.getElementById('statToplam').innerText = bitenSayisi + atisKuyrugu.length;
+    document.getElementById('statBekleyen').innerText = Math.max(0, atisKuyrugu.length - yolAdedi);
+
+    if (atisBasladiMi) {
+      document.getElementById('rozetAsama1').className = "badge bg-secondary";
+      document.getElementById('rozetAsama2').className = "badge bg-dark";
+      document.getElementById('btnSirayiBaslat').style.display = "none";
+      document.getElementById('btnSirayiTamamla').style.display = "inline-block";
+    } else {
+      document.getElementById('rozetAsama1').className = "badge bg-dark";
+      document.getElementById('rozetAsama2').className = "badge bg-secondary";
+      document.getElementById('btnSirayiBaslat').style.display = "inline-block";
+      document.getElementById('btnSirayiTamamla').style.display = "none";
+    }
+
+    // Yollara orijinal sıradaki ilk yolAdedi kadar atıcıyı yerleştir; sıra kaydıkça her atıcının kendi verisi geri yüklenir
+    aktifYollar = [];
+    const hedefAdedi = Math.max(1, Number(aktifFaaliyet.hedefSayisi) || 2);
+    for (let i = 0; i < yolAdedi; i++) {
+      const yolBilgi = aktifYolListesi[i];
+      const kisi = atisKuyrugu[i] || null;
+      const nezaretciAdi = (yolBilgi && yolBilgi.nezaretci && yolBilgi.nezaretci !== "-") ? yolBilgi.nezaretci : varsayilanNezaretci;
+
+      const yeniYolItem = {
+        yol: yolBilgi ? yolBilgi.yolNo : (i + 1),
+        yolAdi: yolBilgi ? yolBilgi.ad : `YOL ${i + 1}`,
+        kisi: kisi,
+        nezaretci: nezaretciAdi,
+        hedefVuruslari: new Array(hedefAdedi).fill(0),
+        puan: null,
+        vurusGirildiMi: false,
+        not: "",
+        gecmis: []
+      };
+      kisiKorunanVerisiniUygula(yeniYolItem);
+      aktifYollar.push(yeniYolItem);
+    }
+
+    siradakiGrupSeridiCiz();
+    yolKartlariniCiz();
+    tabloVeDurumGuncelle();
+    geriAlButonunuGuncelle();
+  }
+
+  function oncekiAtisSirasınaGeriDon() {
+    if (siraGecmisYigini.length === 0) {
+      mevcutYollarVerisiniKorumayaAl();
+      atisAdimGec(2);
+      return;
+    }
+
+    const onceki = siraGecmisYigini.pop();
+
+    excelTablosu = JSON.parse(JSON.stringify(onceki.excelTablosu));
+    atisKuyrugu = JSON.parse(JSON.stringify(onceki.atisKuyrugu));
+    aktifYollar = JSON.parse(JSON.stringify(onceki.aktifYollar));
+    tamamlananKisiIdSet = new Set(onceki.tamamlananKisiIds || []);
+    siraNumarasi = onceki.siraNumarasi;
+    bitenSayisi = onceki.bitenSayisi;
+    atisBasladiMi = true;
+
+    mevcutYollarVerisiniKorumayaAl();
+
+    const aktifYolListesi = aktifOlanYollariGetir();
+    const yolAdedi = Math.max(aktifYolListesi.length, aktifYollar.length);
+
+    document.getElementById('aktifSiraNo').innerText = siraNumarasi;
+    document.getElementById('statBiten').innerText = bitenSayisi;
+    document.getElementById('statToplam').innerText = bitenSayisi + atisKuyrugu.length;
+    document.getElementById('statBekleyen').innerText = Math.max(0, atisKuyrugu.length - yolAdedi);
+
+    document.getElementById('rozetAsama1').className = "badge bg-secondary";
+    document.getElementById('rozetAsama2').className = "badge bg-dark";
+    document.getElementById('btnSirayiBaslat').style.display = "none";
+    document.getElementById('btnSirayiTamamla').style.display = "inline-block";
+
+    document.getElementById('atisYonergeMetni').innerText =
+      `${siraNumarasi}. ATIŞ SIRASINA GERİ DÖNÜLDÜ! HATAYI DÜZELTİP 'ATIŞI BİTİR & SIRAYI TAMAMLA' İLE DEVAM EDEBİLİRSİNİZ.`;
+
+    siradakiGrupSeridiCiz();
+    yolKartlariniCiz();
+    tabloVeDurumGuncelle();
+    geriAlButonunuGuncelle();
+    window.scrollTo(0, 0);
+  }
+
+  function fisekPuanKutulariniCiz() {
+    const alan = document.getElementById('fisekPuanlariAlani');
+    if (!alan) return;
+    const mermiSayisi = Math.min(50, Math.max(1, Number(document.getElementById('fMermi').value) || 5));
+    let html = '';
+    for (let i = 1; i <= mermiSayisi; i++) {
+      const mevcutVal = aktifFaaliyet.fisekPuanHaritasi[i] !== undefined ? aktifFaaliyet.fisekPuanHaritasi[i] : "";
+      html += `
+        <div class="col">
+          <div class="bg-white border rounded p-2">
+            <label class="form-label mb-1 fw-bold text-muted d-block" style="font-size:11px;">${i}. FİŞEK PUANI</label>
+            <input type="text" list="puanSecenekleri" inputmode="numeric"
+              class="form-control form-control-sm fw-bold fisek-puan-input"
+              data-fisek-no="${i}" value="${mevcutVal}" placeholder="PUAN"
+              oninput="fisekPuanHaritasiGuncelle(${i}, this)">
+          </div>
+        </div>`;
+    }
+    alan.innerHTML = html;
+  }
+
+  function fisekPuanHaritasiGuncelle(fisekNo, inputEl) {
+    const rakam = inputEl.value.replace(/\D/g, '').slice(0, 4);
+    inputEl.value = rakam;
+    if (rakam === "") {
+      delete aktifFaaliyet.fisekPuanHaritasi[fisekNo];
+    } else {
+      aktifFaaliyet.fisekPuanHaritasi[fisekNo] = Number(rakam);
+    }
+  }
+
+  function fisekPuanHaritasiAktifMi() {
+    return Object.keys(aktifFaaliyet.fisekPuanHaritasi || {}).length > 0;
+  }
 
   function kaliciVerileriKaydet() {
     localStorage.setItem(LS_KEY_NEZARETCILER, JSON.stringify(nezaretciListesi));
@@ -1041,11 +1313,13 @@
     imzaCanvasHazirla('bitisImzaCanvas');
     adminListeleriniCiz();
     selectListeleriniDoldur();
+    fisekPuanKutulariniCiz();
     personelTablosunuCiz();
     nezaretciTablosunuCiz();
     arsivTablosunuCiz();
     hedefTuruArayuzGuncelle();
     ekranSayaclariniGuncelle();
+    geriAlButonunuGuncelle();
   });
 
   function cihazSaatiniAl() {
@@ -1068,7 +1342,7 @@
     }
 
     const kart = document.getElementById('devamEdenAtisKarti');
-    if (atisKuyrugu.length > 0 && aktifYollar.length > 0) {
+    if (atisKuyrugu.length > 0 || aktifYollar.some(y => y.kisi !== null)) {
       kart.style.setProperty('display', 'flex', 'important');
       document.getElementById('devamFaaliyetAdi').innerText = buyukHarfTr(aktifFaaliyet.adi);
       document.getElementById('devamFaaliyetDetay').innerText = `${aktifFaaliyet.kod} • ${aktifFaaliyet.silah} • ${aktifFaaliyet.hedefTuru} • ${atisKuyrugu.length} ATICI • ${siraNumarasi}. SIRA`;
@@ -1135,15 +1409,24 @@
         const { rutbe, kursNo, ad } = satirdanBilgileriCozumle(r);
         if (!ad && !kursNo) return;
 
-        let isabetHam = sutunDegeriBul(r, ["İSABETLİ ATIŞ/PUAN", "İSABETLİ ATIŞ", "İSABETLİ ATIŞ SAYISI", "ISABETLI ATIS", "İSABET"]);
+        let isabetHam = sutunDegeriBul(r, ["İSABETLİ ATIŞ", "İSABETLİ ATIŞ/PUAN", "İSABETLİ ATIŞ SAYISI", "ISABETLI ATIS", "İSABET"]);
         let isabetSayi = 0;
         if (isabetHam !== "") {
           const eslesme = isabetHam.match(/\d+/);
           isabetSayi = eslesme ? Number(eslesme[0]) : 0;
         }
 
+        let puanHam = sutunDegeriBul(r, ["PUAN", "İSABETLİ ATIŞ/PUAN"]);
+        let puanSayi = null;
+        if (puanHam !== "") {
+          const pEslesme = puanHam.match(/\d+/);
+          if (pEslesme) puanSayi = Number(pEslesme[0]);
+        }
+
         const mermiVal = sutunDegeriBul(r, ["FİŞEK SAYISI", "FISEK SAYISI"]);
         const gorevIfaVal = buyukHarfTr(sutunDegeriBul(r, ["GÖREV İFA", "GOREV IFA", "GÖREVİFA"]));
+        let okunanYoklama = buyukHarfTr(sutunDegeriBul(r, ["YOKLAMA DURUMU", "YOKLAMA", "DURUM"])) || "GELDİ";
+        if (okunanYoklama === "GELMEDİ") okunanYoklama = "KATILMADI";
 
         const kayitObj = {
           id: Date.now() + i + Math.random(),
@@ -1153,8 +1436,9 @@
           ad: ad || "İSİMSİZ KAYIT",
           fisekSayisi: mermiVal !== "" ? Number(mermiVal) || 0 : 0,
           isabetliAtis: isabetSayi,
+          puanSonucu: puanSayi,
           gorevIfa: gorevIfaVal || "",
-          yoklamaDurumu: buyukHarfTr(sutunDegeriBul(r, ["YOKLAMA DURUMU", "YOKLAMA", "DURUM"])) || "GELDİ",
+          yoklamaDurumu: okunanYoklama,
           faaliyetAdi: sutunDegeriBul(r, ["FAALİYET ADI", "FAALİYET"]) || "",
           tabur: sutunDegeriBul(r, ["TABUR / BİRLİK", "TABUR", "BİRLİK"]) || "",
           silah: sutunDegeriBul(r, ["SİLAH TÜRÜ", "SİLAH"]) || "TÜFEK",
@@ -1174,6 +1458,9 @@
       aktifYollar = [];
       siraNumarasi = 1;
       bitenSayisi = 0;
+      siraGecmisYigini = [];
+      tamamlananKisiIdSet = new Set();
+      atisVerisiKorumaMap = {};
       bagliExcelDosyaAdi = dosya.name;
 
       document.getElementById('zorunluExcelPerdesi').style.display = 'none';
@@ -1181,6 +1468,7 @@
       personelTablosunuCiz();
       arsivTablosunuCiz();
       ekranSayaclariniGuncelle();
+      geriAlButonunuGuncelle();
       baglantiDurumunuGuncelle(dosya.name);
     } catch (err) {
       alert("EXCEL OKUMA HATASI: " + err.message);
@@ -1197,6 +1485,26 @@
     }
   }
 
+  function puanDegeriOlustur(k) {
+    const durum = buyukHarfTr(k.yoklamaDurumu || "GELDİ");
+    if (durum !== "GELDİ") {
+      return durum;
+    }
+    if (k.puanSonucu !== null && k.puanSonucu !== undefined) {
+      return Number(k.puanSonucu) || 0;
+    }
+    const isabetSayisi = (k.isabetliAtis !== null && k.isabetliAtis !== undefined && k.isabetliAtis !== "") ? Number(k.isabetliAtis) || 0 : 0;
+    return isabetSayisi;
+  }
+
+  function isabetliAtisDegeriOlustur(k) {
+    const durum = buyukHarfTr(k.yoklamaDurumu || "GELDİ");
+    if (durum !== "GELDİ") {
+      return durum;
+    }
+    return (k.isabetliAtis !== null && k.isabetliAtis !== undefined && k.isabetliAtis !== "") ? Number(k.isabetliAtis) || 0 : 0;
+  }
+
   function islenmisExcelWorkbookOlustur() {
     const gecerliListe = excelTablosu.filter(k => (k.yoklamaDurumu && k.yoklamaDurumu !== "") || k.fisekSayisi > 0 || k.isabetliAtis > 0);
     const exportListe = gecerliListe.length > 0 ? gecerliListe : excelTablosu;
@@ -1205,12 +1513,14 @@
     const sinirDeger = Number(aktifFaaliyet.gorevIfaSiniri) || (aktifFaaliyet.hedefTuru === "SABİT HEDEF" ? 3 : 60);
 
     const satirlar = exportListe.map((k, idx) => {
+      const durum = buyukHarfTr(k.yoklamaDurumu || "GELDİ");
       let fisekYazilacak = k.fisekSayisi > 0 ? k.fisekSayisi : varsayilanMermi;
       let isabetSayisi = (k.isabetliAtis !== null && k.isabetliAtis !== undefined && k.isabetliAtis !== "") ? Number(k.isabetliAtis) || 0 : 0;
-      let isabetMetin = `${isabetSayisi} VURUŞ`;
-      
+      let puanYazilacak = puanDegeriOlustur(k);
+      let isabetYazilacak = isabetliAtisDegeriOlustur(k);
+
       let gorevDurumu = k.gorevIfa;
-      if (!gorevDurumu && k.yoklamaDurumu === "GELDİ") {
+      if (!gorevDurumu && durum === "GELDİ") {
         gorevDurumu = gorevIfaDurumuHesapla(isabetSayisi, aktifFaaliyet.hedefTuru, sinirDeger);
       } else if (!gorevDurumu) {
         gorevDurumu = "-";
@@ -1237,9 +1547,10 @@
         "TARİH": k.tarih || "",
         "NEZARETÇİ": nezaretciYazilacak,
         "FİŞEK SAYISI": fisekYazilacak,
-        "İSABETLİ ATIŞ/PUAN": isabetMetin,
+        "PUAN": puanYazilacak,
+        "İSABETLİ ATIŞ": isabetYazilacak,
         "GÖREV İFA": gorevDurumu,
-        "YOKLAMA DURUMU": k.yoklamaDurumu || "GELDİ"
+        "YOKLAMA DURUMU": durum
       };
     });
 
@@ -1295,6 +1606,9 @@
   }
 
   function sekmeAc(sekmeAdi, btnElement) {
+    if (aktifSekmeAdi === 'atis' && document.getElementById('atis-adim-4').style.display !== 'none') {
+      mevcutYollarVerisiniKorumayaAl();
+    }
     aktifSekmeAdi = sekmeAdi;
 
     document.querySelectorAll('.ekran-bolumu').forEach(el => el.classList.remove('aktif'));
@@ -1307,6 +1621,7 @@
     if (sekmeAdi === 'atis') {
       selectListeleriniDoldur();
       hedefTuruArayuzGuncelle();
+      geriAlButonunuGuncelle();
       if (document.getElementById('atis-adim-3').style.display === 'block') {
         yolNezaretciAtamaCiz();
       }
@@ -1364,6 +1679,19 @@
   }
 
   function yeniFaaliyetSihirbaziAc() {
+    if (devamEdenAtisVarMi()) {
+      const onay = confirm("DEVAM EDEN BİR ATIŞ VAR! MEVCUT VERİLERİ SIFIRLAYIP YENİ ATIŞ BAŞLATMAK İSTER MİSİNİZ?");
+      if (!onay) return;
+      atisKuyrugu = [];
+      aktifYollar = [];
+      siraNumarasi = 1;
+      bitenSayisi = 0;
+      atisBasladiMi = false;
+      siraGecmisYigini = [];
+      tamamlananKisiIdSet = new Set();
+      atisVerisiKorumaMap = {};
+      ekranSayaclariniGuncelle();
+    }
     document.getElementById('yeniFaaliyetKodu').innerText = `ATS-2026-0001`;
     sekmeAc('atis', document.querySelector('[data-sekme=atis]'));
     atisAdimGec(1);
@@ -1398,6 +1726,10 @@
   }
 
   function atisAdimGec(adimNo) {
+    if (document.getElementById('atis-adim-4').style.display !== 'none') {
+      mevcutYollarVerisiniKorumayaAl();
+    }
+
     if (adimNo === 2) {
       const faaliyetAdiInput = document.getElementById('fAdi').value.trim();
       const seciliBirlik = document.getElementById('fBirlikSelect').value;
@@ -1456,7 +1788,11 @@
       document.getElementById('fGorevIfaSiniri').value = aktifFaaliyet.gorevIfaSiniri;
       document.getElementById('fYolSayisi').value = aktifFaaliyet.yolSayisi;
       document.getElementById('fHedefSayisi').value = aktifFaaliyet.hedefSayisi;
+      fisekPuanKutulariniCiz();
       hedefTuruArayuzGuncelle();
+    }
+    if (adimNo === 4) {
+      geriAlButonunuGuncelle();
     }
     window.scrollTo(0, 0);
   }
@@ -1571,8 +1907,8 @@
               <input type="radio" class="btn-check" name="yoklama_${p.id}" id="y_geldi_${p.id}" ${mevcutDurum === 'GELDİ' ? 'checked' : ''} onchange="topluYoklamaDurumGuncelle('${p.id}', 'GELDİ')">
               <label class="btn btn-outline-success fw-bold" for="y_geldi_${p.id}">GELDİ</label>
 
-              <input type="radio" class="btn-check" name="yoklama_${p.id}" id="y_gelmedi_${p.id}" ${mevcutDurum === 'GELMEDİ' ? 'checked' : ''} onchange="topluYoklamaDurumGuncelle('${p.id}', 'GELMEDİ')">
-              <label class="btn btn-outline-danger fw-bold" for="y_gelmedi_${p.id}">GELMEDİ</label>
+              <input type="radio" class="btn-check" name="yoklama_${p.id}" id="y_katilmadi_${p.id}" ${mevcutDurum === 'KATILMADI' ? 'checked' : ''} onchange="topluYoklamaDurumGuncelle('${p.id}', 'KATILMADI')">
+              <label class="btn btn-outline-danger fw-bold" for="y_katilmadi_${p.id}">KATILMADI</label>
 
               <input type="radio" class="btn-check" name="yoklama_${p.id}" id="y_raporlu_${p.id}" ${mevcutDurum === 'RAPORLU' ? 'checked' : ''} onchange="topluYoklamaDurumGuncelle('${p.id}', 'RAPORLU')">
               <label class="btn btn-outline-secondary fw-bold" for="y_raporlu_${p.id}">RAPORLU</label>
@@ -1604,6 +1940,12 @@
     const aktifYollarListesi = aktifOlanYollariGetir();
     if (aktifYollarListesi.length === 0) return alert("EN AZ 1 AKTİF ATIŞ YOLU SEÇMELİSİNİZ!");
 
+    // Eğer devam eden bir atış varsa (yoklama düzeltmesi sonrası), verileri kaybetmeden sırayı kaydırarak senkronize et
+    if (devamEdenAtisVarMi()) {
+      mevcutAtisiSenkronizeEtVeDevamEt();
+      return;
+    }
+
     const varsayilanNezaretci = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
     const tarihSaat = cihazSaatiniAl();
     atisKuyrugu = [];
@@ -1621,6 +1963,7 @@
           nezaretci: nezaretciAdi,
           fisekSayisi: aktifFaaliyet.mermi,
           isabetliAtis: 0,
+          puanSonucu: null,
           gorevIfa: "BAŞARISIZ",
           yoklamaDurumu: durum
         });
@@ -1629,6 +1972,9 @@
 
     siraNumarasi = 1;
     bitenSayisi = 0;
+    siraGecmisYigini = [];
+    tamamlananKisiIdSet = new Set();
+    atisVerisiKorumaMap = {};
     aktifFaaliyet.baslamaZamani = cihazSaatiniAl();
 
     atisAdimGec(4);
@@ -1639,6 +1985,15 @@
     return (item.hedefVuruslari || []).reduce((t, v) => t + (Number(v) || 0), 0);
   }
 
+  function fisekPuanKarsiligiGetir(vurusSayisi) {
+    if (!fisekPuanHaritasiAktifMi()) return null;
+    if (vurusSayisi <= 0) return 0;
+    if (aktifFaaliyet.fisekPuanHaritasi[vurusSayisi] !== undefined) {
+      return Number(aktifFaaliyet.fisekPuanHaritasi[vurusSayisi]);
+    }
+    return 0;
+  }
+
   function siradakiGrubuYollaraYerlestir() {
     const aktifYolListesi = aktifOlanYollariGetir();
     const yolAdedi = aktifYolListesi.length;
@@ -1646,6 +2001,7 @@
 
     if (atisKuyrugu.length === 0) {
       tabloVeDurumGuncelle();
+      geriAlButonunuGuncelle();
       document.getElementById('bitisImzaOnayYazisi').style.display = kayitliImzaDataUrl ? 'block' : 'none';
       new bootstrap.Modal(document.getElementById('atisBitisVeImzaModal')).show();
       return;
@@ -1669,7 +2025,7 @@
       const kisi = atisKuyrugu[i] || null;
       const nezaretciAdi = (yolBilgi && yolBilgi.nezaretci && yolBilgi.nezaretci !== "-") ? yolBilgi.nezaretci : varsayilanNezaretci;
 
-      aktifYollar.push({
+      const yeniYolItem = {
         yol: yolBilgi ? yolBilgi.yolNo : (i + 1),
         yolAdi: yolBilgi ? yolBilgi.ad : `YOL ${i + 1}`,
         kisi: kisi,
@@ -1679,12 +2035,15 @@
         vurusGirildiMi: false,
         not: "",
         gecmis: []
-      });
+      };
+      kisiKorunanVerisiniUygula(yeniYolItem);
+      aktifYollar.push(yeniYolItem);
     }
 
     siradakiGrupSeridiCiz();
     yolKartlariniCiz();
     ekranSayaclariniGuncelle();
+    geriAlButonunuGuncelle();
   }
 
   function siradakiGrupSeridiCiz() {
@@ -1710,6 +2069,7 @@
     const container = document.getElementById('yollarContainer');
     container.innerHTML = '';
     const sabitHedefMi = aktifFaaliyet.hedefTuru === "SABİT HEDEF";
+    const puanHaritasiVar = fisekPuanHaritasiAktifMi();
 
     aktifYollar.forEach((item, index) => {
       if (!item.kisi) {
@@ -1745,6 +2105,11 @@
 
       if (sabitHedefMi) {
         const toplamVurus = yolToplamVurusHesapla(item);
+        const karsilikPuan = puanHaritasiVar ? fisekPuanKarsiligiGetir(toplamVurus) : null;
+        const altRozetMetni = puanHaritasiVar
+          ? `${toplamVurus} / ${aktifFaaliyet.mermi} (${karsilikPuan})`
+          : `${toplamVurus} / ${aktifFaaliyet.mermi}`;
+
         const hedeflerHtml = item.hedefVuruslari.map((vurus, hIdx) => `
           <div class="hedef-sayac-satir ${vurus > 0 ? 'aktif-vurus' : ''}">
             <div class="text-start">
@@ -1772,8 +2137,8 @@
                 ${hedeflerHtml}
               </div>
               <div class="border-top mt-2 pt-2 d-flex justify-content-between align-items-center">
-                <span class="small text-muted fw-bold">TOPLAM VURUŞ:</span>
-                <span class="badge bg-dark fs-6">${toplamVurus} / ${aktifFaaliyet.mermi} VURUŞ</span>
+                <span class="small text-muted fw-bold">TOPLAM:</span>
+                <span class="badge bg-dark fs-6">${altRozetMetni}</span>
               </div>
             </div>
           </div>`;
@@ -1793,7 +2158,7 @@
 
                 <div class="puan-numpad-kutu ${girilenPuan !== "" ? 'girildi' : ''}" id="puanKutu_${index}">
                   <label for="puanInput_${index}" class="small text-muted d-block fw-bold mb-1" style="font-size:11px; cursor:pointer;">PUAN YAZIN (MAX 100)</label>
-                  <input type="text" id="puanInput_${index}" inputmode="numeric" pattern="[0-9]*"
+                  <input type="text" id="puanInput_${index}" list="puanSecenekleri" inputmode="numeric" pattern="[0-9]*"
                     class="form-control puan-numpad-input"
                     value="${girilenPuan}" placeholder="0"
                     oninput="dogrudanPuanYazildi(${index}, this)">
@@ -1801,7 +2166,7 @@
               </div>
               <div class="border-top mt-2 pt-2 d-flex justify-content-between align-items-center small">
                 <span class="text-muted">FİŞEK: <b>${aktifFaaliyet.mermi} ADET</b></span>
-                <span class="fw-bold" id="puanDurum_${index}">${girilenPuan !== "" ? `${girilenPuan} / 100 PUAN` : 'BEKLİYOR'}</span>
+                <span class="fw-bold" id="puanDurum_${index}">${girilenPuan !== "" ? `${girilenPuan} / 100` : 'BEKLİYOR'}</span>
               </div>
             </div>
           </div>`;
@@ -1830,8 +2195,9 @@
       item.puan = sayi;
       item.vurusGirildiMi = true;
       if (kutu) kutu.classList.add('girildi');
-      if (durumEl) durumEl.innerText = `${sayi} / 100 PUAN`;
+      if (durumEl) durumEl.innerText = `${sayi} / 100`;
     }
+    kisiAtisVerisiniKaydet(item);
   }
 
   function hedefVurusDegistir(yolIndex, hedefIndex, degisim) {
@@ -1850,6 +2216,7 @@
       if (mevcutVurus <= 0) return;
       item.hedefVuruslari[hedefIndex] = mevcutVurus - 1;
     }
+    kisiAtisVerisiniKaydet(item);
     yolKartlariniCiz();
   }
 
@@ -1908,6 +2275,7 @@
     if (!notMetni) return;
     item.not = notMetni;
     item.gecmis.unshift(`${cihazSaatiniAl()} NOT: "${notMetni}"`);
+    kisiAtisVerisiniKaydet(item);
     duzeltGecmisYenile(item);
   }
 
@@ -1916,6 +2284,7 @@
     const aktifKisiSayisi = aktifYollar.filter(y => y.kisi !== null).length;
     const kalanKisi = Math.max(0, atisKuyrugu.length - aktifKisiSayisi);
     const sabitHedefMi = aktifFaaliyet.hedefTuru === "SABİT HEDEF";
+    const puanHaritasiVar = fisekPuanHaritasiAktifMi();
 
     document.getElementById('siradakiGecisBilgiMetni').innerText = kalanKisi > 0
       ? `BU SIRADAKİ SONUÇLAR TABLOYA İŞLENECEK VE SIRADA BEKLEYEN ${kalanKisi} ATICIDAN SONRAKİ GRUP YOLLARA YERLEŞTİRİLECEKTİR.`
@@ -1928,7 +2297,11 @@
       if (!item.kisi) return;
       if (sabitHedefMi) {
         const toplamVurus = yolToplamVurusHesapla(item);
-        html += `<div class="py-2 border-bottom"><b>${buyukHarfTr(item.yolAdi)}</b> - ${buyukHarfTr(item.kisi.ad)} - <span class="text-dark fw-bold">İSABETLİ ATIŞ: ${toplamVurus} VURUŞ / FİŞEK: ${aktifFaaliyet.mermi}</span></div>`;
+        const karsilikPuan = puanHaritasiVar ? fisekPuanKarsiligiGetir(toplamVurus) : null;
+        const sonucYazisi = puanHaritasiVar
+          ? `İSABETLİ ATIŞ: ${toplamVurus} / PUAN: ${karsilikPuan} / FİŞEK: ${aktifFaaliyet.mermi}`
+          : `İSABETLİ ATIŞ: ${toplamVurus} / FİŞEK: ${aktifFaaliyet.mermi}`;
+        html += `<div class="py-2 border-bottom"><b>${buyukHarfTr(item.yolAdi)}</b> - ${buyukHarfTr(item.kisi.ad)} - <span class="text-dark fw-bold">${sonucYazisi}</span></div>`;
       } else {
         const girilmisPuan = item.puan !== null && item.puan !== undefined ? item.puan : 0;
         html += `<div class="py-2 border-bottom"><b>${buyukHarfTr(item.yolAdi)}</b> - ${buyukHarfTr(item.kisi.ad)} - <span class="text-dark fw-bold">PUAN: ${girilmisPuan} / FİŞEK: ${aktifFaaliyet.mermi}</span></div>`;
@@ -1940,33 +2313,59 @@
   }
 
   function sirayiKesinTamamla() {
+    const guncelAktifYollarKopya = JSON.parse(JSON.stringify(aktifYollar));
+    const guncelAtisKuyruguKopya = JSON.parse(JSON.stringify(atisKuyrugu));
+    const guncelExcelTablosuKopya = JSON.parse(JSON.stringify(excelTablosu));
+
+    siraGecmisYigini.push({
+      siraNumarasi: siraNumarasi,
+      bitenSayisi: bitenSayisi,
+      atisBasladiMi: true,
+      atisKuyrugu: guncelAtisKuyruguKopya,
+      aktifYollar: guncelAktifYollarKopya,
+      excelTablosu: guncelExcelTablosuKopya,
+      tamamlananKisiIds: Array.from(tamamlananKisiIdSet)
+    });
+
     bootstrap.Modal.getInstance(document.getElementById('siraTamamlaModal')).hide();
     const tarihSaat = cihazSaatiniAl();
     const sabitHedefMi = aktifFaaliyet.hedefTuru === "SABİT HEDEF";
+    const puanHaritasiVar = fisekPuanHaritasiAktifMi();
     let tamamlananKisi = 0;
 
     aktifYollar.forEach(item => {
       if (!item.kisi) return;
       tamamlananKisi++;
+      tamamlananKisiIdSet.add(String(item.kisi.id));
+
       const toplamVurus = yolToplamVurusHesapla(item);
       const girilenPuan = item.puan !== null && item.puan !== undefined ? Math.min(100, Number(item.puan)) : 0;
       
-      const isabetSayisi = sabitHedefMi ? toplamVurus : girilenPuan;
+      const isabetSayisi = sabitHedefMi ? toplamVurus : 0;
+      let hesaplananPuan = 0;
+      if (!sabitHedefMi) {
+        hesaplananPuan = girilenPuan;
+      } else if (puanHaritasiVar) {
+        hesaplananPuan = fisekPuanKarsiligiGetir(toplamVurus);
+      }
+
       const harcananFisek = aktifFaaliyet.mermi;
-      const gorevDurumu = gorevIfaDurumuHesapla(isabetSayisi, aktifFaaliyet.hedefTuru, aktifFaaliyet.gorevIfaSiniri);
+      const gorevKarsilastirmaDegeri = sabitHedefMi ? isabetSayisi : hesaplananPuan;
+      const gorevDurumu = gorevIfaDurumuHesapla(gorevKarsilastirmaDegeri, aktifFaaliyet.hedefTuru, aktifFaaliyet.gorevIfaSiniri);
 
       excelSatiriniGuncelle(item.kisi.id, {
         tarih: tarihSaat,
         nezaretci: buyukHarfTr(item.nezaretci),
         fisekSayisi: harcananFisek,
         isabetliAtis: isabetSayisi,
+        puanSonucu: hesaplananPuan,
         gorevIfa: gorevDurumu,
         yoklamaDurumu: "GELDİ"
       });
     });
 
     atisKuyrugu = atisKuyrugu.slice(tamamlananKisi);
-    bitenSayisi += tamamlananKisi;
+    bitenSayisi = tamamlananKisiIdSet.size;
     siraNumarasi++;
 
     tabloVeDurumGuncelle();
@@ -2075,6 +2474,7 @@
         ad,
         fisekSayisi: 0,
         isabetliAtis: 0,
+        puanSonucu: null,
         gorevIfa: "-",
         yoklamaDurumu: "GELDİ",
         faaliyetAdi: aktifFaaliyet.adi || "",
@@ -2146,11 +2546,13 @@
     document.getElementById('toplamPersonelSayisi').innerText = excelTablosu.length;
     const filtre = excelTablosu.filter(p => buyukHarfTr(p.ad).includes(arama) || String(p.kursNo).includes(arama));
 
-    tbody.innerHTML = filtre.length === 0 ? `<tr><td colspan="9" class="text-center py-4 text-muted">KURSİYER LİSTESİ BOŞ.</td></tr>` :
+    tbody.innerHTML = filtre.length === 0 ? `<tr><td colspan="10" class="text-center py-4 text-muted">KURSİYER LİSTESİ BOŞ.</td></tr>` :
       filtre.map((p, i) => {
         const rutbeGoster = (p.rutbe && p.rutbe.trim() !== "") ? buyukHarfTr(p.rutbe) : "-";
         const durum = buyukHarfTr(p.yoklamaDurumu) || "GELDİ";
         const gorevDurumu = p.gorevIfa || "-";
+        const puanGoster = puanDegeriOlustur(p);
+        const isabetGoster = isabetliAtisDegeriOlustur(p);
         return `
         <tr onclick="satirSecVeDoldur('${p.id}')" class="${String(p.id) === String(seciliSatirId) ? 'secili-satir' : ''}">
           <td class="fw-bold">${i + 1}</td>
@@ -2158,7 +2560,8 @@
           <td class="fw-bold">${String(p.kursNo)}</td>
           <td class="fw-bold">${buyukHarfTr(p.ad)}</td>
           <td>${p.fisekSayisi || 5}</td>
-          <td class="fw-bold">${p.isabetliAtis || 0} VURUŞ</td>
+          <td class="fw-bold">${puanGoster}</td>
+          <td class="fw-bold">${isabetGoster}</td>
           <td><span class="badge ${gorevDurumu === 'BAŞARILI' ? 'bg-success' : (gorevDurumu === 'BAŞARISIZ' ? 'bg-danger' : 'bg-secondary')}">${gorevDurumu}</span></td>
           <td class="small fw-bold">${durum}</td>
           <td class="text-center">
@@ -2175,11 +2578,12 @@
     const filtre = excelTablosu.filter(a => buyukHarfTr(a.ad).includes(arama) || String(a.kursNo).includes(arama));
 
     tbody.innerHTML = filtre.length === 0
-      ? `<tr><td colspan="13" class="text-center py-4 text-muted">HENÜZ KURSİYER KAYDI YOK.</td></tr>`
+      ? `<tr><td colspan="14" class="text-center py-4 text-muted">HENÜZ KURSİYER KAYDI YOK.</td></tr>`
       : filtre.map((a, idx) => {
         const rutbeGoster = (a.rutbe && a.rutbe.trim() !== "") ? buyukHarfTr(a.rutbe) : "-";
         const durum = buyukHarfTr(a.yoklamaDurumu) || "GELDİ";
-        const isabetMetin = `${a.isabetliAtis || 0} VURUŞ`;
+        const puanGoster = puanDegeriOlustur(a);
+        const isabetGoster = isabetliAtisDegeriOlustur(a);
         const fisekGoster = a.fisekSayisi > 0 ? a.fisekSayisi : 5;
         const gorevDurumu = a.gorevIfa || "-";
         let nezGoster = a.nezaretci;
@@ -2198,7 +2602,8 @@
           <td>${a.tarih || "-"}</td>
           <td>${nezGoster}</td>
           <td>${fisekGoster}</td>
-          <td class="fw-bold">${isabetMetin}</td>
+          <td class="fw-bold">${puanGoster}</td>
+          <td class="fw-bold">${isabetGoster}</td>
           <td><span class="badge ${gorevDurumu === 'BAŞARILI' ? 'bg-success' : (gorevDurumu === 'BAŞARISIZ' ? 'bg-danger' : 'bg-secondary')}">${gorevDurumu}</span></td>
           <td class="small fw-bold">${durum}</td>
         </tr>`;
@@ -2304,7 +2709,8 @@
             <th>TARİH</th>
             <th>NEZARETÇİ</th>
             <th>FİŞEK SAYISI</th>
-            <th>İSABETLİ ATIŞ/PUAN</th>
+            <th>PUAN</th>
+            <th>İSABETLİ ATIŞ</th>
             <th>GÖREV İFA</th>
             <th>YOKLAMA DURUMU</th>
           </tr>
@@ -2313,7 +2719,8 @@
           ${excelTablosu.map((a, i) => {
             const rutbeGoster = (a.rutbe && a.rutbe.trim() !== "") ? buyukHarfTr(a.rutbe) : "-";
             const durum = buyukHarfTr(a.yoklamaDurumu || "GELDİ");
-            const isabetMetin = `${a.isabetliAtis || 0} VURUŞ`;
+            const puanGoster = puanDegeriOlustur(a);
+            const isabetGoster = isabetliAtisDegeriOlustur(a);
             const fisekGoster = a.fisekSayisi > 0 ? a.fisekSayisi : 5;
             const gorevDurumu = a.gorevIfa || "-";
             let nezGoster = a.nezaretci;
@@ -2331,7 +2738,8 @@
               <td>${a.tarih || "-"}</td>
               <td>${nezGoster}</td>
               <td>${fisekGoster}</td>
-              <td><b>${isabetMetin}</b></td>
+              <td><b>${puanGoster}</b></td>
+              <td><b>${isabetGoster}</b></td>
               <td><b>${gorevDurumu}</b></td>
               <td>${durum}</td>
             </tr>`;
