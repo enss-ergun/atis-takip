@@ -1,8 +1,9 @@
-const CACHE_NAME = 'atis-takip-v5';
+const CACHE_NAME = 'atis-takip-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icon-192.png',
   './icon-512.png',
   './ios/180.png',
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css',
