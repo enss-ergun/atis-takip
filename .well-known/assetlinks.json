@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.enss_ergun.twa",
+        "sha256_cert_fingerprints": ["A6:E1:A0:48:71:7D:B3:24:DB:04:C4:1D:2C:31:29:38:90:C4:44:FB:01:6A:9B:10:B5:C8:59:57:55:36:EF:03"]
+      }
+    }]
