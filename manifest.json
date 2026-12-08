@@ -1,20 +1,18 @@
 {
-  "name": "Atış Takip",
-  "short_name": "Atış Takip",
-  "start_url": "/atis-takip/",
+  "name": "Jandarma Atış Takip",
+  "short_name": "Jandarma Atış",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "orientation": "any",
+  "background_color": "#212529",
+  "theme_color": "#212529",
   "icons": [
     {
-      "src": "android/launchericon-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "android/launchericon-512x512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
