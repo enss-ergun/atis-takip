@@ -1,8 +1,9 @@
-const CACHE_NAME = 'atis-takip-v4';
+const CACHE_NAME = 'atis-takip-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icon-512.png',
   './ios/180.png',
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css',
   'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css',
@@ -49,7 +50,6 @@ self.addEventListener('fetch', (event) => {
     url.origin === self.location.origin;
 
   if (isHtmlOrSameOrigin) {
-    // Ağ Öncelikli: İnternet varsa GitHub'dan en güncel dosyayı alır, yoksa önbellekten çevrimdışı açar
     event.respondWith(
       fetch(event.request.url, { cache: 'no-store' })
         .then((networkRes) => {
@@ -65,7 +65,6 @@ self.addEventListener('fetch', (event) => {
         )
     );
   } else {
-    // Bootstrap ve XLSX kütüphaneleri için Önbellek Öncelikli (hızlı çevrimdışı açılış)
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
