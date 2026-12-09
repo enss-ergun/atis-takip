@@ -3197,22 +3197,28 @@
 
     new bootstrap.Modal(document.getElementById('atisOnIzlemeModal')).show();
   }
-  const KAPALI_YOLLAR_STORAGE_KEY = 'jandarma_anlik_kapali_yollar_v1';
-  let anlikKapaliYolNolari = new Set();
+  const SIRA_KAPALI_YOLLAR_STORAGE_KEY = 'jandarma_sira_bazli_kapali_yollar_v1';
+  let siraBazliKapaliYollar = {};
   let acikExcelDetayId = null;
 
   try {
-    const kayitliKapaliYollar = JSON.parse(localStorage.getItem(KAPALI_YOLLAR_STORAGE_KEY) || '[]');
-    if (Array.isArray(kayitliKapaliYollar)) {
-      anlikKapaliYolNolari = new Set(kayitliKapaliYollar.map(Number));
+    localStorage.removeItem('jandarma_anlik_kapali_yollar_v1');
+    const kayitli = JSON.parse(localStorage.getItem(SIRA_KAPALI_YOLLAR_STORAGE_KEY) || '{}');
+    if (kayitli && typeof kayitli === 'object' && !Array.isArray(kayitli)) {
+      siraBazliKapaliYollar = kayitli;
     }
   } catch (e) {
-    anlikKapaliYolNolari = new Set();
+    siraBazliKapaliYollar = {};
+  }
+
+  function aktifSiraKapaliYolSetiGetir(siraNo = siraNumarasi) {
+    const liste = siraBazliKapaliYollar[String(siraNo)];
+    return Array.isArray(liste) ? new Set(liste.map(Number)) : new Set();
   }
 
   function kapaliYollariKaydet() {
     try {
-      localStorage.setItem(KAPALI_YOLLAR_STORAGE_KEY, JSON.stringify(Array.from(anlikKapaliYolNolari)));
+      localStorage.setItem(SIRA_KAPALI_YOLLAR_STORAGE_KEY, JSON.stringify(siraBazliKapaliYollar));
     } catch (e) {}
   }
 
@@ -3227,10 +3233,14 @@
 
   function yoluAnlikKapatAc(yolNo) {
     const hedefYolNo = Number(yolNo);
+    const siraKey = String(siraNumarasi);
     const aktifYollarListesi = aktifOlanYollariGetir();
+    const mevcutKapaliSet = aktifSiraKapaliYolSetiGetir(siraNumarasi);
 
-    if (!anlikKapaliYolNolari.has(hedefYolNo)) {
-      const acikKalacakSayisi = aktifYollarListesi.filter(y => !anlikKapaliYolNolari.has(Number(y.yolNo)) && Number(y.yolNo) !== hedefYolNo).length;
+    if (!mevcutKapaliSet.has(hedefYolNo)) {
+      const acikKalacakSayisi = aktifYollarListesi.filter(
+        y => !mevcutKapaliSet.has(Number(y.yolNo)) && Number(y.yolNo) !== hedefYolNo
+      ).length;
       if (acikKalacakSayisi < 1) {
         alert("EN AZ 1 YOL ATIŞA AÇIK KALMALIDIR! TÜM YOLLAR KAPATILAMAZ.");
         return;
@@ -3238,12 +3248,18 @@
       aktifYollar.forEach(item => {
         if (item && item.kisi) kisiAtisVerisiniKaydet(item);
       });
-      anlikKapaliYolNolari.add(hedefYolNo);
+      mevcutKapaliSet.add(hedefYolNo);
     } else {
       aktifYollar.forEach(item => {
         if (item && item.kisi) kisiAtisVerisiniKaydet(item);
       });
-      anlikKapaliYolNolari.delete(hedefYolNo);
+      mevcutKapaliSet.delete(hedefYolNo);
+    }
+
+    if (mevcutKapaliSet.size > 0) {
+      siraBazliKapaliYollar[siraKey] = Array.from(mevcutKapaliSet);
+    } else {
+      delete siraBazliKapaliYollar[siraKey];
     }
 
     kapaliYollariKaydet();
@@ -3462,7 +3478,8 @@
     ozelOneriMenusuKapat();
 
     const aktifYollarListesi = aktifOlanYollariGetir();
-    const acikYolSayisi = Math.max(1, aktifYollarListesi.filter(y => !anlikKapaliYolNolari.has(Number(y.yolNo))).length);
+    const kapaliSet = aktifSiraKapaliYolSetiGetir(siraNumarasi);
+    const acikYolSayisi = Math.max(1, aktifYollarListesi.filter(y => !kapaliSet.has(Number(y.yolNo))).length);
 
     document.getElementById('aktifSiraNo').innerText = siraNumarasi;
     document.getElementById('statBiten').innerText = bitenSayisi;
@@ -3485,7 +3502,7 @@
       document.getElementById('btnSirayiBaslat').style.display = atisKuyrugu.length > 0 ? "inline-block" : "none";
       document.getElementById('btnSirayiTamamla').style.display = "none";
       document.getElementById('atisYonergeMetni').innerText = atisKuyrugu.length > 0
-        ? "YOLDAKİ ATICININ KATILIM DURUMUNU YÖNETEBİLİR VEYA YOL KAPATABİLİRSİNİZ. HAZIR OLUNCA 'SIRAYI BAŞLAT' BUTONUNA BASIN."
+        ? "YOLDAKİ ATICININ KATILIM DURUMUNU YÖNETEBİLİR VEYA SADECE BU SIRA İÇİN YOL KAPATABİLİRSİNİZ. HAZIR OLUNCA 'SIRAYI BAŞLAT' BUTONUNA BASIN."
         : "SEÇİLİ GRUPTAKİ TÜM ATICILAR TAMAMLANDI. YENİ GRUP SEÇEBİLİR VEYA YOLLARI DÜZENLEYEBİLİRSİNİZ.";
     }
 
@@ -3497,7 +3514,7 @@
     for (let i = 0; i < aktifYollarListesi.length; i++) {
       const yolBilgi = aktifYollarListesi[i];
       const yolNoNum = Number(yolBilgi.yolNo);
-      const yolKapaliMi = anlikKapaliYolNolari.has(yolNoNum);
+      const yolKapaliMi = kapaliSet.has(yolNoNum);
       const nezaretciAdi = (yolBilgi && yolBilgi.nezaretci && yolBilgi.nezaretci !== "-") ? yolBilgi.nezaretci : varsayilanNezaretci;
 
       if (yolKapaliMi) {
@@ -3542,7 +3559,8 @@
   }
 
   function siradakiGrupSeridiCiz() {
-    const acikYolSayisi = aktifYollar.filter(y => !y.kapali && !anlikKapaliYolNolari.has(Number(y.yol))).length;
+    const kapaliSet = aktifSiraKapaliYolSetiGetir(siraNumarasi);
+    const acikYolSayisi = aktifYollar.filter(y => !y.kapali && !kapaliSet.has(Number(y.yol))).length;
     const sonrakiGrup = atisKuyrugu.slice(acikYolSayisi, acikYolSayisi + 5);
     const kutu = document.getElementById('siradakiGrupContainer');
     kutu.innerHTML = sonrakiGrup.length === 0
@@ -3561,10 +3579,11 @@
     if (!container) return;
     const sabitMi = aktifFaaliyet.hedefTuru === "SABİT HEDEF";
     const mermiSayisi = Math.max(1, Number(aktifFaaliyet.mermi) || 3);
+    const kapaliSet = aktifSiraKapaliYolSetiGetir(siraNumarasi);
 
     container.innerHTML = aktifYollar.map((item, idx) => {
       const yolNoNum = Number(item.yol);
-      const kapaliMi = Boolean(item.kapali) || anlikKapaliYolNolari.has(yolNoNum);
+      const kapaliMi = Boolean(item.kapali) || kapaliSet.has(yolNoNum);
 
       if (kapaliMi) {
         return `
@@ -3577,12 +3596,12 @@
                     <i class="bi bi-check-circle me-1"></i>YOLU AÇ
                   </button>
                 </div>
-                <div class="mt-2"><span class="badge bg-danger">YOL ANLIK KAPALI</span></div>
+                <div class="mt-2"><span class="badge bg-danger">${siraNumarasi}. SIRADA KAPALI</span></div>
               </div>
               <div class="text-center text-danger fw-bold py-4 small">
                 <i class="bi bi-slash-circle fs-5 d-block mb-1"></i>
-                BU YOL KAPATILDI<br>
-                <span class="text-muted fw-normal" style="font-size: 11px;">ATICILAR DİĞER YOLLARA KAYDIRILDI</span>
+                SADECE ${siraNumarasi}. ATIŞTA KAPATILDI<br>
+                <span class="text-muted fw-normal" style="font-size: 11px;">SONRAKİ SIRALARDA AÇIK KALACAK</span>
               </div>
               <div class="small text-muted border-top pt-1 text-truncate"><i class="bi bi-person-badge me-1"></i> ${buyukHarfTr(item.nezaretci)}</div>
             </div>
@@ -3676,7 +3695,7 @@
                 <span class="yol-badge">${buyukHarfTr(item.yolAdi)}</span>
                 <div class="d-flex align-items-center gap-1">
                   <span class="badge bg-secondary">${rutbeGoster} • ${String(item.kisi.kursNo)}</span>
-                  <button type="button" onclick="yoluAnlikKapatAc(${yolNoNum})" class="btn btn-outline-danger btn-sm py-0 px-2 fw-bold" style="font-size: 11px;" title="BU YOLU ANLIK KAPAT VE ATICILARI KAYDIR">
+                  <button type="button" onclick="yoluAnlikKapatAc(${yolNoNum})" class="btn btn-outline-danger btn-sm py-0 px-2 fw-bold" style="font-size: 11px;" title="SADECE ${siraNumarasi}. ATIŞ SIRASINDA BU YOLU KAPAT">
                     YOLU KAPAT
                   </button>
                 </div>
@@ -3871,6 +3890,7 @@
       excelTablosu: JSON.parse(JSON.stringify(excelTablosu)),
       atisKuyrugu: JSON.parse(JSON.stringify(atisKuyrugu)),
       aktifYollar: JSON.parse(JSON.stringify(aktifYollar)),
+      siraBazliKapaliYollar: JSON.parse(JSON.stringify(siraBazliKapaliYollar)),
       tamamlananKisiIds: Array.from(tamamlananKisiIdSet),
       siraNumarasi: siraNumarasi,
       bitenSayisi: bitenSayisi
@@ -3910,6 +3930,8 @@
 
     atisKuyrugu = atisKuyrugu.filter(k => !tamamlananIdsBuSira.has(String(k.id)));
     siraNumarasi++;
+    delete siraBazliKapaliYollar[String(siraNumarasi)];
+    kapaliYollariKaydet();
 
     siradakiGrubuYollaraYerlestir(false);
     tabloVeDurumGuncelle();
@@ -4562,6 +4584,8 @@
 
       if (excelYuklemeModu === "karsilama") {
         atisVerisiKorumaMap = {};
+        siraBazliKapaliYollar = {};
+        kapaliYollariKaydet();
       }
 
       bagliExcelDosyaAdi = yuklenenExcellerListesi.length === 1
