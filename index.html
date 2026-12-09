@@ -237,9 +237,54 @@
     .arama-input-esnek { width: 100%; max-width: 280px; }
     .excel-secim-checkbox { width: 19px; height: 19px; cursor: pointer; accent-color: #212529; flex-shrink: 0; }
 
+    .ozel-oneri-menu {
+      position: fixed;
+      z-index: 10065;
+      background: #ffffff;
+      border: 1px solid #dee2e6;
+      border-radius: 12px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.18);
+      padding: 6px 0;
+      min-width: 170px;
+      max-width: 280px;
+    }
+    .ozel-oneri-menu::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 24px;
+      width: 12px;
+      height: 12px;
+      background: #ffffff;
+      border-left: 1px solid #dee2e6;
+      border-top: 1px solid #dee2e6;
+      transform: rotate(45deg);
+    }
+    .ozel-oneri-menu.ustte-acildi::before {
+      top: auto;
+      bottom: -7px;
+      border-left: none;
+      border-top: none;
+      border-right: 1px solid #dee2e6;
+      border-bottom: 1px solid #dee2e6;
+    }
+    .ozel-oneri-item {
+      padding: 11px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #212529;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: rgba(0, 0, 0, 0.08);
+      transition: background-color 0.1s;
+    }
+    .ozel-oneri-item:hover, .ozel-oneri-item:active {
+      background-color: #f1f3f5;
+    }
+
     @media print {
       body, html { background: #fff !important; height: auto !important; overflow: visible !important; }
-      .app-wrapper, .sidebar, .no-print, .modal-backdrop, #zorunluExcelPerdesi { display: none !important; }
+      .app-wrapper, .sidebar, .no-print, .modal-backdrop, #zorunluExcelPerdesi, #ozelOneriMenusu { display: none !important; }
       #raporModal { position: static !important; display: block !important; overflow: visible !important; opacity: 1 !important; padding: 0 !important; }
       #raporModal .modal-dialog { max-width: 100% !important; width: 100% !important; margin: 0 !important; transform: none !important; }
       #raporModal .modal-content { border: none !important; box-shadow: none !important; overflow: visible !important; }
@@ -251,6 +296,8 @@
   </style>
 </head>
 <body>
+
+<div id="ozelOneriMenusu" class="ozel-oneri-menu" style="display:none;"></div>
 
 <div id="zorunluExcelPerdesi">
   <div class="excel-karsilama-kart">
@@ -408,7 +455,6 @@
     </div>
 
     <div id="sekme-atis" class="ekran-bolumu">
-      <!-- ADIM 1: FAALİYET BİLGİLERİ -->
       <div id="atis-adim-1" class="custom-card">
         <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
           <div>
@@ -431,14 +477,17 @@
         </div>
 
         <div class="row g-3">
-          <div class="col-12 col-md-6">
+          <div class="col-12 col-md-4">
             <label class="form-label small fw-bold">FAALİYET ADI * (ZORUNLU)</label>
-            <input type="text" id="fAdi" class="form-control form-control-sm fw-bold" placeholder="FAALİYET ADINI ELLE GİRİNİZ" required oninput="oturumDurumunuKaydet()">
+            <input type="text" id="fAdi" class="form-control form-control-sm fw-bold" placeholder="FAALİYET ADINI ELLE GİRİNİZ" required oninput="oturumDurumunuGecikmeliKaydet()">
           </div>
-          <div class="col-12 col-md-6">
+          <div class="col-12 col-md-4">
             <label class="form-label small fw-bold">TABUR / BİRLİK * <a href="#" onclick="sekmeAc('admin', document.querySelector('[data-sekme=admin]')); return false;" class="text-dark ms-1">[+ EKLE]</a></label>
             <select id="fBirlikSelect" class="form-select form-select-sm fw-bold" onchange="oturumDurumunuKaydet()"></select>
           </div>
+          <div class="col-12 col-md-4">
+         <label class="form-label small fw-bold">ATIŞ MÜDÜRÜ * (ZORUNLU)</label>
+<input type="text" id="fAtisMuduru" class="form-control form-control-sm fw-bold" placeholder="ATIŞ MÜDÜRÜ RÜTBE VE ADI SOYADI" required oninput="oturumDurumunuGecikmeliKaydet()"> </div>
 
           <div class="col-12 col-md-6">
             <label class="form-label small fw-bold d-block">SİLAH TÜRÜ</label>
@@ -459,19 +508,19 @@
 
           <div class="col-6 col-md-3">
             <label class="form-label small fw-bold">KİŞİ BAŞI FİŞEK</label>
-            <input type="number" id="fMermi" class="form-control form-control-sm fw-bold" value="3" min="1" max="50" oninput="fisekPuanKutulariniCiz(); oturumDurumunuKaydet();">
+            <input type="text" id="fMermi" inputmode="numeric" pattern="[0-9]*" maxlength="3" class="form-control form-control-sm fw-bold sadece-sayi-pozitif" value="3" oninput="fisekPuanKutulariniCiz(); oturumDurumunuGecikmeliKaydet();" onblur="pozitifSayiVarsayilanYap(this, 3); fisekPuanKutulariniCiz();">
           </div>
           <div class="col-6 col-md-3">
             <label class="form-label small fw-bold" id="gorevIfaBaslikLabel">GÖREV İFA (BAŞARI SINIRI)</label>
-            <input type="number" id="fGorevIfaSiniri" class="form-control form-control-sm fw-bold" value="3" min="1" oninput="oturumDurumunuKaydet()">
+            <input type="text" id="fGorevIfaSiniri" inputmode="numeric" pattern="[0-9]*" maxlength="3" class="form-control form-control-sm fw-bold sadece-sayi-pozitif" value="3" oninput="oturumDurumunuGecikmeliKaydet()" onblur="pozitifSayiVarsayilanYap(this, aktifFaaliyet.hedefTuru === 'SABİT HEDEF' ? 3 : 60)">
           </div>
           <div class="col-6 col-md-3">
             <label class="form-label small fw-bold">ATIŞ YOLU SAYISI</label>
-            <input type="number" id="fYolSayisi" class="form-control form-control-sm fw-bold" value="10" min="1" max="50" oninput="oturumDurumunuKaydet()">
+            <input type="text" id="fYolSayisi" inputmode="numeric" pattern="[0-9]*" maxlength="2" class="form-control form-control-sm fw-bold sadece-sayi-pozitif" value="10" oninput="oturumDurumunuGecikmeliKaydet()" onblur="pozitifSayiVarsayilanYap(this, 10)">
           </div>
           <div class="col-6 col-md-3" id="yoldakiHedefSayisiKutusu">
             <label class="form-label small fw-bold">1 YOLDAKİ HEDEF SAYISI</label>
-            <input type="number" id="fHedefSayisi" class="form-control form-control-sm fw-bold" value="1" min="1" max="10" oninput="oturumDurumunuKaydet()">
+            <input type="text" id="fHedefSayisi" inputmode="numeric" pattern="[0-9]*" maxlength="2" class="form-control form-control-sm fw-bold sadece-sayi-pozitif" value="1" oninput="oturumDurumunuGecikmeliKaydet()" onblur="pozitifSayiVarsayilanYap(this, 1)">
           </div>
 
           <div class="col-12" id="fisekPuanlariBolumu">
@@ -487,7 +536,6 @@
         </div>
       </div>
 
-      <!-- ADIM 2: TOPLU YOKLAMA LİSTESİ -->
       <div id="atis-adim-2" class="custom-card" style="display:none;">
         <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
           <button onclick="atisAdimGec(1)" class="btn btn-outline-dark btn-sm fw-bold px-3"><i class="bi bi-arrow-left me-1"></i> GERİ</button>
@@ -533,7 +581,6 @@
         </div>
       </div>
 
-      <!-- ADIM 3: NEZARETÇİ DAĞITIMI VE YOL AYARLARI -->
       <div id="atis-adim-3" class="custom-card" style="display:none;">
         <div class="mb-3">
           <button onclick="atisAdimGec(2)" class="btn btn-outline-dark btn-sm fw-bold px-3"><i class="bi bi-arrow-left me-1"></i> GERİ</button>
@@ -561,7 +608,6 @@
         </div>
       </div>
 
-      <!-- ADIM 4: AKTİF ATIŞ VE YOL YÖNETİMİ -->
       <div id="atis-adim-4" style="display:none;">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
           <div class="d-flex flex-wrap gap-2">
@@ -620,7 +666,6 @@
       </div>
     </div>
 
-    <!-- 3. SEKME: KURSİYER (EXCEL TABLOSU) -->
     <div id="sekme-personel" class="ekran-bolumu">
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div>
@@ -647,22 +692,11 @@
                 <i class="bi bi-pencil-square me-1"></i> TÜM RÜTBELERİ DEĞİŞTİR
               </button>
             </div>
-            <input type="text" id="pRutbe" list="rutbeSecenekleri" class="form-control form-control-sm fw-bold" placeholder="RÜTBE SEÇİN VEYA YAZIN">
-            <datalist id="rutbeSecenekleri">
-              <option value="SUBAY">
-              <option value="ASTSUBAY">
-              <option value="UZMAN ERBAŞ">
-            </datalist>
-            <datalist id="puanSecenekleri">
-              <option value="0">
-              <option value="60">
-              <option value="80">
-              <option value="100">
-            </datalist>
+            <input type="text" id="pRutbe" data-oneri-tur="rutbe" autocomplete="off" class="form-control form-control-sm fw-bold" placeholder="RÜTBE SEÇİN VEYA YAZIN">
           </div>
           <div class="col-6 col-md-3">
             <label class="form-label small fw-bold mb-1">KURS NO *</label>
-            <input type="text" id="pKursNo" class="form-control form-control-sm fw-bold sadece-sayi" maxlength="10" inputmode="numeric" placeholder="KURS NO GİRİNİZ">
+            <input type="text" id="pKursNo" class="form-control form-control-sm fw-bold sadece-sayi" maxlength="10" inputmode="numeric" pattern="[0-9]*" placeholder="KURS NO GİRİNİZ">
           </div>
           <div class="col-12 col-md-3">
             <label class="form-label small fw-bold mb-1">ADI SOYADI *</label>
@@ -709,7 +743,6 @@
       </div>
     </div>
 
-    <!-- 4. SEKME: NEZARETÇİLER KAYIT PANELİ -->
     <div id="sekme-nezaretciler" class="ekran-bolumu">
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div class="d-flex align-items-center gap-2">
@@ -725,7 +758,7 @@
           <input type="hidden" id="duzenlenenNezaretciId" value="">
           <div class="col-12 col-md-3">
             <label class="form-label small fw-bold mb-1">RÜTBE *</label>
-            <input type="text" id="gRutbe" list="rutbeSecenekleri" class="form-control form-control-sm fw-bold" placeholder="RÜTBE SEÇİN VEYA YAZIN">
+            <input type="text" id="gRutbe" data-oneri-tur="rutbe" autocomplete="off" class="form-control form-control-sm fw-bold" placeholder="RÜTBE SEÇİN VEYA YAZIN">
           </div>
           <div class="col-12 col-md-6">
             <label class="form-label small fw-bold mb-1">NEZARETÇİ ADI SOYADI *</label>
@@ -761,7 +794,6 @@
       </div>
     </div>
 
-    <!-- 5. SEKME: SONUÇLAR & RAPOR -->
     <div id="sekme-arsiv" class="ekran-bolumu">
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div class="d-flex align-items-center gap-2">
@@ -795,6 +827,7 @@
                 <th>İSABETLİ ATIŞ</th>
                 <th>GÖREV İFA</th>
                 <th>YOKLAMA DURUMU</th>
+                <th>ATIŞ MÜDÜRÜ</th>
               </tr>
             </thead>
             <tbody id="arsivTabloGovde"></tbody>
@@ -803,13 +836,12 @@
       </div>
     </div>
 
-    <!-- 6. SEKME: ADMİN PANELİ -->
     <div id="sekme-admin" class="ekran-bolumu">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div class="d-flex align-items-center gap-2">
           <div>
             <h4 class="fw-bold mb-0 fs-5">Admin Paneli — Dosya, Grup Seçimi, PDF Rapor ve Birlik Yönetimi</h4>
-            <small class="text-muted">Yüklenen Excel gruplarını seçme, sıralama, birleşik Excel indirme, nezaretçi imzası ve PDF tutanak işlemleri burada toplanmıştır.</small>
+            <small class="text-muted">Yüklenen Excel gruplarını seçme, sıralama, birleşik Excel indirme, atış müdürü imzası ve PDF tutanak işlemleri burada toplanmıştır.</small>
           </div>
         </div>
       </div>
@@ -817,7 +849,7 @@
       <div class="custom-card mb-3 border-dark">
         <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3 gap-2">
           <div>
-            <h6 class="fw-bold mb-0"><i class="bi bi-file-earmark-excel-fill text-success me-1"></i> Yüklenen Excel Grupları, Nezaretçi İmzası ve PDF Rapor İşlemleri</h6>
+            <h6 class="fw-bold mb-0"><i class="bi bi-file-earmark-excel-fill text-success me-1"></i> Yüklenen Excel Grupları, Atış Müdürü İmzası ve PDF Rapor İşlemleri</h6>
             <small class="text-muted" id="adminBagliDosyaDetay">Orijinal Excel korunur; veriler uygulama yenilense bile otomatik kaydedilir.</small>
           </div>
           <span class="badge bg-success px-3 py-2" id="adminImzaDurumRozeti">İMZA DURUMU: BEKLİYOR</span>
@@ -847,7 +879,7 @@
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
             <button onclick="imzaModalAc()" class="btn btn-outline-dark w-100 fw-bold py-2">
-              <i class="bi bi-pen me-1"></i> NEZARETÇİ İMZASI AL
+              <i class="bi bi-pen me-1"></i> ATIŞ MÜDÜRÜ İMZASI AL
             </button>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
@@ -894,7 +926,6 @@
 </div>
 
 <!-- MODALLAR -->
-<!-- EXCEL GRUP SEÇİM VE SIRALAMA MODALI -->
 <div class="modal fade" id="excelGrupSecimModal" tabindex="-1">
   <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
@@ -939,7 +970,7 @@
         <p class="small text-muted mb-3">Bu işlem seçili gruptaki <b>tüm kursiyerlerin</b> rütbesini aynı anda seçtiğiniz yeni rütbe olarak güncelleyecektir.</p>
         <div class="mb-3">
           <label class="form-label small fw-bold">YENİ RÜTBE (SEÇİN VEYA YAZIN)</label>
-          <input type="text" id="topluYeniRutbeInput" list="rutbeSecenekleri" class="form-control fw-bold" placeholder="YENİ RÜTBE GİRİNİZ">
+          <input type="text" id="topluYeniRutbeInput" data-oneri-tur="rutbe" autocomplete="off" class="form-control fw-bold" placeholder="YENİ RÜTBE GİRİNİZ">
         </div>
       </div>
       <div class="modal-footer">
@@ -999,7 +1030,6 @@
   </div>
 </div>
 
-<!-- ATIŞ BİTİŞİ ÖN İZLEME VE KONTROL MODALI -->
 <div class="modal fade" id="atisOnIzlemeModal" tabindex="-1" data-bs-backdrop="static">
   <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
@@ -1057,14 +1087,14 @@
           Bu gruptaki atıcıların sonuçları işlendi ve koruma altına alındı.<br>
           Beklemedeki diğer Excel gruplarına geçebilir veya birleşik Excel dosyasını indirebilirsiniz.
         </p>
-        <div class="fw-bold small mb-1">NEZARETÇİ İMZASI</div>
+        <div class="fw-bold small mb-1">ATIŞ MÜDÜRÜ İMZASI</div>
         <canvas id="bitisImzaCanvas" width="420" height="140" style="max-width:100%; border:2px dashed #6c757d; border-radius:8px; background:#fff; touch-action:none;"></canvas>
         <div class="mt-2 d-flex justify-content-between align-items-center">
           <button type="button" onclick="bitisImzaTemizle()" class="btn btn-outline-secondary btn-sm">İMZAYI TEMİZLE</button>
           <button type="button" onclick="bitisImzaKaydet()" class="btn btn-outline-dark btn-sm fw-bold"><i class="bi bi-pen me-1"></i> İMZAYI KAYDET</button>
         </div>
         <div id="bitisImzaOnayYazisi" class="small text-success fw-bold mt-2" style="display:none;">
-          <i class="bi bi-check-circle-fill"></i> NEZARETÇİ İMZASI KAYDEDİLDİ!
+          <i class="bi bi-check-circle-fill"></i> ATIŞ MÜDÜRÜ İMZASI KAYDEDİLDİ!
         </div>
       </div>
       <div class="modal-footer d-flex flex-column gap-2">
@@ -1086,11 +1116,11 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title fw-bold">NEZARETÇİ İMZASI</h5>
+        <h5 class="modal-title fw-bold">ATIŞ MÜDÜRÜ İMZASI</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body text-center">
-        <div class="fw-bold mb-2">NEZARETÇİ İMZASI (PDF RAPORUNDA KULLANILIR)</div>
+        <div class="fw-bold mb-2">ATIŞ MÜDÜRÜ İMZASI (PDF RAPORUNDA KULLANILIR)</div>
         <canvas id="imzaCanvas" width="420" height="170" style="max-width:100%; border:2px dashed #6c757d; border-radius:8px; background:#fff; touch-action:none;"></canvas>
         <div class="mt-2 d-flex justify-content-between">
           <button type="button" onclick="imzaTemizle()" class="btn btn-outline-secondary btn-sm">TEMİZLE</button>
@@ -1128,6 +1158,131 @@
     return String(metin).toLocaleUpperCase('tr-TR');
   }
 
+  function pozitifSayiVarsayilanYap(el, varsayilan) {
+    if (!el) return;
+    const sayi = Number(String(el.value || '').replace(/\D/g, ''));
+    if (!sayi || sayi < 1) {
+      el.value = String(varsayilan);
+      oturumDurumunuGecikmeliKaydet();
+    }
+  }
+
+  const ONERI_SECENEKLERI = {
+    rutbe: ["SUBAY", "ASTSUBAY", "UZMAN ERBAŞ"],
+    puan: ["0", "60", "80", "100"]
+  };
+  let aktifOneriInput = null;
+
+  function ozelOneriKonumGuncelle() {
+    const menu = document.getElementById('ozelOneriMenusu');
+    if (!menu || menu.style.display === 'none' || !aktifOneriInput) return;
+
+    const rect = aktifOneriInput.getBoundingClientRect();
+    const menuWidth = Math.min(260, Math.max(160, rect.width));
+    menu.style.width = menuWidth + 'px';
+
+    const menuHeight = menu.offsetHeight || 180;
+    const vv = window.visualViewport;
+    const ekranYukseklik = vv ? vv.height : window.innerHeight;
+    const ekranGenislik = vv ? vv.width : window.innerWidth;
+
+    let left = rect.left;
+    if (left + menuWidth > ekranGenislik - 8) {
+      left = Math.max(8, ekranGenislik - menuWidth - 8);
+    }
+    menu.style.left = left + 'px';
+
+    const altBosluk = ekranYukseklik - rect.bottom;
+    if (altBosluk >= menuHeight + 12 || rect.top < menuHeight + 16) {
+      menu.classList.remove('ustte-acildi');
+      menu.style.top = (rect.bottom + 8) + 'px';
+    } else {
+      menu.classList.add('ustte-acildi');
+      menu.style.top = Math.max(8, rect.top - menuHeight - 8) + 'px';
+    }
+  }
+
+  function ozelOneriMenusuAc(inputEl, tumunuGoster = true) {
+    const menu = document.getElementById('ozelOneriMenusu');
+    if (!menu || !inputEl) return;
+
+    const tur = inputEl.getAttribute('data-oneri-tur');
+    const tumListe = ONERI_SECENEKLERI[tur];
+    if (!tumListe || tumListe.length === 0) return;
+
+    aktifOneriInput = inputEl;
+    const mevcutDeger = buyukHarfTr((inputEl.value || "").trim());
+
+    let gosterilecekler = tumListe;
+    if (!tumunuGoster && mevcutDeger !== "") {
+      const eslesenler = tumListe.filter(item => buyukHarfTr(item).includes(mevcutDeger));
+      if (eslesenler.length === 0) {
+        ozelOneriMenusuKapat();
+        return;
+      }
+      gosterilecekler = eslesenler;
+    }
+
+    menu.innerHTML = gosterilecekler.map(secenek => `
+      <div class="ozel-oneri-item"
+           onmousedown="ozelOneriSec(event, '${secenek}')"
+           ontouchstart="ozelOneriSec(event, '${secenek}')">${secenek}</div>
+    `).join('');
+
+    menu.style.display = 'block';
+    ozelOneriKonumGuncelle();
+  }
+
+  function ozelOneriMenusuKapat() {
+    const menu = document.getElementById('ozelOneriMenusu');
+    if (menu) menu.style.display = 'none';
+    aktifOneriInput = null;
+  }
+
+  function ozelOneriSec(e, deger) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (!aktifOneriInput) return;
+    const hedefInput = aktifOneriInput;
+    hedefInput.value = deger;
+    ozelOneriMenusuKapat();
+    hedefInput.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  document.addEventListener('focusin', function(e) {
+    if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-oneri-tur')) {
+      ozelOneriMenusuAc(e.target, true);
+    }
+  });
+
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-oneri-tur')) {
+      ozelOneriMenusuAc(e.target, true);
+      return;
+    }
+    const menu = document.getElementById('ozelOneriMenusu');
+    if (menu && menu.style.display !== 'none' && !menu.contains(e.target) && e.target !== aktifOneriInput) {
+      ozelOneriMenusuKapat();
+    }
+  });
+
+  document.addEventListener('touchstart', function(e) {
+    const menu = document.getElementById('ozelOneriMenusu');
+    if (!menu || menu.style.display === 'none') return;
+    if (!menu.contains(e.target) && e.target !== aktifOneriInput) {
+      ozelOneriMenusuKapat();
+    }
+  }, { passive: true });
+
+  window.addEventListener('scroll', ozelOneriKonumGuncelle, true);
+  window.addEventListener('resize', ozelOneriKonumGuncelle);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', ozelOneriKonumGuncelle);
+    window.visualViewport.addEventListener('scroll', ozelOneriKonumGuncelle);
+  }
+
   function modalPerdeTemizleOzel() {
     setTimeout(() => {
       if (document.querySelectorAll('.modal.show').length > 0) return;
@@ -1139,8 +1294,24 @@
   }
 
   document.addEventListener('hidden.bs.modal', function () {
+    ozelOneriMenusuKapat();
     modalPerdeTemizleOzel();
   });
+
+  document.addEventListener('keydown', function(e) {
+    if (!e.target) return;
+    const sayisalAlan = e.target.classList.contains('sadece-sayi') ||
+                        e.target.classList.contains('sadece-sayi-pozitif') ||
+                        e.target.classList.contains('puan-numpad-input') ||
+                        e.target.classList.contains('fisek-puan-input');
+    if (!sayisalAlan) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const izinliTuslar = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+    if (izinliTuslar.includes(e.key)) return;
+    if (!/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+    }
+  }, true);
 
   document.addEventListener('input', function(e) {
     if (!e.target) return;
@@ -1148,7 +1319,14 @@
       e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
       return;
     }
-    if (e.target.classList.contains('puan-numpad-input') || e.target.classList.contains('fisek-puan-input')) return;
+    if (e.target.classList.contains('sadece-sayi-pozitif')) {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3);
+      return;
+    }
+    if (e.target.classList.contains('puan-numpad-input') || e.target.classList.contains('fisek-puan-input')) {
+      if (aktifOneriInput === e.target) ozelOneriMenusuAc(e.target, false);
+      return;
+    }
     if (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type === 'text')) {
       const imlecBas = e.target.selectionStart;
       const imlecSon = e.target.selectionEnd;
@@ -1156,8 +1334,11 @@
       if (imlecBas !== null && imlecSon !== null) {
         e.target.setSelectionRange(imlecBas, imlecSon);
       }
+      if (aktifOneriInput === e.target) {
+        ozelOneriMenusuAc(e.target, false);
+      }
     }
-  });
+  }, true);
 
   const LS_KEY_NEZARETCILER = "atis_sistemi_kalici_nezaretciler_v2";
   const LS_KEY_BIRLIKLER = "atis_sistemi_kalici_birlikler_v1";
@@ -1183,6 +1364,7 @@
     kod: "ATS-2026-0001",
     adi: "",
     birlik: "",
+    atisMuduru: "",
     silah: "TÜFEK",
     hedefTuru: "SABİT HEDEF",
     mermi: 3,
@@ -1255,12 +1437,14 @@
       if (document.getElementById('atis-adim-1') && document.getElementById('atis-adim-1').style.display !== 'none') {
         const fAdiEl = document.getElementById('fAdi');
         const fBirlikEl = document.getElementById('fBirlikSelect');
+        const fAtisMuduruEl = document.getElementById('fAtisMuduru');
         const fMermiEl = document.getElementById('fMermi');
         const fGorevEl = document.getElementById('fGorevIfaSiniri');
         const fYolEl = document.getElementById('fYolSayisi');
         const fHedefEl = document.getElementById('fHedefSayisi');
         if (fAdiEl) aktifFaaliyet.adi = buyukHarfTr(fAdiEl.value);
         if (fBirlikEl) aktifFaaliyet.birlik = buyukHarfTr(fBirlikEl.value);
+        if (fAtisMuduruEl) aktifFaaliyet.atisMuduru = buyukHarfTr(fAtisMuduruEl.value);
         if (fMermiEl) aktifFaaliyet.mermi = Math.max(1, Number(fMermiEl.value) || 3);
         if (fGorevEl) aktifFaaliyet.gorevIfaSiniri = Math.max(1, Number(fGorevEl.value) || 3);
         if (fYolEl) aktifFaaliyet.yolSayisi = Math.max(1, Number(fYolEl.value) || 10);
@@ -1335,6 +1519,7 @@
       document.getElementById('yeniFaaliyetKodu').innerText = aktifFaaliyet.kod || faaliyetKoduUret(faaliyetSayac);
       document.getElementById('fAdi').value = buyukHarfTr(aktifFaaliyet.adi || "");
       if (aktifFaaliyet.birlik) document.getElementById('fBirlikSelect').value = aktifFaaliyet.birlik;
+      document.getElementById('fAtisMuduru').value = buyukHarfTr(aktifFaaliyet.atisMuduru || "");
       document.getElementById('fMermi').value = aktifFaaliyet.mermi || 3;
       document.getElementById('fGorevIfaSiniri').value = aktifFaaliyet.gorevIfaSiniri || 3;
       document.getElementById('fYolSayisi').value = aktifFaaliyet.yolSayisi || 10;
@@ -1429,6 +1614,7 @@
       kod: "ATS-2026-0001",
       adi: "",
       birlik: "",
+      atisMuduru: "",
       silah: "TÜFEK",
       hedefTuru: "SABİT HEDEF",
       mermi: 3,
@@ -1444,6 +1630,7 @@
 
     document.getElementById('yeniFaaliyetKodu').innerText = "ATS-2026-0001";
     document.getElementById('fAdi').value = "";
+    document.getElementById('fAtisMuduru').value = "";
     document.getElementById('fMermi').value = 3;
     document.getElementById('fGorevIfaSiniri').value = 3;
     document.getElementById('fYolSayisi').value = 10;
@@ -1505,6 +1692,7 @@
       kopya.faaliyetAdi = kopya.faaliyetAdi || aktifFaaliyet.adi || "TEMEL ATIŞ EĞİTİMİ";
       kopya.tabur = kopya.tabur || aktifFaaliyet.birlik || "1.TABUR";
       kopya.silah = kopya.silah || aktifFaaliyet.silah || "TÜFEK";
+      kopya.atisMuduru = kopya.atisMuduru || aktifFaaliyet.atisMuduru || "";
       arsivlenmisAtisSonuclari.push(kopya);
     });
 
@@ -1779,7 +1967,8 @@
   function fisekPuanKutulariniCiz() {
     const alan = document.getElementById('fisekPuanlariAlani');
     if (!alan) return;
-    const mermiSayisi = Math.min(50, Math.max(1, Number(document.getElementById('fMermi').value) || 3));
+    const hamMermi = Number(String(document.getElementById('fMermi').value || '').replace(/\D/g, ''));
+    const mermiSayisi = Math.min(50, Math.max(1, hamMermi || 3));
     let html = '';
     for (let i = 1; i <= mermiSayisi; i++) {
       const mevcutVal = aktifFaaliyet.fisekPuanHaritasi[i] !== undefined ? aktifFaaliyet.fisekPuanHaritasi[i] : "";
@@ -1787,7 +1976,7 @@
         <div class="col">
           <div class="bg-white border rounded p-2">
             <label class="form-label mb-1 fw-bold text-muted d-block" style="font-size:11px;">${i}. FİŞEK PUANI</label>
-            <input type="text" list="puanSecenekleri" inputmode="numeric"
+            <input type="text" data-oneri-tur="puan" autocomplete="off" inputmode="numeric" pattern="[0-9]*"
               class="form-control form-control-sm fw-bold fisek-puan-input"
               data-fisek-no="${i}" value="${mevcutVal}" placeholder="PUAN"
               oninput="fisekPuanHaritasiGuncelle(${i}, this)">
@@ -1980,7 +2169,8 @@
         tabur: sutunDegeriBul(r, ["TABUR / BİRLİK", "TABUR", "BİRLİK"]) || aktifFaaliyet.birlik || "",
         silah: sutunDegeriBul(r, ["SİLAH TÜRÜ", "SİLAH"]) || aktifFaaliyet.silah || "TÜFEK",
         tarih: sutunDegeriBul(r, ["TARİH"]) || "",
-        nezaretci: sutunDegeriBul(r, ["NEZARETÇİ"]) || ""
+        nezaretci: sutunDegeriBul(r, ["NEZARETÇİ"]) || "",
+        atisMuduru: sutunDegeriBul(r, ["ATIŞ MÜDÜRÜ", "ATIS MUDURU"]) || aktifFaaliyet.atisMuduru || ""
       });
     });
     return sonuc;
@@ -2382,6 +2572,8 @@
         }
       }
 
+      const atisMuduruYazilacak = buyukHarfTr((k.atisMuduru && k.atisMuduru.trim() !== "") ? k.atisMuduru : (aktifFaaliyet.atisMuduru || "-"));
+
       return {
         "SIRA": idx + 1,
         "RÜTBE": (k.rutbe && k.rutbe.trim() !== "") ? buyukHarfTr(k.rutbe) : "-",
@@ -2396,7 +2588,8 @@
         "PUAN": puanYazilacak,
         "İSABETLİ ATIŞ": isabetYazilacak,
         "GÖREV İFA": gorevDurumu,
-        "YOKLAMA DURUMU": durum
+        "YOKLAMA DURUMU": durum,
+        "ATIŞ MÜDÜRÜ": atisMuduruYazilacak
       };
     });
 
@@ -2489,6 +2682,7 @@
   }
 
   function sekmeAc(sekmeAdi, btnElement, kayitAtla = false) {
+    ozelOneriMenusuKapat();
     if (aktifSekmeAdi === 'atis' && document.getElementById('atis-adim-4').style.display !== 'none') {
       mevcutYollarVerisiniKorumayaAl();
     }
@@ -2615,6 +2809,7 @@
   }
 
   function atisAdimGec(adimNo) {
+    ozelOneriMenusuKapat();
     if (document.getElementById('atis-adim-4').style.display !== 'none') {
       mevcutYollarVerisiniKorumayaAl();
     }
@@ -2629,6 +2824,7 @@
 
       const faaliyetAdiInput = document.getElementById('fAdi').value.trim();
       const seciliBirlik = document.getElementById('fBirlikSelect').value;
+      const atisMuduruInput = document.getElementById('fAtisMuduru').value.trim();
 
       if (!faaliyetAdiInput) {
         alert("FAALİYET ADI BOŞ BIRAKILAMAZ!");
@@ -2639,10 +2835,16 @@
         alert("LÜTFEN TABUR / BİRLİK SEÇİN!");
         return;
       }
+      if (!atisMuduruInput) {
+        alert("ATIŞ MÜDÜRÜ BOŞ BIRAKILAMAZ!");
+        document.getElementById('fAtisMuduru').focus();
+        return;
+      }
 
       aktifFaaliyet.kod = buyukHarfTr(document.getElementById('yeniFaaliyetKodu').innerText);
       aktifFaaliyet.adi = buyukHarfTr(faaliyetAdiInput);
       aktifFaaliyet.birlik = buyukHarfTr(seciliBirlik);
+      aktifFaaliyet.atisMuduru = buyukHarfTr(atisMuduruInput);
       
       let secilenSilahBtn = document.querySelector('#grpSilah .aktif');
       aktifFaaliyet.silah = secilenSilahBtn ? buyukHarfTr(secilenSilahBtn.innerText) : "TÜFEK";
@@ -2650,15 +2852,21 @@
       let secilenHedefBtn = document.querySelector('#grpHedef .aktif');
       aktifFaaliyet.hedefTuru = secilenHedefBtn ? buyukHarfTr(secilenHedefBtn.innerText) : "SABİT HEDEF";
 
-      aktifFaaliyet.mermi = Math.max(1, Number(document.getElementById('fMermi').value) || 3);
-      aktifFaaliyet.gorevIfaSiniri = Math.max(1, Number(document.getElementById('fGorevIfaSiniri').value) || (aktifFaaliyet.hedefTuru === "SABİT HEDEF" ? 3 : 60));
-      aktifFaaliyet.yolSayisi = Math.max(1, Number(document.getElementById('fYolSayisi').value) || 10);
-      aktifFaaliyet.hedefSayisi = Math.max(1, Number(document.getElementById('fHedefSayisi').value) || 1);
+      aktifFaaliyet.mermi = Math.max(1, Number(String(document.getElementById('fMermi').value).replace(/\D/g, '')) || 3);
+      aktifFaaliyet.gorevIfaSiniri = Math.max(1, Number(String(document.getElementById('fGorevIfaSiniri').value).replace(/\D/g, '')) || (aktifFaaliyet.hedefTuru === "SABİT HEDEF" ? 3 : 60));
+      aktifFaaliyet.yolSayisi = Math.max(1, Number(String(document.getElementById('fYolSayisi').value).replace(/\D/g, '')) || 10);
+      aktifFaaliyet.hedefSayisi = Math.max(1, Number(String(document.getElementById('fHedefSayisi').value).replace(/\D/g, '')) || 1);
+
+      document.getElementById('fMermi').value = aktifFaaliyet.mermi;
+      document.getElementById('fGorevIfaSiniri').value = aktifFaaliyet.gorevIfaSiniri;
+      document.getElementById('fYolSayisi').value = aktifFaaliyet.yolSayisi;
+      document.getElementById('fHedefSayisi').value = aktifFaaliyet.hedefSayisi;
 
       aktifGrupSatirlariniGetir().forEach(p => {
         p.faaliyetAdi = aktifFaaliyet.adi;
         p.tabur = aktifFaaliyet.birlik;
         p.silah = aktifFaaliyet.silah;
+        p.atisMuduru = aktifFaaliyet.atisMuduru;
         if (!p.yoklamaDurumu) p.yoklamaDurumu = "GELDİ";
       });
 
@@ -2682,6 +2890,7 @@
       aktifExcelGrupBilgisiniGuncelle();
       document.getElementById('fAdi').value = buyukHarfTr(aktifFaaliyet.adi);
       if (aktifFaaliyet.birlik) document.getElementById('fBirlikSelect').value = aktifFaaliyet.birlik;
+      document.getElementById('fAtisMuduru').value = buyukHarfTr(aktifFaaliyet.atisMuduru || "");
       document.getElementById('fMermi').value = aktifFaaliyet.mermi;
       document.getElementById('fGorevIfaSiniri').value = aktifFaaliyet.gorevIfaSiniri;
       document.getElementById('fYolSayisi').value = aktifFaaliyet.yolSayisi;
@@ -2929,31 +3138,35 @@
         nezGoster = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
       }
 
-      const gorevBadge = gorevDurumu === 'BAŞARILI'
-        ? 'bg-success'
-        : (gorevDurumu === 'BAŞARISIZ' ? 'bg-danger' : 'bg-secondary');
+      const gorevBadge = gorevDurumu === "BAŞARILI"
+        ? `<span class="badge bg-success">BAŞARILI</span>`
+        : (gorevDurumu === "BAŞARISIZ" ? `<span class="badge bg-danger">BAŞARISIZ</span>` : `-`);
+
+      const durumBadge = durum === "GELDİ"
+        ? `<span class="badge bg-success">GELDİ</span>`
+        : `<span class="badge bg-danger">${durum}</span>`;
 
       return `
         <tr>
           <td class="fw-bold">${idx + 1}</td>
-          <td><span class="badge bg-secondary">${rutbeGoster}</span></td>
+          <td>${rutbeGoster}</td>
           <td class="fw-bold">${String(k.kursNo)}</td>
           <td class="fw-bold">${buyukHarfTr(k.ad)}</td>
-          <td>${fisekGoster}</td>
+          <td class="fw-bold">${fisekGoster}</td>
           <td class="fw-bold">${puanGoster}</td>
           <td class="fw-bold">${isabetGoster}</td>
-          <td><span class="badge ${gorevBadge}">${gorevDurumu}</span></td>
-          <td class="small fw-bold">${durum}</td>
-          <td class="small">${nezGoster}</td>
+          <td>${gorevBadge}</td>
+          <td>${durumBadge}</td>
+          <td>${buyukHarfTr(nezGoster)}</td>
         </tr>`;
     }).join('');
 
     if (ozetEl) {
       ozetEl.innerHTML = `
-        <span class="badge bg-dark">GRUP TOPLAMI: ${aktifGrup.length}</span>
+        <span class="badge bg-dark">TOPLAM: ${aktifGrup.length}</span>
         <span class="badge bg-success">BAŞARILI: ${basariliSayisi}</span>
         <span class="badge bg-danger">BAŞARISIZ: ${basarisizSayisi}</span>
-        <span class="badge bg-secondary">KATILMADI / DİĞER: ${katilmayanSayisi}</span>
+        <span class="badge bg-secondary">KATILMAYAN: ${katilmayanSayisi}</span>
       `;
     }
 
@@ -2963,75 +3176,81 @@
   function atisOnIzlemeGeriDon() {
     const onIzlemeModal = bootstrap.Modal.getInstance(document.getElementById('atisOnIzlemeModal'));
     if (onIzlemeModal) onIzlemeModal.hide();
-    oncekiAtisSirasınaGeriDon();
+
+    if (siraGecmisYigini.length > 0) {
+      oncekiAtisSirasınaGeriDon();
+    } else {
+      atisAdimGec(2);
+    }
   }
 
   function atisOnIzlemeOnaylaDevamEt() {
     const onIzlemeModal = bootstrap.Modal.getInstance(document.getElementById('atisOnIzlemeModal'));
     if (onIzlemeModal) onIzlemeModal.hide();
 
-    const kalanExcelSayisi = yuklenenExcellerListesi.filter(ex => ex.secili === false && !ex.tamamlandi).length;
-    const sonrakiBtn = document.getElementById('btnSonrakiExcelGrubuSec');
+    const bekleyenExcelSayisi = yuklenenExcellerListesi.filter(ex => !ex.tamamlandi && ex.secili === false).length;
     const aciklamaEl = document.getElementById('bitisModalAciklamaMetni');
+    const sonrakiBtn = document.getElementById('btnSonrakiExcelGrubuSec');
 
-    if (sonrakiBtn) {
-      if (kalanExcelSayisi > 0) {
-        sonrakiBtn.style.display = 'block';
-        sonrakiBtn.innerHTML = `<i class="bi bi-arrow-right-circle me-1"></i> SONRAKİ EXCEL GRUBUNU SEÇ (${kalanExcelSayisi} EXCEL BEKLEMEDE)`;
-      } else {
-        sonrakiBtn.style.display = 'block';
-        sonrakiBtn.innerHTML = `<i class="bi bi-plus-circle me-1"></i> YENİ ATIŞ BAŞLAT / EXCEL GRUBU SEÇ`;
-      }
-    }
     if (aciklamaEl) {
-      aciklamaEl.innerHTML = kalanExcelSayisi > 0
-        ? `Bu grubun sonuçları işlendi. Havuzda bekleyen <b>${kalanExcelSayisi} Excel dosyası</b> daha var; sıradaki grubu seçip devam edebilir veya birleşik Excel'i indirebilirsiniz.`
-        : `Tüm seçili Excel gruplarının atışları tamamlandı ve sonuçlar birleştirildi. Aşağıdan imzalayıp birleşik Excel dosyasını indirebilirsiniz.`;
+      aciklamaEl.innerHTML = bekleyenExcelSayisi > 0
+        ? `Bu gruptaki atış sonuçları işlendi ve arşive alındı.<br><b>Beklemede ${bekleyenExcelSayisi} Excel dosyası daha var.</b> Sıradaki gruba geçebilir veya birleşik Excel indirebilirsiniz.`
+        : `Tüm Excel gruplarının atış sonuçları işlendi ve koruma altına alındı.<br>Atış müdürü imzasını atarak birleşik Excel dosyasını indirebilir veya PDF rapor oluşturabilirsiniz.`;
+    }
+    if (sonrakiBtn) {
+      sonrakiBtn.style.display = yuklenenExcellerListesi.length > 1 ? 'block' : 'none';
+      sonrakiBtn.innerHTML = bekleyenExcelSayisi > 0
+        ? `<i class="bi bi-arrow-right-circle me-1"></i> SONRAKİ EXCEL GRUBUNU SEÇ (${bekleyenExcelSayisi} BEKLEMEDE)`
+        : `<i class="bi bi-arrow-right-circle me-1"></i> BAŞKA EXCEL GRUBU SEÇ & YENİ ATIŞ BAŞLAT`;
     }
 
     setTimeout(() => {
-      document.getElementById('bitisImzaOnayYazisi').style.display = kayitliImzaDataUrl ? 'block' : 'none';
       new bootstrap.Modal(document.getElementById('atisBitisVeImzaModal')).show();
-    }, 220);
+    }, 180);
   }
 
   function siradakiGrubuYollaraYerlestir() {
-    const aktifYolListesi = aktifOlanYollariGetir();
-    const yolAdedi = aktifYolListesi.length;
-    const varsayilanNezaretci = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
-
-    if (atisKuyrugu.length === 0) {
-      tabloVeDurumGuncelle();
-      geriAlButonunuGuncelle();
-      oturumDurumunuKaydet();
-      atisOnIzlemeModalAc();
-      return;
-    }
-
-    atisBasladiMi = false;
+    ozelOneriMenusuKapat();
+    const aktifYollarListesi = aktifOlanYollariGetir();
+    const yolAdedi = aktifYollarListesi.length;
 
     document.getElementById('aktifSiraNo').innerText = siraNumarasi;
     document.getElementById('statBiten').innerText = bitenSayisi;
     document.getElementById('statToplam').innerText = bitenSayisi + atisKuyrugu.length;
     document.getElementById('statBekleyen').innerText = Math.max(0, atisKuyrugu.length - yolAdedi);
 
+    if (atisKuyrugu.length === 0) {
+      atisBasladiMi = false;
+      aktifYollar = [];
+      yolKartlariniCiz();
+      siradakiGrupSeridiCiz();
+      tabloVeDurumGuncelle();
+      atisOnIzlemeModalAc();
+      return;
+    }
+
+    atisBasladiMi = false;
     document.getElementById('rozetAsama1').className = "badge bg-dark";
     document.getElementById('rozetAsama2').className = "badge bg-secondary";
     document.getElementById('btnSirayiBaslat').style.display = "inline-block";
     document.getElementById('btnSirayiTamamla').style.display = "none";
+    document.getElementById('atisYonergeMetni').innerText = "YOLDAKİ ATICININ KATILIM DURUMUNU YÖNETEBİLİRSİNİZ. HAZIR OLUNCA 'SIRAYI BAŞLAT' BUTONUNA BASIN.";
 
     aktifYollar = [];
+    const hedefAdedi = Math.max(1, Number(aktifFaaliyet.hedefSayisi) || 1);
+    const varsayilanNezaretci = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
+
     for (let i = 0; i < yolAdedi; i++) {
-      const yolBilgi = aktifYolListesi[i];
+      const yolBilgi = aktifYollarListesi[i];
       const kisi = atisKuyrugu[i] || null;
       const nezaretciAdi = (yolBilgi && yolBilgi.nezaretci && yolBilgi.nezaretci !== "-") ? yolBilgi.nezaretci : varsayilanNezaretci;
 
       const yeniYolItem = {
-        yol: yolBilgi ? yolBilgi.yolNo : (i + 1),
-        yolAdi: yolBilgi ? yolBilgi.ad : `YOL ${i + 1}`,
+        yol: yolBilgi.yolNo,
+        yolAdi: yolBilgi.ad,
         kisi: kisi,
         nezaretci: nezaretciAdi,
-        hedefVuruslari: new Array(aktifFaaliyet.hedefSayisi).fill(0),
+        hedefVuruslari: new Array(hedefAdedi).fill(0),
         puan: null,
         vurusGirildiMi: false,
         not: "",
@@ -3043,466 +3262,417 @@
 
     siradakiGrupSeridiCiz();
     yolKartlariniCiz();
-    ekranSayaclariniGuncelle();
     geriAlButonunuGuncelle();
     oturumDurumunuKaydet();
   }
 
   function siradakiGrupSeridiCiz() {
     const yolAdedi = aktifYollar.length;
-    const bekleyenler = atisKuyrugu.slice(yolAdedi, yolAdedi + 10);
-    const div = document.getElementById('siradakiGrupContainer');
-
-    if (bekleyenler.length === 0) {
-      div.innerHTML = `<span class="text-muted">ARKADA BEKLEYEN BAŞKA ATICI YOK.</span>`;
-      return;
-    }
-
-    let html = '';
-    for (let c = 0; c < 5; c++) {
-      const k1 = bekleyenler[c] ? `<b>${c + 1}</b> ${buyukHarfTr(bekleyenler[c].ad)}` : '';
-      const k2 = bekleyenler[c + 5] ? `<b>${c + 6}</b> ${buyukHarfTr(bekleyenler[c + 5].ad)}` : '';
-      html += `<div class="col text-truncate">${k1}<br>${k2}</div>`;
-    }
-    div.innerHTML = html;
+    const sonrakiGrup = atisKuyrugu.slice(yolAdedi, yolAdedi + 5);
+    const kutu = document.getElementById('siradakiGrupContainer');
+    kutu.innerHTML = sonrakiGrup.length === 0
+      ? `<div class="col-12 text-muted small">BEKLEYEN BAŞKA ATICI YOK</div>`
+      : sonrakiGrup.map((k, idx) => `
+        <div class="col">
+          <div class="border rounded px-2 py-1 bg-light text-truncate">
+            <span class="badge bg-secondary me-1">${yolAdedi + idx + 1}</span>
+            <strong>${buyukHarfTr(k.ad)}</strong>
+          </div>
+        </div>`).join('');
   }
 
   function yolKartlariniCiz() {
     const container = document.getElementById('yollarContainer');
-    const sabitHedefMi = aktifFaaliyet.hedefTuru === "SABİT HEDEF";
-    const puanHaritasiVar = fisekPuanHaritasiAktifMi();
+    const sabitMi = aktifFaaliyet.hedefTuru === "SABİT HEDEF";
+    const mermiSayisi = Math.max(1, Number(aktifFaaliyet.mermi) || 3);
 
-    container.innerHTML = aktifYollar.map((item, index) => {
+    container.innerHTML = aktifYollar.map((item, idx) => {
       if (!item.kisi) {
         return `
           <div class="col">
-            <div class="yol-kart opacity-50 h-100">
-              <span class="yol-badge bg-secondary">${buyukHarfTr(item.yolAdi)}</span>
-              <div class="text-center text-muted my-4">BOŞ YOL</div>
+            <div class="yol-kart bg-light opacity-50 h-100 d-flex flex-column justify-content-between">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="yol-badge">${buyukHarfTr(item.yolAdi)}</span>
+                <span class="small text-muted fw-bold">BOŞ</span>
+              </div>
+              <div class="text-center text-muted py-4 small">BU YOLDA ATICI YOK</div>
+              <div class="small text-muted border-top pt-1"><i class="bi bi-person-badge me-1"></i> ${buyukHarfTr(item.nezaretci)}</div>
             </div>
           </div>`;
       }
 
       const rutbeGoster = (item.kisi.rutbe && item.kisi.rutbe.trim() !== "") ? buyukHarfTr(item.kisi.rutbe) : "-";
+      const toplamVurus = yolToplamVurusHesapla(item);
 
+      let icerikHtml = "";
       if (!atisBasladiMi) {
-        return `
-          <div class="col">
-            <div class="yol-kart h-100 d-flex flex-column justify-content-between">
-              <div>
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="yol-badge">${buyukHarfTr(item.yolAdi)}</span>
-                  <span class="badge bg-secondary">${rutbeGoster}</span>
-                </div>
-                <div class="fw-bold text-truncate">${buyukHarfTr(item.kisi.ad)}</div>
-                <div class="text-muted small">KURS NO: ${String(item.kisi.kursNo)}</div>
-                <div class="text-secondary small text-truncate fw-bold mt-1">NEZARETÇİ: ${buyukHarfTr(item.nezaretci)}</div>
-              </div>
-            </div>
+        icerikHtml = `
+          <div class="my-2 p-2 bg-light border rounded text-center">
+            <span class="badge bg-success mb-2">YOLDA HAZIR (GELDİ)</span>
+            <select class="form-select form-select-sm fw-bold" onchange="yolKatilimDurumDegistir(${idx}, this.value)">
+              <option value="GELDİ" selected>GELDİ (ATIŞA KATILACAK)</option>
+              <option value="KATILMADI">KATILMADI (SIRADAN ÇIKAR)</option>
+              <option value="RAPORLU">RAPORLU (SIRADAN ÇIKAR)</option>
+              <option value="İZİNLİ">İZİNLİ (SIRADAN ÇIKAR)</option>
+            </select>
           </div>`;
-      }
-
-      if (sabitHedefMi) {
-        const toplamVurus = yolToplamVurusHesapla(item);
-        const karsilikPuan = puanHaritasiVar ? fisekPuanKarsiligiGetir(toplamVurus) : null;
-        const altRozetMetni = puanHaritasiVar
-          ? `${toplamVurus} / ${aktifFaaliyet.mermi} (${karsilikPuan})`
-          : `${toplamVurus} / ${aktifFaaliyet.mermi}`;
-
-        const hedeflerHtml = item.hedefVuruslari.map((vurus, hIdx) => `
+      } else if (sabitMi) {
+        const hedefSatirlari = (item.hedefVuruslari || [0]).map((vurus, hIdx) => `
           <div class="hedef-sayac-satir ${vurus > 0 ? 'aktif-vurus' : ''}">
-            <div class="text-start">
-              <div class="fw-bold" style="font-size:12px;">${hIdx + 1}. HEDEF</div>
-            </div>
+            <span class="fw-bold small">${hIdx + 1}. HEDEF</span>
             <div class="d-flex align-items-center gap-2">
-              <button type="button" onclick="hedefVurusDegistir(${index}, ${hIdx}, -1)" class="btn btn-outline-dark btn-sayac">-</button>
-              <span class="fw-bold fs-5 px-1" style="min-width:24px; text-align:center;">${vurus}</span>
-              <button type="button" onclick="hedefVurusDegistir(${index}, ${hIdx}, 1)" class="btn btn-dark btn-sayac">+</button>
+              <button type="button" onclick="hedefVurusDegistir(${idx}, ${hIdx}, -1)" class="btn btn-outline-dark btn-sayac" ${vurus <= 0 ? 'disabled' : ''}>-</button>
+              <span class="fw-bold fs-5 px-2">${vurus}</span>
+              <button type="button" onclick="hedefVurusDegistir(${idx}, ${hIdx}, 1)" class="btn btn-gri btn-sayac" ${toplamVurus >= mermiSayisi ? 'disabled' : ''}>+</button>
             </div>
-          </div>
-        `).join('');
+          </div>`).join('');
 
-        return `
-          <div class="col">
-            <div class="yol-kart h-100 d-flex flex-column justify-content-between">
-              <div>
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <span class="yol-badge">${buyukHarfTr(item.yolAdi)}</span>
-                  <button onclick="duzeltModalAc(${index})" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:11px;">NOT</button>
-                </div>
-                <div class="fw-bold text-truncate">${rutbeGoster} ${buyukHarfTr(item.kisi.ad)}</div>
-                <div class="text-muted small">KURS NO: ${String(item.kisi.kursNo)}</div>
-                <div class="text-secondary small text-truncate fw-bold mb-2">NEZARETÇİ: ${buyukHarfTr(item.nezaretci)}</div>
-                ${hedeflerHtml}
-              </div>
-              <div class="border-top mt-2 pt-2 d-flex justify-content-between align-items-center">
-                <span class="small text-muted fw-bold">TOPLAM:</span>
-                <span class="badge bg-dark fs-6">${altRozetMetni}</span>
-              </div>
+        let puanBilgiHtml = "";
+        if (fisekPuanHaritasiAktifMi()) {
+          const karsilikPuan = fisekPuanKarsiligiGetir(toplamVurus);
+          puanBilgiHtml = `<span class="badge bg-secondary ms-1">${karsilikPuan} PUAN</span>`;
+        }
+
+        icerikHtml = `
+          <div class="my-2">
+            ${hedefSatirlari}
+            <div class="d-flex justify-content-between align-items-center px-1 mt-1">
+              <small class="text-muted fw-bold">TOPLAM İSABET: <span class="text-dark">${toplamVurus} / ${mermiSayisi}</span>${puanBilgiHtml}</small>
+              <button type="button" onclick="duzeltModalAc(${idx})" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:11px;">NOT</button>
             </div>
           </div>`;
       } else {
-        const girilenPuan = item.puan !== null && item.puan !== undefined ? item.puan : "";
-        return `
-          <div class="col">
-            <div class="yol-kart h-100 d-flex flex-column justify-content-between">
-              <div>
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <span class="yol-badge">${buyukHarfTr(item.yolAdi)}</span>
-                  <button onclick="duzeltModalAc(${index})" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:11px;">NOT</button>
-                </div>
-                <div class="fw-bold text-truncate">${rutbeGoster} ${buyukHarfTr(item.kisi.ad)}</div>
-                <div class="text-muted small">KURS NO: ${String(item.kisi.kursNo)}</div>
-                <div class="text-secondary small text-truncate fw-bold mb-2">NEZARETÇİ: ${buyukHarfTr(item.nezaretci)}</div>
-
-                <div class="puan-numpad-kutu ${girilenPuan !== "" ? 'girildi' : ''}" id="puanKutu_${index}">
-                  <label for="puanInput_${index}" class="small text-muted d-block fw-bold mb-1" style="font-size:11px; cursor:pointer;">PUAN YAZIN (MAX 100)</label>
-                  <input type="text" id="puanInput_${index}" list="puanSecenekleri" inputmode="numeric" pattern="[0-9]*"
-                    class="form-control puan-numpad-input"
-                    value="${girilenPuan}" placeholder="0"
-                    oninput="dogrudanPuanYazildi(${index}, this)">
-                </div>
-              </div>
-              <div class="border-top mt-2 pt-2 d-flex justify-content-between align-items-center small">
-                <span class="text-muted">FİŞEK: <b>${aktifFaaliyet.mermi} ADET</b></span>
-                <span class="fw-bold" id="puanDurum_${index}">${girilenPuan !== "" ? `${girilenPuan} / 100` : 'BEKLİYOR'}</span>
-              </div>
+        const puanVal = (item.puan !== null && item.puan !== undefined) ? item.puan : "";
+        icerikHtml = `
+          <div class="my-2">
+            <div class="puan-numpad-kutu ${puanVal !== '' ? 'girildi' : ''}">
+              <label class="form-label small fw-bold d-block mb-1">ALDIĞI PUAN (0 - 100)</label>
+              <input type="text" data-oneri-tur="puan" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="3"
+                class="form-control puan-numpad-input"
+                value="${puanVal}" placeholder="PUAN"
+                oninput="yolPuanDegistir(${idx}, this)">
+            </div>
+            <div class="d-flex justify-content-between align-items-center px-1 mt-2">
+              <small class="text-muted fw-bold">BAŞARI SINIRI: <span class="text-dark">${aktifFaaliyet.gorevIfaSiniri} PUAN</span></small>
+              <button type="button" onclick="duzeltModalAc(${idx})" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:11px;">NOT</button>
             </div>
           </div>`;
       }
+
+      return `
+        <div class="col">
+          <div class="yol-kart h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="yol-badge">${buyukHarfTr(item.yolAdi)}</span>
+                <span class="badge bg-secondary">${rutbeGoster} • ${String(item.kisi.kursNo)}</span>
+              </div>
+              <div class="fw-bold fs-6 text-truncate mt-1" title="${buyukHarfTr(item.kisi.ad)}">${buyukHarfTr(item.kisi.ad)}</div>
+              ${item.not ? `<div class="small text-primary fw-semibold mt-1"><i class="bi bi-chat-left-text me-1"></i>${buyukHarfTr(item.not)}</div>` : ''}
+            </div>
+            ${icerikHtml}
+            <div class="small text-muted border-top pt-1 mt-1 text-truncate">
+              <i class="bi bi-person-badge me-1"></i> ${buyukHarfTr(item.nezaretci)}
+            </div>
+          </div>
+        </div>`;
     }).join('');
-  }
-
-  function dogrudanPuanYazildi(yolIndex, inputEl) {
-    const item = aktifYollar[yolIndex];
-    let rakamlar = inputEl.value.replace(/\D/g, '');
-    const kutu = document.getElementById(`puanKutu_${yolIndex}`);
-    const durumEl = document.getElementById(`puanDurum_${yolIndex}`);
-
-    if (rakamlar.length >= 3) {
-      rakamlar = (rakamlar === "100") ? "100" : rakamlar.slice(0, 2);
-    }
-    inputEl.value = rakamlar;
-
-    if (rakamlar === "") {
-      item.puan = null;
-      item.vurusGirildiMi = false;
-      if (kutu) kutu.classList.remove('girildi');
-      if (durumEl) durumEl.innerText = "BEKLİYOR";
-    } else {
-      const sayi = Number(rakamlar);
-      item.puan = sayi;
-      item.vurusGirildiMi = true;
-      if (kutu) kutu.classList.add('girildi');
-      if (durumEl) durumEl.innerText = `${sayi} / 100`;
-    }
-    kisiAtisVerisiniKaydet(item);
-    oturumDurumunuGecikmeliKaydet();
   }
 
   function hedefVurusDegistir(yolIndex, hedefIndex, degisim) {
     const item = aktifYollar[yolIndex];
-    const mevcutVurus = Number(item.hedefVuruslari[hedefIndex]) || 0;
-    const toplamVurus = yolToplamVurusHesapla(item);
+    if (!item || !item.kisi) return;
 
-    if (degisim > 0) {
-      if (toplamVurus >= aktifFaaliyet.mermi) {
-        alert(`BU ATICI EN FAZLA ${aktifFaaliyet.mermi} FİŞEK ATABİLİR!`);
-        return;
-      }
-      item.hedefVuruslari[hedefIndex] = mevcutVurus + 1;
-      item.vurusGirildiMi = true;
-    } else if (degisim < 0) {
-      if (mevcutVurus <= 0) return;
-      item.hedefVuruslari[hedefIndex] = mevcutVurus - 1;
-    }
+    const mermiSayisi = Math.max(1, Number(aktifFaaliyet.mermi) || 3);
+    const mevcutToplam = yolToplamVurusHesapla(item);
+    const eskiDeger = Number(item.hedefVuruslari[hedefIndex]) || 0;
+
+    if (degisim > 0 && mevcutToplam >= mermiSayisi) return;
+    if (degisim < 0 && mevcutToplam <= 0) return;
+
+    const yeniDeger = Math.max(0, eskiDeger + degisim);
+    item.hedefVuruslari[hedefIndex] = yeniDeger;
+    item.vurusGirildiMi = true;
+    item.gecmis.push(`${cihazSaatiniAl()}: ${hedefIndex + 1}. HEDEF ${eskiDeger} -> ${yeniDeger}`);
+
     kisiAtisVerisiniKaydet(item);
     yolKartlariniCiz();
     oturumDurumunuGecikmeliKaydet();
   }
 
-  function excelSatiriniGuncelle(kisiId, guncellemeObjesi) {
-    const idx = excelTablosu.findIndex(k => String(k.id) === String(kisiId));
-    if (idx !== -1) {
-      let mevcutNez = excelTablosu[idx].nezaretci;
-      if (!mevcutNez || mevcutNez.trim() === "" || mevcutNez === "-") {
-        mevcutNez = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
-      }
+  function yolPuanDegistir(yolIndex, inputEl) {
+    const item = aktifYollar[yolIndex];
+    if (!item || !item.kisi) return;
 
-      excelTablosu[idx] = { 
-        ...excelTablosu[idx], 
-        ...guncellemeObjesi,
-        nezaretci: guncellemeObjesi.nezaretci || mevcutNez,
-        faaliyetAdi: aktifFaaliyet.adi || excelTablosu[idx].faaliyetAdi,
-        tabur: aktifFaaliyet.birlik || excelTablosu[idx].tabur,
-        silah: aktifFaaliyet.silah || excelTablosu[idx].silah
-      };
+    const temiz = inputEl.value.replace(/\D/g, '').slice(0, 3);
+    if (temiz === "") {
+      inputEl.value = "";
+      item.puan = null;
+      item.vurusGirildiMi = false;
+      kisiAtisVerisiniKaydet(item);
+      oturumDurumunuGecikmeliKaydet();
+      return;
     }
+
+    let sayi = Number(temiz);
+    if (sayi > 100) sayi = 100;
+    inputEl.value = String(sayi);
+    item.puan = sayi;
+    item.vurusGirildiMi = true;
+    kisiAtisVerisiniKaydet(item);
+    oturumDurumunuGecikmeliKaydet();
   }
 
-  function sirayiBaslat() {
-    atisBasladiMi = true;
+  function yolKatilimDurumDegistir(yolIndex, yeniDurum) {
+    const item = aktifYollar[yolIndex];
+    if (!item || !item.kisi) return;
+    const durum = buyukHarfTr(yeniDurum);
+    if (durum === "GELDİ") return;
 
-    document.getElementById('rozetAsama1').className = "badge bg-secondary";
-    document.getElementById('rozetAsama2').className = "badge bg-dark";
-    document.getElementById('btnSirayiBaslat').style.display = "none";
-    document.getElementById('btnSirayiTamamla').style.display = "inline-block";
+    const kisi = item.kisi;
+    const tarihSaat = cihazSaatiniAl();
 
-    document.getElementById('atisYonergeMetni').innerText = aktifFaaliyet.hedefTuru === "SABİT HEDEF"
-      ? "SABİT HEDEF: HER HEDEFİN + / - BUTONLARIYLA VURUŞ SAYISINI GİRİN. ATIŞ BİTİNCE ATIŞI BİTİR & SIRAYI TAMAMLA BUTONUNA BASIN."
-      : "PUANLI HEDEF: PUAN KUTUSUNA DOKUNUP EN FAZLA 100 ÜZERİNDEN ALDIĞI PUANI YAZIN. ATIŞ BİTİNCE ATIŞI BİTİR & SIRAYI TAMAMLA BUTONUNA BASIN.";
+    excelSatiriniGuncelle(kisi.id, {
+      tarih: tarihSaat,
+      nezaretci: item.nezaretci,
+      fisekSayisi: aktifFaaliyet.mermi,
+      isabetliAtis: 0,
+      puanSonucu: null,
+      gorevIfa: "BAŞARISIZ",
+      yoklamaDurumu: durum
+    });
 
-    yolKartlariniCiz();
-    oturumDurumunuKaydet();
+    atisKuyrugu = atisKuyrugu.filter(k => String(k.id) !== String(kisi.id));
+    siradakiGrubuYollaraYerlestir();
+    tabloVeDurumGuncelle();
   }
 
-  function duzeltModalAc(index) {
-    const item = aktifYollar[index];
-    document.getElementById('duzeltYolIndex').value = index;
-    document.getElementById('duzeltBaslik').innerText = `${buyukHarfTr(item.yolAdi)} • ${buyukHarfTr(item.kisi.ad)}`;
-    document.getElementById('duzeltNotInput').value = buyukHarfTr(item.not || "");
-    duzeltGecmisYenile(item);
+  function duzeltModalAc(yolIndex) {
+    const item = aktifYollar[yolIndex];
+    if (!item || !item.kisi) return;
+    document.getElementById('duzeltYolIndex').value = yolIndex;
+    document.getElementById('duzeltBaslik').innerText = `${buyukHarfTr(item.yolAdi)} — ${buyukHarfTr(item.kisi.ad)}`;
+    document.getElementById('duzeltNotInput').value = item.not || "";
+
+    const gecmisEl = document.getElementById('duzeltGecmisListesi');
+    gecmisEl.innerHTML = (!item.gecmis || item.gecmis.length === 0)
+      ? `<div class="text-muted">HENÜZ DEĞİŞİKLİK KAYDI YOK.</div>`
+      : item.gecmis.map(g => `<div class="border-bottom py-1">${buyukHarfTr(g)}</div>`).join('');
+
     new bootstrap.Modal(document.getElementById('duzeltModal')).show();
-  }
-
-  function duzeltGecmisYenile(item) {
-    const div = document.getElementById('duzeltGecmisListesi');
-    div.innerHTML = item.gecmis.length === 0 ? "HENÜZ DEĞİŞİKLİK KAYDI YOK." : item.gecmis.map(g => `<div>• ${buyukHarfTr(g)}</div>`).join('');
   }
 
   function duzeltNotEkle() {
     const idx = Number(document.getElementById('duzeltYolIndex').value);
     const item = aktifYollar[idx];
-    const notMetni = buyukHarfTr(document.getElementById('duzeltNotInput').value.trim());
-    if (!notMetni) return;
-    item.not = notMetni;
-    item.gecmis.unshift(`${cihazSaatiniAl()} NOT: "${notMetni}"`);
+    if (!item || !item.kisi) return;
+    const notVal = buyukHarfTr(document.getElementById('duzeltNotInput').value.trim());
+    item.not = notVal;
+    if (notVal) item.gecmis.push(`${cihazSaatiniAl()}: NOT EKLENDİ -> ${notVal}`);
     kisiAtisVerisiniKaydet(item);
-    duzeltGecmisYenile(item);
+    yolKartlariniCiz();
+    oturumDurumunuKaydet();
+    const m = bootstrap.Modal.getInstance(document.getElementById('duzeltModal'));
+    if (m) m.hide();
+  }
+
+  function sirayiBaslat() {
+    ozelOneriMenusuKapat();
+    atisBasladiMi = true;
+    document.getElementById('rozetAsama1').className = "badge bg-secondary";
+    document.getElementById('rozetAsama2').className = "badge bg-dark";
+    document.getElementById('btnSirayiBaslat').style.display = "none";
+    document.getElementById('btnSirayiTamamla').style.display = "inline-block";
+    document.getElementById('atisYonergeMetni').innerText = aktifFaaliyet.hedefTuru === "SABİT HEDEF"
+      ? "SABİT HEDEF: HER HEDEFİN + / - BUTONLARIYLA VURUŞ SAYISINI GİRİN. ATIŞ BİTİNCE ATIŞI BİTİR & SIRAYI TAMAMLA BUTONUNA BASIN."
+      : "PUANLI HEDEF: PUAN KUTUSUNA DOKUNUP EN FAZLA 100 ÜZERİNDEN ALDIĞI PUANI YAZIN. ATIŞ BİTİNCE ATIŞI BİTİR & SIRAYI TAMAMLA BUTONUNA BASIN.";
+    yolKartlariniCiz();
     oturumDurumunuKaydet();
   }
 
   function siraTamamlaOnayAc() {
-    document.getElementById('siraTamamlaBaslik').innerText = `${siraNumarasi}. ATIŞ BİTTİ — SIRADAKİ ATIŞ SIRASINA GEÇELİM Mİ?`;
-    const aktifKisiSayisi = aktifYollar.filter(y => y.kisi !== null).length;
-    const kalanKisi = Math.max(0, atisKuyrugu.length - aktifKisiSayisi);
-    const sabitHedefMi = aktifFaaliyet.hedefTuru === "SABİT HEDEF";
-    const puanHaritasiVar = fisekPuanHaritasiAktifMi();
+    ozelOneriMenusuKapat();
+    const sabitMi = aktifFaaliyet.hedefTuru === "SABİT HEDEF";
+    const aktifAticilar = aktifYollar.filter(y => y.kisi !== null);
+    if (aktifAticilar.length === 0) return;
 
-    document.getElementById('siradakiGecisBilgiMetni').innerText = kalanKisi > 0
-      ? `BU SIRADAKİ SONUÇLAR TABLOYA İŞLENECEK VE SIRADA BEKLEYEN ${kalanKisi} ATICIDAN SONRAKİ GRUP YOLLARA YERLEŞTİRİLECEKTİR.`
-      : `BU GRUBUN SON ATIŞ SIRASIYDI. KAYDETTİĞİNİZDE ÖN İZLEME EKRANI AÇILACAKTIR.`;
-
-    const icerik = document.getElementById('siraTamamlaIcerik');
-    let html = '';
-
-    aktifYollar.forEach((item, idx) => {
-      if (!item.kisi) return;
-      if (sabitHedefMi) {
-        const toplamVurus = yolToplamVurusHesapla(item);
-        const karsilikPuan = puanHaritasiVar ? fisekPuanKarsiligiGetir(toplamVurus) : null;
-        const sonucYazisi = puanHaritasiVar
-          ? `İSABETLİ ATIŞ: ${toplamVurus} / PUAN: ${karsilikPuan} / FİŞEK: ${aktifFaaliyet.mermi}`
-          : `İSABETLİ ATIŞ: ${toplamVurus} / FİŞEK: ${aktifFaaliyet.mermi}`;
-        html += `<div class="py-2 border-bottom"><b>${buyukHarfTr(item.yolAdi)}</b> - ${buyukHarfTr(item.kisi.ad)} - <span class="text-dark fw-bold">${sonucYazisi}</span></div>`;
-      } else {
-        const girilmisPuan = item.puan !== null && item.puan !== undefined ? item.puan : 0;
-        html += `<div class="py-2 border-bottom"><b>${buyukHarfTr(item.yolAdi)}</b> - ${buyukHarfTr(item.kisi.ad)} - <span class="text-dark fw-bold">PUAN: ${girilmisPuan} / FİŞEK: ${aktifFaaliyet.mermi}</span></div>`;
+    if (!sabitMi) {
+      const eksikPuanli = aktifAticilar.find(y => y.puan === null || y.puan === undefined || y.puan === "");
+      if (eksikPuanli) {
+        alert(`${buyukHarfTr(eksikPuanli.yolAdi)} (${buyukHarfTr(eksikPuanli.kisi.ad)}) İÇİN PUAN GİRİLMEDİ! LÜTFEN TÜM ATICILARIN PUANINI GİRİN.`);
+        return;
       }
-    });
+    }
 
-    icerik.innerHTML = html;
+    const sinir = Number(aktifFaaliyet.gorevIfaSiniri) || (sabitMi ? 3 : 60);
+    document.getElementById('siraTamamlaBaslik').innerText = `${siraNumarasi}. ATIŞ SIRASI ÖZETİ — KAYDEDİLSİN Mİ?`;
+
+    const kalanKisiSayisi = Math.max(0, atisKuyrugu.length - aktifAticilar.length);
+    document.getElementById('siradakiGecisBilgiMetni').innerText = kalanKisiSayisi > 0
+      ? `BU SIRADAKİ ${aktifAticilar.length} ATICININ SONUÇLARI İŞLENECEK VE BEKLEYEN ${kalanKisiSayisi} KİŞİDEN SIRADAKİ GRUP YOLLARA ALINACAKTIR.`
+      : `BU SIRADAKİ SON ${aktifAticilar.length} ATICININ SONUÇLARI İŞLENECEK VE GRUP ATIŞI TAMAMLANACAKTIR.`;
+
+    const icerikEl = document.getElementById('siraTamamlaIcerik');
+    icerikEl.innerHTML = `
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>YOL</th>
+              <th>ADI SOYADI</th>
+              <th>SONUÇ</th>
+              <th>GÖREV İFA</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${aktifAticilar.map(item => {
+              const vurus = yolToplamVurusHesapla(item);
+              const deger = sabitMi ? vurus : (Number(item.puan) || 0);
+              const karsilikPuan = sabitMi ? fisekPuanKarsiligiGetir(vurus) : deger;
+              const basarili = gorevIfaDurumuHesapla(deger, aktifFaaliyet.hedefTuru, sinir) === "BAŞARILI";
+              const sonucMetin = sabitMi
+                ? `${vurus} İSABET${karsilikPuan !== null ? ` (${karsilikPuan} PUAN)` : ''}`
+                : `${deger} PUAN`;
+              return `
+                <tr>
+                  <td class="fw-bold">${buyukHarfTr(item.yolAdi)}</td>
+                  <td class="fw-bold">${buyukHarfTr(item.kisi.ad)}</td>
+                  <td class="fw-bold">${sonucMetin}</td>
+                  <td><span class="badge ${basarili ? 'bg-success' : 'bg-danger'}">${basarili ? 'BAŞARILI' : 'BAŞARISIZ'}</span></td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+
     new bootstrap.Modal(document.getElementById('siraTamamlaModal')).show();
   }
 
   function sirayiKesinTamamla() {
-    const guncelAktifYollarKopya = JSON.parse(JSON.stringify(aktifYollar));
-    const guncelAtisKuyruguKopya = JSON.parse(JSON.stringify(atisKuyrugu));
-    const guncelExcelTablosuKopya = JSON.parse(JSON.stringify(excelTablosu));
+    const modal = bootstrap.Modal.getInstance(document.getElementById('siraTamamlaModal'));
+    if (modal) modal.hide();
 
     siraGecmisYigini.push({
+      excelTablosu: JSON.parse(JSON.stringify(excelTablosu)),
+      atisKuyrugu: JSON.parse(JSON.stringify(atisKuyrugu)),
+      aktifYollar: JSON.parse(JSON.stringify(aktifYollar)),
+      tamamlananKisiIds: Array.from(tamamlananKisiIdSet),
       siraNumarasi: siraNumarasi,
-      bitenSayisi: bitenSayisi,
-      atisBasladiMi: true,
-      atisKuyrugu: guncelAtisKuyruguKopya,
-      aktifYollar: guncelAktifYollarKopya,
-      excelTablosu: guncelExcelTablosuKopya,
-      tamamlananKisiIds: Array.from(tamamlananKisiIdSet)
+      bitenSayisi: bitenSayisi
     });
-    if (siraGecmisYigini.length > 15) siraGecmisYigini.shift();
 
-    bootstrap.Modal.getInstance(document.getElementById('siraTamamlaModal')).hide();
+    const sabitMi = aktifFaaliyet.hedefTuru === "SABİT HEDEF";
+    const sinir = Number(aktifFaaliyet.gorevIfaSiniri) || (sabitMi ? 3 : 60);
     const tarihSaat = cihazSaatiniAl();
-    const sabitHedefMi = aktifFaaliyet.hedefTuru === "SABİT HEDEF";
-    const puanHaritasiVar = fisekPuanHaritasiAktifMi();
-    let tamamlananKisi = 0;
+    const tamamlananIdsBuSira = new Set();
 
     aktifYollar.forEach(item => {
       if (!item.kisi) return;
-      tamamlananKisi++;
-      tamamlananKisiIdSet.add(String(item.kisi.id));
+      const kisi = item.kisi;
+      const vurus = yolToplamVurusHesapla(item);
+      const deger = sabitMi ? vurus : (Number(item.puan) || 0);
+      const puanSonucu = sabitMi ? fisekPuanKarsiligiGetir(vurus) : deger;
+      const gorevIfa = gorevIfaDurumuHesapla(deger, aktifFaaliyet.hedefTuru, sinir);
 
-      const toplamVurus = yolToplamVurusHesapla(item);
-      const girilenPuan = item.puan !== null && item.puan !== undefined ? Math.min(100, Number(item.puan)) : 0;
-      
-      const isabetSayisi = sabitHedefMi ? toplamVurus : 0;
-      let hesaplananPuan = 0;
-      if (!sabitHedefMi) {
-        hesaplananPuan = girilenPuan;
-      } else if (puanHaritasiVar) {
-        hesaplananPuan = fisekPuanKarsiligiGetir(toplamVurus);
-      }
-
-      const harcananFisek = aktifFaaliyet.mermi;
-      const gorevKarsilastirmaDegeri = sabitHedefMi ? isabetSayisi : hesaplananPuan;
-      const gorevDurumu = gorevIfaDurumuHesapla(gorevKarsilastirmaDegeri, aktifFaaliyet.hedefTuru, aktifFaaliyet.gorevIfaSiniri);
-
-      excelSatiriniGuncelle(item.kisi.id, {
+      excelSatiriniGuncelle(kisi.id, {
+        faaliyetAdi: aktifFaaliyet.adi,
+        tabur: aktifFaaliyet.birlik,
+        silah: aktifFaaliyet.silah,
+        atisMuduru: aktifFaaliyet.atisMuduru,
         tarih: tarihSaat,
-        nezaretci: buyukHarfTr(item.nezaretci),
-        fisekSayisi: harcananFisek,
-        isabetliAtis: isabetSayisi,
-        puanSonucu: hesaplananPuan,
-        gorevIfa: gorevDurumu,
+        nezaretci: item.nezaretci,
+        fisekSayisi: aktifFaaliyet.mermi,
+        isabetliAtis: sabitMi ? vurus : 0,
+        puanSonucu: puanSonucu,
+        gorevIfa: gorevIfa,
         yoklamaDurumu: "GELDİ"
       });
+
+      tamamlananIdsBuSira.add(String(kisi.id));
+      tamamlananKisiIdSet.add(String(kisi.id));
+      bitenSayisi++;
     });
 
-    atisKuyrugu = atisKuyrugu.slice(tamamlananKisi);
-    bitenSayisi = tamamlananKisiIdSet.size;
+    atisKuyrugu = atisKuyrugu.filter(k => !tamamlananIdsBuSira.has(String(k.id)));
     siraNumarasi++;
 
-    tabloVeDurumGuncelle();
     siradakiGrubuYollaraYerlestir();
-    window.scrollTo(0, 0);
+    tabloVeDurumGuncelle();
   }
 
-  document.getElementById('nezaretciFormu').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const duzId = document.getElementById('duzenlenenNezaretciId').value;
-    let rutbe = buyukHarfTr(document.getElementById('gRutbe').value.trim());
-    if (!rutbe) rutbe = "-";
-    const ad = buyukHarfTr(document.getElementById('gAd').value.trim());
-
-    if (!ad) {
-      alert("NEZARETÇİ ADI SOYADI BOŞ BIRAKILAMAZ!");
-      document.getElementById('gAd').focus();
-      return;
-    }
-
-    if (duzId) {
-      const idx = nezaretciListesi.findIndex(g => String(g.id) === String(duzId));
-      if (idx !== -1) nezaretciListesi[idx] = { ...nezaretciListesi[idx], rutbe, ad };
-    } else {
-      nezaretciListesi.push({ id: Date.now(), rutbe, ad });
-    }
-    kaliciVerileriKaydet();
-    nezaretciFormuTemizle();
-    nezaretciTablosunuCiz();
-  });
-
-  function nezaretciSatirSec(id) {
-    const g = nezaretciListesi.find(i => String(i.id) === String(id));
-    if (!g) return;
-    seciliNezaretciId = g.id;
-    document.getElementById('duzenlenenNezaretciId').value = g.id;
-    document.getElementById('gRutbe').value = buyukHarfTr(g.rutbe);
-    document.getElementById('gAd').value = buyukHarfTr(g.ad);
-    document.getElementById('btnNezaretciKaydet').innerText = "GÜNCELLE";
-    document.getElementById('btnNezaretciVazgec').style.display = "inline-block";
-    nezaretciTablosunuCiz();
-  }
-
-  function nezaretciFormuTemizle() {
-    seciliNezaretciId = null;
-    document.getElementById('duzenlenenNezaretciId').value = "";
-    document.getElementById('gRutbe').value = "";
-    document.getElementById('gAd').value = "";
-    document.getElementById('btnNezaretciKaydet').innerHTML = `<i class="bi bi-save me-1"></i> NEZARETÇİ KAYDET`;
-    document.getElementById('btnNezaretciVazgec').style.display = "none";
-    nezaretciTablosunuCiz();
-  }
-
-  function nezaretciSil(e, id) {
-    e.stopPropagation();
-    nezaretciListesi = nezaretciListesi.filter(g => String(g.id) !== String(id));
-    kaliciVerileriKaydet();
-    nezaretciTablosunuCiz();
-  }
-
-  function nezaretciTablosunuCiz() {
-    const tbody = document.getElementById('nezaretciTabloGovde');
-    const arama = buyukHarfTr(document.getElementById('nezaretciAramaInput').value);
-    document.getElementById('toplamNezaretciSayisi').innerText = nezaretciListesi.length;
-    const filtre = nezaretciListesi.filter(g => buyukHarfTr(g.ad).includes(arama) || buyukHarfTr(g.rutbe).includes(arama));
-    tbody.innerHTML = filtre.length === 0 ? `<tr><td colspan="4" class="text-center py-3 text-muted">HENÜZ NEZARETÇİ EKLENMEDİ.</td></tr>` :
-      filtre.map((g, i) => `
-        <tr onclick="nezaretciSatirSec('${g.id}')" class="${String(g.id) === String(seciliNezaretciId) ? 'secili-satir' : ''}">
-          <td>${i + 1}</td>
-          <td><span class="badge bg-secondary">${buyukHarfTr(g.rutbe)}</span></td>
-          <td class="fw-bold">${buyukHarfTr(g.ad)}</td>
-          <td class="text-center">
-            <button onclick="nezaretciSil(event, '${g.id}')" class="btn btn-dark btn-sm py-0 px-2">SİL</button>
-          </td>
-        </tr>`).join('');
+  function excelSatiriniGuncelle(kisiId, guncellemeler) {
+    const satir = excelTablosu.find(k => String(k.id) === String(kisiId));
+    if (!satir) return;
+    Object.assign(satir, guncellemeler);
   }
 
   document.getElementById('personelFormu').addEventListener('submit', function(e) {
     e.preventDefault();
-    const duzId = document.getElementById('duzenlenenId').value;
-    let rutbe = buyukHarfTr(document.getElementById('pRutbe').value.trim());
-    if (!rutbe) rutbe = "-";
-    const kursNo = document.getElementById('pKursNo').value.trim();
-    const ad = buyukHarfTr(document.getElementById('pAd').value.trim());
+    ozelOneriMenusuKapat();
 
-    if (!kursNo || !/^\d{1,10}$/.test(kursNo)) {
-      alert("KURS NO BOŞ VEYA GEÇERSİZ OLAMAZ!");
+    const duzenlenenId = document.getElementById('duzenlenenId').value;
+    const rutbeVal = buyukHarfTr(document.getElementById('pRutbe').value.trim()) || "-";
+    const kursNoVal = document.getElementById('pKursNo').value.replace(/\D/g, '').trim();
+    const adVal = buyukHarfTr(document.getElementById('pAd').value.trim());
+
+    if (!kursNoVal) {
+      alert("KURS NO ZORUNLUDUR!");
       document.getElementById('pKursNo').focus();
       return;
     }
-    if (!ad) {
-      alert("ADI SOYADI BOŞ BIRAKILAMAZ!");
+    if (!adVal) {
+      alert("ADI SOYADI ZORUNLUDUR!");
       document.getElementById('pAd').focus();
       return;
     }
 
-    if (duzId) {
-      const idx = excelTablosu.findIndex(p => String(p.id) === String(duzId));
-      if (idx !== -1) excelTablosu[idx] = { ...excelTablosu[idx], rutbe, kursNo, ad };
+    if (duzenlenenId) {
+      const mevcut = excelTablosu.find(k => String(k.id) === String(duzenlenenId));
+      if (mevcut) {
+        mevcut.rutbe = rutbeVal;
+        mevcut.kursNo = kursNoVal;
+        mevcut.ad = adVal;
+      }
+      formuTemizle();
     } else {
+      const seciliExcel = yuklenenExcellerListesi.find(ex => ex.secili !== false);
+      benzersizKayitSayac++;
       excelTablosu.push({
-        id: `kisi_${Date.now()}_${++benzersizKayitSayac}_${Math.random().toString(36).slice(2, 6)}`,
+        id: `kisi_${Date.now()}_${benzersizKayitSayac}`,
         orijinalSira: excelTablosu.length + 1,
-        kaynakExcelId: "manuel",
-        kaynakExcelAdi: "ELLE EKLENEN",
-        rutbe,
-        kursNo,
-        ad,
+        kaynakExcelId: seciliExcel ? seciliExcel.id : "manuel",
+        kaynakExcelAdi: seciliExcel ? seciliExcel.dosyaAdi : "MANUEL EKLEME",
+        rutbe: rutbeVal,
+        kursNo: kursNoVal,
+        ad: adVal,
         fisekSayisi: 0,
         isabetliAtis: 0,
         puanSonucu: null,
-        gorevIfa: "-",
+        gorevIfa: "",
         yoklamaDurumu: "GELDİ",
         faaliyetAdi: aktifFaaliyet.adi || "",
         tabur: aktifFaaliyet.birlik || "",
         silah: aktifFaaliyet.silah || "TÜFEK",
         tarih: "",
-        nezaretci: ""
+        nezaretci: "",
+        atisMuduru: aktifFaaliyet.atisMuduru || ""
       });
+      if (seciliExcel) seciliExcel.kayitSayisi++;
+      formuTemizle();
     }
+
     tabloVeDurumGuncelle();
-    formuTemizle();
   });
 
-  function satirSecVeDoldur(id) {
-    const p = excelTablosu.find(i => String(i.id) === String(id));
-    if (!p) return;
-    seciliSatirId = p.id;
-    document.getElementById('duzenlenenId').value = p.id;
-    document.getElementById('pRutbe').value = (p.rutbe && p.rutbe.trim() !== "") ? buyukHarfTr(p.rutbe) : "-";
-    document.getElementById('pKursNo').value = String(p.kursNo);
-    document.getElementById('pAd').value = buyukHarfTr(p.ad);
-    document.getElementById('btnKaydetGuncelle').innerText = "GÜNCELLE";
+  function satirSecVeDuzenle(id) {
+    const satir = excelTablosu.find(k => String(k.id) === String(id));
+    if (!satir) return;
+    seciliSatirId = id;
+    document.getElementById('duzenlenenId').value = satir.id;
+    document.getElementById('pRutbe').value = satir.rutbe === "-" ? "" : buyukHarfTr(satir.rutbe);
+    document.getElementById('pKursNo').value = String(satir.kursNo);
+    document.getElementById('pAd').value = buyukHarfTr(satir.ad);
+    document.getElementById('btnKaydetGuncelle').innerHTML = `<i class="bi bi-check-lg me-1"></i> GÜNCELLE`;
     document.getElementById('btnVazgec').style.display = "inline-block";
     personelTablosunuCiz();
   }
@@ -3518,32 +3688,34 @@
     personelTablosunuCiz();
   }
 
-  function personelSil(e, id) {
-    e.stopPropagation();
-    excelTablosu = excelTablosu.filter(p => String(p.id) !== String(id));
+  function kayitSil(id) {
+    if (!confirm("BU KURSİYER KAYDI LİSTEDEN SİLİNSİN Mİ?")) return;
+    const silinecek = excelTablosu.find(k => String(k.id) === String(id));
+    if (silinecek && silinecek.kaynakExcelId) {
+      const ex = yuklenenExcellerListesi.find(item => item.id === silinecek.kaynakExcelId);
+      if (ex && ex.kayitSayisi > 0) ex.kayitSayisi--;
+    }
+    excelTablosu = excelTablosu.filter(k => String(k.id) !== String(id));
     tabloVeDurumGuncelle();
   }
 
   function topluRutbeModalAc() {
-    if (aktifGrupSatirlariniGetir().length === 0) {
-      alert("SEÇİLİ GRUPTA DEĞİŞTİRİLECEK KURSİYER BULUNAMADI!");
-      return;
-    }
     document.getElementById('topluYeniRutbeInput').value = "";
     new bootstrap.Modal(document.getElementById('topluRutbeModal')).show();
   }
 
   function topluRutbeUygula() {
-    let yeniRutbe = buyukHarfTr(document.getElementById('topluYeniRutbeInput').value.trim());
-    if (!yeniRutbe) yeniRutbe = "-";
-
+    const yeniRutbe = buyukHarfTr(document.getElementById('topluYeniRutbeInput').value.trim());
+    if (!yeniRutbe) {
+      alert("LÜTFEN BİR RÜTBE SEÇİN VEYA YAZIN!");
+      return;
+    }
     aktifGrupSatirlariniGetir().forEach(p => {
       p.rutbe = yeniRutbe;
     });
-
-    bootstrap.Modal.getInstance(document.getElementById('topluRutbeModal')).hide();
+    const m = bootstrap.Modal.getInstance(document.getElementById('topluRutbeModal'));
+    if (m) m.hide();
     tabloVeDurumGuncelle();
-    alert("SEÇİLİ GRUPTAKİ KURSİYERLERİN RÜTBESİ BAŞARIYLA GÜNCELLENDİ!");
   }
 
   function tumExcelGorunumuDegistir() {
@@ -3557,129 +3729,239 @@
 
   function personelTablosunuCiz() {
     const tbody = document.getElementById('personelTabloGovde');
-    const arama = buyukHarfTr(document.getElementById('tabloAramaInput').value);
+    const arama = buyukHarfTr((document.getElementById('tabloAramaInput').value || "").trim());
     const kaynakListe = tumExcelleriGoster ? excelTablosu : aktifGrupSatirlariniGetir();
-    document.getElementById('toplamPersonelSayisi').innerText = kaynakListe.length;
-    const filtre = kaynakListe.filter(p => buyukHarfTr(p.ad).includes(arama) || String(p.kursNo).includes(arama));
 
-    tbody.innerHTML = filtre.length === 0 ? `<tr><td colspan="10" class="text-center py-4 text-muted">KURSİYER LİSTESİ BOŞ.</td></tr>` :
-      filtre.map((p, i) => {
-        const rutbeGoster = (p.rutbe && p.rutbe.trim() !== "") ? buyukHarfTr(p.rutbe) : "-";
-        const durum = buyukHarfTr(p.yoklamaDurumu) || "GELDİ";
-        const gorevDurumu = p.gorevIfa || "-";
-        const puanGoster = puanDegeriOlustur(p);
-        const isabetGoster = isabetliAtisDegeriOlustur(p);
-        return `
-        <tr onclick="satirSecVeDoldur('${p.id}')" class="${String(p.id) === String(seciliSatirId) ? 'secili-satir' : ''}">
-          <td class="fw-bold">${i + 1}</td>
+    const filtreli = kaynakListe.filter(k =>
+      buyukHarfTr(k.ad).includes(arama) ||
+      String(k.kursNo).includes(arama) ||
+      buyukHarfTr(k.rutbe).includes(arama)
+    );
+
+    document.getElementById('toplamPersonelSayisi').innerText = filtreli.length;
+
+    if (filtreli.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-muted">GÖSTERİLECEK KURSİYER KAYDI YOK.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtreli.map((k, idx) => {
+      const seciliClass = String(k.id) === String(seciliSatirId) ? "secili-satir" : "";
+      const rutbeGoster = (k.rutbe && k.rutbe.trim() !== "") ? buyukHarfTr(k.rutbe) : "-";
+      const durum = buyukHarfTr(k.yoklamaDurumu || "GELDİ");
+      const puanGoster = (k.tarih || k.fisekSayisi > 0) ? puanDegeriOlustur(k) : "-";
+      const isabetGoster = (k.tarih || k.fisekSayisi > 0) ? isabetliAtisDegeriOlustur(k) : "-";
+      const gorevIfaGoster = k.gorevIfa || "-";
+
+      return `
+        <tr class="${seciliClass}" onclick="satirSecVeDuzenle('${k.id}')">
+          <td class="fw-bold">${idx + 1}</td>
           <td><span class="badge bg-secondary">${rutbeGoster}</span></td>
-          <td class="fw-bold">${String(p.kursNo)}</td>
-          <td class="fw-bold">${buyukHarfTr(p.ad)}</td>
-          <td>${p.fisekSayisi || 3}</td>
+          <td class="fw-bold">${String(k.kursNo)}</td>
+          <td class="fw-bold">${buyukHarfTr(k.ad)}</td>
+          <td>${k.fisekSayisi || "-"}</td>
           <td class="fw-bold">${puanGoster}</td>
           <td class="fw-bold">${isabetGoster}</td>
-          <td><span class="badge ${gorevDurumu === 'BAŞARILI' ? 'bg-success' : (gorevDurumu === 'BAŞARISIZ' ? 'bg-danger' : 'bg-secondary')}">${gorevDurumu}</span></td>
-          <td class="small fw-bold">${durum}</td>
-          <td class="text-center">
-            <button onclick="personelSil(event, '${p.id}')" class="btn btn-dark btn-sm py-0 px-2">SİL</button>
+          <td>${gorevIfaGoster}</td>
+          <td>${durum}</td>
+          <td class="text-center" onclick="event.stopPropagation()">
+            <button type="button" onclick="kayitSil('${k.id}')" class="btn btn-outline-danger btn-sm py-0 px-2">SİL</button>
           </td>
         </tr>`;
-      }).join('');
+    }).join('');
+  }
+
+  document.getElementById('nezaretciFormu').addEventListener('submit', function(e) {
+    e.preventDefault();
+    ozelOneriMenusuKapat();
+
+    const duzenlenenId = document.getElementById('duzenlenenNezaretciId').value;
+    const rutbeVal = buyukHarfTr(document.getElementById('gRutbe').value.trim());
+    const adVal = buyukHarfTr(document.getElementById('gAd').value.trim());
+
+    if (!rutbeVal || !adVal) {
+      alert("RÜTBE VE NEZARETÇİ ADI SOYADI ZORUNLUDUR!");
+      return;
+    }
+
+    if (duzenlenenId) {
+      const mevcut = nezaretciListesi.find(g => String(g.id) === String(duzenlenenId));
+      if (mevcut) {
+        mevcut.rutbe = rutbeVal;
+        mevcut.ad = adVal;
+      }
+      nezaretciFormuTemizle();
+    } else {
+      nezaretciListesi.push({
+        id: `nez_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        rutbe: rutbeVal,
+        ad: adVal
+      });
+      nezaretciFormuTemizle();
+    }
+
+    kaliciVerileriKaydet();
+    nezaretciTablosunuCiz();
+  });
+
+  function nezaretciSecVeDuzenle(id) {
+    const g = nezaretciListesi.find(item => String(item.id) === String(id));
+    if (!g) return;
+    seciliNezaretciId = id;
+    document.getElementById('duzenlenenNezaretciId').value = g.id;
+    document.getElementById('gRutbe').value = buyukHarfTr(g.rutbe);
+    document.getElementById('gAd').value = buyukHarfTr(g.ad);
+    document.getElementById('btnNezaretciKaydet').innerHTML = `<i class="bi bi-check-lg me-1"></i> GÜNCELLE`;
+    document.getElementById('btnNezaretciVazgec').style.display = "inline-block";
+    nezaretciTablosunuCiz();
+  }
+
+  function nezaretciFormuTemizle() {
+    seciliNezaretciId = null;
+    document.getElementById('duzenlenenNezaretciId').value = "";
+    document.getElementById('gRutbe').value = "";
+    document.getElementById('gAd').value = "";
+    document.getElementById('btnNezaretciKaydet').innerHTML = `<i class="bi bi-save me-1"></i> NEZARETÇİ KAYDET`;
+    document.getElementById('btnNezaretciVazgec').style.display = "none";
+    nezaretciTablosunuCiz();
+  }
+
+  function nezaretciSil(id) {
+    if (!confirm("BU NEZARETÇİ SİLİNSİN Mİ?")) return;
+    nezaretciListesi = nezaretciListesi.filter(g => String(g.id) !== String(id));
+    kaliciVerileriKaydet();
+    nezaretciTablosunuCiz();
+  }
+
+  function nezaretciTablosunuCiz() {
+    const tbody = document.getElementById('nezaretciTabloGovde');
+    const arama = buyukHarfTr((document.getElementById('nezaretciAramaInput').value || "").trim());
+    const filtreli = nezaretciListesi.filter(g =>
+      buyukHarfTr(g.ad).includes(arama) || buyukHarfTr(g.rutbe).includes(arama)
+    );
+
+    document.getElementById('toplamNezaretciSayisi').innerText = filtreli.length;
+
+    if (filtreli.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">KAYITLI NEZARETÇİ BULUNAMADI.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtreli.map((g, idx) => `
+      <tr class="${String(g.id) === String(seciliNezaretciId) ? 'secili-satir' : ''}" onclick="nezaretciSecVeDuzenle('${g.id}')">
+        <td class="fw-bold">${idx + 1}</td>
+        <td><span class="badge bg-dark">${buyukHarfTr(g.rutbe)}</span></td>
+        <td class="fw-bold">${buyukHarfTr(g.ad)}</td>
+        <td class="text-center" onclick="event.stopPropagation()">
+          <button type="button" onclick="nezaretciSil('${g.id}')" class="btn btn-outline-danger btn-sm py-0 px-2">SİL</button>
+        </td>
+      </tr>`).join('');
   }
 
   function arsivTablosunuCiz() {
-    const arama = buyukHarfTr(document.getElementById('arsivArama').value);
     const tbody = document.getElementById('arsivTabloGovde');
+    const arama = buyukHarfTr((document.getElementById('arsivArama').value || "").trim());
     const tumKayitlar = tumIslenmisKayitlariGetir();
-    document.getElementById('islenmisKayitSayisi').innerText = tumKayitlar.length;
-    const filtre = tumKayitlar.filter(a => buyukHarfTr(a.ad).includes(arama) || String(a.kursNo).includes(arama) || buyukHarfTr(a.faaliyetAdi || "").includes(arama));
 
-    tbody.innerHTML = filtre.length === 0
-      ? `<tr><td colspan="14" class="text-center py-4 text-muted">HENÜZ KURSİYER KAYDI YOK.</td></tr>`
-      : filtre.map((a, idx) => {
-        const rutbeGoster = (a.rutbe && a.rutbe.trim() !== "") ? buyukHarfTr(a.rutbe) : "-";
-        const durum = buyukHarfTr(a.yoklamaDurumu) || "GELDİ";
-        const puanGoster = puanDegeriOlustur(a);
-        const isabetGoster = isabetliAtisDegeriOlustur(a);
-        const fisekGoster = a.fisekSayisi > 0 ? a.fisekSayisi : 3;
-        const gorevDurumu = a.gorevIfa || "-";
-        let nezGoster = a.nezaretci;
-        if (!nezGoster || nezGoster.trim() === "" || nezGoster === "-") {
-          nezGoster = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
-        }
-        return `
+    const filtreli = tumKayitlar.filter(k =>
+      buyukHarfTr(k.ad).includes(arama) ||
+      String(k.kursNo).includes(arama) ||
+      buyukHarfTr(k.faaliyetAdi || "").includes(arama)
+    );
+
+    document.getElementById('islenmisKayitSayisi').innerText = filtreli.length;
+
+    if (filtreli.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="15" class="text-center py-4 text-muted">HENÜZ İŞLENMİŞ ATIŞ SONUCU YOK.</td></tr>`;
+      return;
+    }
+
+    const varsayilanMermi = Number(aktifFaaliyet.mermi) || 3;
+
+    tbody.innerHTML = filtreli.map((k, idx) => {
+      const rutbeGoster = (k.rutbe && k.rutbe.trim() !== "") ? buyukHarfTr(k.rutbe) : "-";
+      const durum = buyukHarfTr(k.yoklamaDurumu || "GELDİ");
+      const puanGoster = puanDegeriOlustur(k);
+      const isabetGoster = isabetliAtisDegeriOlustur(k);
+      const fisekGoster = k.fisekSayisi > 0 ? k.fisekSayisi : varsayilanMermi;
+      const gorevIfaGoster = k.gorevIfa || "-";
+      const atisMuduruGoster = buyukHarfTr((k.atisMuduru && k.atisMuduru.trim() !== "") ? k.atisMuduru : (aktifFaaliyet.atisMuduru || "-"));
+
+      const gorevBadge = gorevIfaGoster === "BAŞARILI"
+        ? `<span class="badge bg-success">BAŞARILI</span>`
+        : (gorevIfaGoster === "BAŞARISIZ" ? `<span class="badge bg-danger">BAŞARISIZ</span>` : `-`);
+
+      return `
         <tr>
-          <td>${idx + 1}</td>
-          <td><span class="badge bg-secondary">${rutbeGoster}</span></td>
-          <td class="fw-bold">${String(a.kursNo)}</td>
-          <td class="fw-bold">${buyukHarfTr(a.ad)}</td>
-          <td>${a.faaliyetAdi || "-"}</td>
-          <td>${a.tabur || "-"}</td>
-          <td>${a.silah || "-"}</td>
-          <td>${a.tarih || "-"}</td>
-          <td>${nezGoster}</td>
-          <td>${fisekGoster}</td>
+          <td class="fw-bold">${idx + 1}</td>
+          <td>${rutbeGoster}</td>
+          <td class="fw-bold">${String(k.kursNo)}</td>
+          <td class="fw-bold">${buyukHarfTr(k.ad)}</td>
+          <td>${buyukHarfTr(k.faaliyetAdi || aktifFaaliyet.adi || "-")}</td>
+          <td>${buyukHarfTr(k.tabur || aktifFaaliyet.birlik || "-")}</td>
+          <td>${buyukHarfTr(k.silah || aktifFaaliyet.silah || "TÜFEK")}</td>
+          <td>${k.tarih || "-"}</td>
+          <td>${buyukHarfTr(k.nezaretci || "-")}</td>
+          <td class="fw-bold">${fisekGoster}</td>
           <td class="fw-bold">${puanGoster}</td>
           <td class="fw-bold">${isabetGoster}</td>
-          <td><span class="badge ${gorevDurumu === 'BAŞARILI' ? 'bg-success' : (gorevDurumu === 'BAŞARISIZ' ? 'bg-danger' : 'bg-secondary')}">${gorevDurumu}</span></td>
-          <td class="small fw-bold">${durum}</td>
+          <td>${gorevBadge}</td>
+          <td>${durum}</td>
+          <td class="fw-bold">${atisMuduruGoster}</td>
         </tr>`;
-      }).join('');
+    }).join('');
   }
 
   function imzaCanvasHazirla(canvasId) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    ctx.strokeStyle = "#111";
     ctx.lineWidth = 2.5;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#212529';
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
     let ciziyor = false;
 
-    const pos = (e) => {
+    function koordinatAl(e) {
       const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: clientX - rect.left, y: clientY - rect.top };
-    };
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
 
-    canvas.addEventListener('mousedown', (e) => { ciziyor = true; ctx.beginPath(); const p = pos(e); ctx.moveTo(p.x, p.y); });
-    canvas.addEventListener('mousemove', (e) => { if (!ciziyor) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
-    window.addEventListener('mouseup', () => { ciziyor = false; });
-    canvas.addEventListener('touchstart', (e) => { ciziyor = true; ctx.beginPath(); const p = pos(e); ctx.moveTo(p.x, p.y); });
-    canvas.addEventListener('touchmove', (e) => { if (!ciziyor) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
-    window.addEventListener('touchend', () => { ciziyor = false; });
-  }
+    function basla(e) {
+      e.preventDefault();
+      ciziyor = true;
+      const pos = koordinatAl(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
 
-  function bitisImzaTemizle() {
-    const canvas = document.getElementById('bitisImzaCanvas');
-    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-    kayitliImzaDataUrl = null;
-    document.getElementById('bitisImzaOnayYazisi').style.display = 'none';
-    ekranSayaclariniGuncelle();
-    oturumDurumunuKaydet();
-  }
+    function ciz(e) {
+      if (!ciziyor) return;
+      e.preventDefault();
+      const pos = koordinatAl(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
 
-  function bitisImzaKaydet() {
-    const canvas = document.getElementById('bitisImzaCanvas');
-    kayitliImzaDataUrl = canvas.toDataURL('image/png');
-    document.getElementById('bitisImzaOnayYazisi').style.display = 'block';
-    ekranSayaclariniGuncelle();
-    oturumDurumunuKaydet();
-  }
+    function bitir() {
+      ciziyor = false;
+    }
 
-  function bitisImzaKaydetVeExcelIndir() {
-    bitisImzaKaydet();
-    islenmisExcelIndir();
-    const modal = bootstrap.Modal.getInstance(document.getElementById('atisBitisVeImzaModal'));
-    if (modal) modal.hide();
-    sekmeAc('arsiv', document.querySelector('[data-sekme=arsiv]'));
-  }
+    canvas.addEventListener('mousedown', basla);
+    canvas.addEventListener('mousemove', ciz);
+    window.addEventListener('mouseup', bitir);
 
-  function bitisModalKapatAdminGec() {
-    const modal = bootstrap.Modal.getInstance(document.getElementById('atisBitisVeImzaModal'));
-    if (modal) modal.hide();
-    sekmeAc('admin', document.querySelector('[data-sekme=admin]'));
+    canvas.addEventListener('touchstart', basla, { passive: false });
+    canvas.addEventListener('touchmove', ciz, { passive: false });
+    canvas.addEventListener('touchend', bitir);
   }
 
   function imzaModalAc() {
@@ -3687,124 +3969,140 @@
   }
 
   function imzaTemizle() {
-    const canvas = document.getElementById('imzaCanvas');
-    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-    kayitliImzaDataUrl = null;
+    const c = document.getElementById('imzaCanvas');
+    if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  }
+
+  function imzaKaydet() {
+    const c = document.getElementById('imzaCanvas');
+    if (!c) return;
+    kayitliImzaDataUrl = c.toDataURL('image/png');
+    ekranSayaclariniGuncelle();
+    oturumDurumunuKaydet();
+    const m = bootstrap.Modal.getInstance(document.getElementById('imzaModal'));
+    if (m) m.hide();
+    alert("ATIŞ MÜDÜRÜ İMZASI KAYDEDİLDİ.");
+  }
+
+  function bitisImzaTemizle() {
+    const c = document.getElementById('bitisImzaCanvas');
+    if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+    const yazi = document.getElementById('bitisImzaOnayYazisi');
+    if (yazi) yazi.style.display = 'none';
+  }
+
+  function bitisImzaKaydet() {
+    const c = document.getElementById('bitisImzaCanvas');
+    if (!c) return;
+    kayitliImzaDataUrl = c.toDataURL('image/png');
+    const yazi = document.getElementById('bitisImzaOnayYazisi');
+    if (yazi) yazi.style.display = 'block';
     ekranSayaclariniGuncelle();
     oturumDurumunuKaydet();
   }
 
-  function imzaKaydet() {
-    kayitliImzaDataUrl = document.getElementById('imzaCanvas').toDataURL('image/png');
-    bootstrap.Modal.getInstance(document.getElementById('imzaModal')).hide();
-    ekranSayaclariniGuncelle();
-    oturumDurumunuKaydet();
-    alert("NEZARETÇİ İMZASI KAYDEDİLDİ!");
+  function bitisImzaKaydetVeExcelIndir() {
+    bitisImzaKaydet();
+    islenmisExcelIndir();
+  }
+
+  function bitisModalKapatAdminGec() {
+    const m = bootstrap.Modal.getInstance(document.getElementById('atisBitisVeImzaModal'));
+    if (m) m.hide();
+    sekmeAc('admin', document.querySelector('[data-sekme=admin]'));
   }
 
   function raporYazdirAc() {
     const tumKayitlar = tumIslenmisKayitlariGetir();
+    if (tumKayitlar.length === 0) {
+      alert("RAPOR OLUŞTURULACAK VERİ BULUNAMADI!");
+      return;
+    }
+
+    const varsayilanMermi = Number(aktifFaaliyet.mermi) || 3;
+    const atisMuduruAdi = buyukHarfTr(aktifFaaliyet.atisMuduru || "");
+    const tarihBugun = new Date().toLocaleDateString('tr-TR');
+
+    const satirlarHtml = tumKayitlar.map((k, idx) => {
+      const rutbeGoster = (k.rutbe && k.rutbe.trim() !== "") ? buyukHarfTr(k.rutbe) : "-";
+      const durum = buyukHarfTr(k.yoklamaDurumu || "GELDİ");
+      const puanGoster = puanDegeriOlustur(k);
+      const isabetGoster = isabetliAtisDegeriOlustur(k);
+      const fisekGoster = k.fisekSayisi > 0 ? k.fisekSayisi : varsayilanMermi;
+      const gorevIfaGoster = k.gorevIfa || "-";
+
+      return `
+        <tr>
+          <td style="border:1px solid #000; padding:4px 6px; text-align:center;">${idx + 1}</td>
+          <td style="border:1px solid #000; padding:4px 6px;">${rutbeGoster}</td>
+          <td style="border:1px solid #000; padding:4px 6px; text-align:center;">${String(k.kursNo)}</td>
+          <td style="border:1px solid #000; padding:4px 6px; font-weight:bold;">${buyukHarfTr(k.ad)}</td>
+          <td style="border:1px solid #000; padding:4px 6px; text-align:center;">${fisekGoster}</td>
+          <td style="border:1px solid #000; padding:4px 6px; text-align:center; font-weight:bold;">${puanGoster}</td>
+          <td style="border:1px solid #000; padding:4px 6px; text-align:center;">${isabetGoster}</td>
+          <td style="border:1px solid #000; padding:4px 6px; text-align:center; font-weight:bold;">${gorevIfaGoster}</td>
+          <td style="border:1px solid #000; padding:4px 6px; text-align:center;">${durum}</td>
+          <td style="border:1px solid #000; padding:4px 6px;">${buyukHarfTr(k.nezaretci || "-")}</td>
+        </tr>`;
+    }).join('');
+
+    const imzaGorselHtml = kayitliImzaDataUrl
+      ? `<img src="${kayitliImzaDataUrl}" alt="Atış Müdürü İmzası" style="max-height:85px; display:block; margin:6px auto 0 auto;">`
+      : `<div style="height:65px;"></div>`;
+
     document.getElementById('raporCiktiAlani').innerHTML = `
-      <div class="border-bottom pb-2 mb-3 d-flex justify-content-between">
-        <div>
-          <h4 class="fw-bold mb-0">ATIŞ FAALİYET RAPORU</h4>
-          <small>${buyukHarfTr(aktifFaaliyet.kod)} • ${buyukHarfTr(aktifFaaliyet.adi)}</small>
+      <div style="font-family: Arial, sans-serif; color:#000; font-size:12px;">
+        <div style="text-align:center; margin-bottom:14px;">
+          <h5 style="margin:0; font-weight:bold; letter-spacing:0.5px;">ATIŞ FAALİYETİ SONUÇ TUTANAĞI</h5>
+          <div style="font-size:11px; margin-top:4px;">FAALİYET KODU: <b>${aktifFaaliyet.kod}</b> • DÜZENLEME TARİHİ: <b>${tarihBugun}</b></div>
         </div>
-        <div class="text-end small">ÇIKTI ZAMANI: ${cihazSaatiniAl()}</div>
-      </div>
 
-      <table class="table table-bordered table-sm small mb-3">
-        <tr><th>TABUR / BİRLİK</th><td>${buyukHarfTr(aktifFaaliyet.birlik || "-")}</td><th>TOPLAM KAYIT</th><td>${tumKayitlar.length} KAYIT</td></tr>
-      </table>
-
-      <h6 class="fw-bold">ATICI SONUÇLARI VE GÖREV İFA DURUMU</h6>
-      <table class="table table-bordered table-sm small mb-4">
-        <thead class="table-light">
+        <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:11.5px;">
           <tr>
-            <th>SIRA</th>
-            <th>RÜTBE</th>
-            <th>KURS NO</th>
-            <th>ADI SOYADI</th>
-            <th>FAALİYET ADI</th>
-            <th>TABUR / BİRLİK</th>
-            <th>SİLAH TÜRÜ</th>
-            <th>TARİH</th>
-            <th>NEZARETÇİ</th>
-            <th>FİŞEK SAYISI</th>
-            <th>PUAN</th>
-            <th>İSABETLİ ATIŞ</th>
-            <th>GÖREV İFA</th>
-            <th>YOKLAMA DURUMU</th>
+            <td style="border:1px solid #000; padding:6px; width:20%; background:#f2f2f2; font-weight:bold;">FAALİYET ADI</td>
+            <td style="border:1px solid #000; padding:6px; width:30%;">${buyukHarfTr(aktifFaaliyet.adi || "-")}</td>
+            <td style="border:1px solid #000; padding:6px; width:20%; background:#f2f2f2; font-weight:bold;">TABUR / BİRLİK</td>
+            <td style="border:1px solid #000; padding:6px; width:30%;">${buyukHarfTr(aktifFaaliyet.birlik || "-")}</td>
           </tr>
-        </thead>
-        <tbody>
-          ${tumKayitlar.map((a, i) => {
-            const rutbeGoster = (a.rutbe && a.rutbe.trim() !== "") ? buyukHarfTr(a.rutbe) : "-";
-            const durum = buyukHarfTr(a.yoklamaDurumu || "GELDİ");
-            const puanGoster = puanDegeriOlustur(a);
-            const isabetGoster = isabetliAtisDegeriOlustur(a);
-            const fisekGoster = a.fisekSayisi > 0 ? a.fisekSayisi : 3;
-            const gorevDurumu = a.gorevIfa || "-";
-            let nezGoster = a.nezaretci;
-            if (!nezGoster || nezGoster.trim() === "" || nezGoster === "-") {
-              nezGoster = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
-            }
-            return `<tr>
-              <td>${i + 1}</td>
-              <td>${rutbeGoster}</td>
-              <td>${String(a.kursNo)}</td>
-              <td>${buyukHarfTr(a.ad)}</td>
-              <td>${a.faaliyetAdi || "-"}</td>
-              <td>${a.tabur || "-"}</td>
-              <td>${a.silah || "-"}</td>
-              <td>${a.tarih || "-"}</td>
-              <td>${nezGoster}</td>
-              <td>${fisekGoster}</td>
-              <td><b>${puanGoster}</b></td>
-              <td><b>${isabetGoster}</b></td>
-              <td><b>${gorevDurumu}</b></td>
-              <td>${durum}</td>
-            </tr>`;
-          }).join('')}
-        </tbody>
-      </table>
+          <tr>
+            <td style="border:1px solid #000; padding:6px; background:#f2f2f2; font-weight:bold;">SİLAH / HEDEF</td>
+            <td style="border:1px solid #000; padding:6px;">${buyukHarfTr(aktifFaaliyet.silah)} / ${buyukHarfTr(aktifFaaliyet.hedefTuru)}</td>
+            <td style="border:1px solid #000; padding:6px; background:#f2f2f2; font-weight:bold;">ATIŞ MÜDÜRÜ</td>
+            <td style="border:1px solid #000; padding:6px; font-weight:bold;">${atisMuduruAdi || "-"}</td>
+          </tr>
+        </table>
 
-      <div class="row align-items-end">
-        <div class="col-7"></div>
-        <div class="col-5 text-center">
-          <div class="fw-bold small mb-1">NEZARETÇİ</div>
-          ${kayitliImzaDataUrl ? `<img src="${kayitliImzaDataUrl}" style="max-height:80px; border-bottom:1px solid #000;">` : `<div style="height:60px; border-bottom:1px solid #000;"></div>`}
-          <div class="small text-muted">İMZA</div>
+        <table style="width:100%; border-collapse:collapse; font-size:11px;">
+          <thead>
+            <tr style="background:#e9ecef;">
+              <th style="border:1px solid #000; padding:5px; text-align:center;">SIRA</th>
+              <th style="border:1px solid #000; padding:5px;">RÜTBE</th>
+              <th style="border:1px solid #000; padding:5px; text-align:center;">KURS NO</th>
+              <th style="border:1px solid #000; padding:5px;">ADI SOYADI</th>
+              <th style="border:1px solid #000; padding:5px; text-align:center;">FİŞEK</th>
+              <th style="border:1px solid #000; padding:5px; text-align:center;">PUAN</th>
+              <th style="border:1px solid #000; padding:5px; text-align:center;">İSABET</th>
+              <th style="border:1px solid #000; padding:5px; text-align:center;">GÖREV İFA</th>
+              <th style="border:1px solid #000; padding:5px; text-align:center;">DURUM</th>
+              <th style="border:1px solid #000; padding:5px;">NEZARETÇİ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${satirlarHtml}
+          </tbody>
+        </table>
+
+        <div style="margin-top:26px; display:flex; justify-content:flex-end;">
+          <div style="width:280px; text-align:center;">
+            <div style="font-weight:bold; font-size:12px;">ATIŞ MÜDÜRÜ İMZASI</div>
+            ${atisMuduruAdi ? `<div style="font-weight:bold; font-size:11.5px; margin-top:4px;">${atisMuduruAdi}</div>` : ''}
+            ${imzaGorselHtml}
+            <div style="border-top:1px solid #000; margin-top:4px; padding-top:3px; font-size:10.5px;">İMZA / ONAY</div>
+          </div>
         </div>
       </div>`;
 
     new bootstrap.Modal(document.getElementById('raporModal')).show();
-  }
-</script>
-
-<script>
-  if ('serviceWorker' in navigator) {
-    let sayfaYenileniyor = false;
-
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (sayfaYenileniyor) return;
-      sayfaYenileniyor = true;
-      if (typeof oturumDurumunuKaydet === 'function') oturumDurumunuKaydet();
-      window.location.reload();
-    });
-
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-        .then(reg => {
-          reg.update();
-          document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') {
-              reg.update();
-            }
-          });
-        })
-        .catch(err => console.log('SW hatası:', err));
-    });
   }
 </script>
 </body>
