@@ -237,16 +237,22 @@
     .arama-input-esnek { width: 100%; max-width: 280px; }
     .excel-secim-checkbox { width: 19px; height: 19px; cursor: pointer; accent-color: #212529; flex-shrink: 0; }
 
+    .oneri-kapsayici {
+      position: relative;
+      width: 100%;
+    }
     .ozel-oneri-menu {
-      position: fixed;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 100%;
+      min-width: 140px;
       z-index: 10065;
       background: #ffffff;
       border: 1px solid #dee2e6;
       border-radius: 12px;
       box-shadow: 0 8px 26px rgba(0, 0, 0, 0.18);
       padding: 6px 0;
-      min-width: 170px;
-      max-width: 280px;
     }
     .ozel-oneri-menu::before {
       content: "";
@@ -259,14 +265,6 @@
       border-left: 1px solid #dee2e6;
       border-top: 1px solid #dee2e6;
       transform: rotate(45deg);
-    }
-    .ozel-oneri-menu.ustte-acildi::before {
-      top: auto;
-      bottom: -7px;
-      border-left: none;
-      border-top: none;
-      border-right: 1px solid #dee2e6;
-      border-bottom: 1px solid #dee2e6;
     }
     .ozel-oneri-item {
       padding: 11px 18px;
@@ -693,7 +691,9 @@
                 <i class="bi bi-pencil-square me-1"></i> TÜM RÜTBELERİ DEĞİŞTİR
               </button>
             </div>
-            <input type="text" id="pRutbe" data-oneri-tur="rutbe" autocomplete="off" class="form-control form-control-sm fw-bold" placeholder="RÜTBE SEÇİN VEYA YAZIN">
+            <div class="oneri-kapsayici">
+              <input type="text" id="pRutbe" data-oneri-tur="rutbe" autocomplete="off" class="form-control form-control-sm fw-bold" placeholder="RÜTBE SEÇİN VEYA YAZIN">
+            </div>
           </div>
           <div class="col-6 col-md-3">
             <label class="form-label small fw-bold mb-1">KURS NO *</label>
@@ -759,7 +759,9 @@
           <input type="hidden" id="duzenlenenNezaretciId" value="">
           <div class="col-12 col-md-3">
             <label class="form-label small fw-bold mb-1">RÜTBE *</label>
-            <input type="text" id="gRutbe" data-oneri-tur="rutbe" autocomplete="off" class="form-control form-control-sm fw-bold" placeholder="RÜTBE SEÇİN VEYA YAZIN">
+            <div class="oneri-kapsayici">
+              <input type="text" id="gRutbe" data-oneri-tur="rutbe" autocomplete="off" class="form-control form-control-sm fw-bold" placeholder="RÜTBE SEÇİN VEYA YAZIN">
+            </div>
           </div>
           <div class="col-12 col-md-6">
             <label class="form-label small fw-bold mb-1">NEZARETÇİ ADI SOYADI *</label>
@@ -962,16 +964,18 @@
 
 <div class="modal fade" id="topluRutbeModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
+    <div class="modal-content" style="overflow:visible;">
       <div class="modal-header bg-dark text-white">
         <h5 class="modal-title fw-bold">SEÇİLİ KURSİYERLERİN RÜTBESİNİ TOPLU DEĞİŞTİR</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body" style="overflow:visible;">
         <p class="small text-muted mb-3">Bu işlem seçili gruptaki <b>tüm kursiyerlerin</b> rütbesini aynı anda seçtiğiniz yeni rütbe olarak güncelleyecektir.</p>
         <div class="mb-3">
           <label class="form-label small fw-bold">YENİ RÜTBE (SEÇİN VEYA YAZIN)</label>
-          <input type="text" id="topluYeniRutbeInput" data-oneri-tur="rutbe" autocomplete="off" class="form-control fw-bold" placeholder="YENİ RÜTBE GİRİNİZ">
+          <div class="oneri-kapsayici">
+            <input type="text" id="topluYeniRutbeInput" data-oneri-tur="rutbe" autocomplete="off" class="form-control fw-bold" placeholder="YENİ RÜTBE GİRİNİZ">
+          </div>
         </div>
       </div>
       <div class="modal-footer">
@@ -1175,32 +1179,7 @@
   let aktifOneriInput = null;
 
   function ozelOneriKonumGuncelle() {
-    const menu = document.getElementById('ozelOneriMenusu');
-    if (!menu || menu.style.display === 'none' || !aktifOneriInput) return;
-
-    const rect = aktifOneriInput.getBoundingClientRect();
-    const menuWidth = Math.min(260, Math.max(160, rect.width));
-    menu.style.width = menuWidth + 'px';
-
-    const menuHeight = menu.offsetHeight || 180;
-    const vv = window.visualViewport;
-    const ekranYukseklik = vv ? vv.height : window.innerHeight;
-    const ekranGenislik = vv ? vv.width : window.innerWidth;
-
-    let left = rect.left;
-    if (left + menuWidth > ekranGenislik - 8) {
-      left = Math.max(8, ekranGenislik - menuWidth - 8);
-    }
-    menu.style.left = left + 'px';
-
-    const altBosluk = ekranYukseklik - rect.bottom;
-    if (altBosluk >= menuHeight + 12 || rect.top < menuHeight + 16) {
-      menu.classList.remove('ustte-acildi');
-      menu.style.top = (rect.bottom + 8) + 'px';
-    } else {
-      menu.classList.add('ustte-acildi');
-      menu.style.top = Math.max(8, rect.top - menuHeight - 8) + 'px';
-    }
+    // Menü CSS ile (position: absolute; top: calc(100% + 6px)) doğrudan input altına sabitlenmiştir.
   }
 
   function ozelOneriMenusuAc(inputEl, tumunuGoster = true) {
@@ -1224,14 +1203,24 @@
       gosterilecekler = eslesenler;
     }
 
+    let kapsayici = inputEl.closest('.oneri-kapsayici');
+    if (!kapsayici && inputEl.parentElement) {
+      kapsayici = document.createElement('div');
+      kapsayici.className = 'oneri-kapsayici';
+      inputEl.parentElement.insertBefore(kapsayici, inputEl);
+      kapsayici.appendChild(inputEl);
+    }
+
     menu.innerHTML = gosterilecekler.map(secenek => `
       <div class="ozel-oneri-item"
            onmousedown="ozelOneriSec(event, '${secenek}')"
            ontouchstart="ozelOneriSec(event, '${secenek}')">${secenek}</div>
     `).join('');
 
+    if (kapsayici && menu.parentElement !== kapsayici) {
+      kapsayici.appendChild(menu);
+    }
     menu.style.display = 'block';
-    ozelOneriKonumGuncelle();
   }
 
   function ozelOneriMenusuKapat() {
@@ -1276,13 +1265,6 @@
       ozelOneriMenusuKapat();
     }
   }, { passive: true });
-
-  window.addEventListener('scroll', ozelOneriKonumGuncelle, true);
-  window.addEventListener('resize', ozelOneriKonumGuncelle);
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', ozelOneriKonumGuncelle);
-    window.visualViewport.addEventListener('scroll', ozelOneriKonumGuncelle);
-  }
 
   function modalPerdeTemizleOzel() {
     setTimeout(() => {
@@ -1977,10 +1959,12 @@
         <div class="col">
           <div class="bg-white border rounded p-2">
             <label class="form-label mb-1 fw-bold text-muted d-block" style="font-size:11px;">${i}. FİŞEK PUANI</label>
-            <input type="text" data-oneri-tur="puan" autocomplete="off" inputmode="numeric" pattern="[0-9]*"
-              class="form-control form-control-sm fw-bold fisek-puan-input"
-              data-fisek-no="${i}" value="${mevcutVal}" placeholder="PUAN"
-              oninput="fisekPuanHaritasiGuncelle(${i}, this)">
+            <div class="oneri-kapsayici">
+              <input type="text" data-oneri-tur="puan" autocomplete="off" inputmode="numeric" pattern="[0-9]*"
+                class="form-control form-control-sm fw-bold fisek-puan-input"
+                data-fisek-no="${i}" value="${mevcutVal}" placeholder="PUAN"
+                oninput="fisekPuanHaritasiGuncelle(${i}, this)">
+            </div>
           </div>
         </div>`;
     }
@@ -3385,10 +3369,12 @@
           <div class="my-2">
             <div class="puan-numpad-kutu ${puanVal !== '' ? 'girildi' : ''}">
               <label class="form-label small fw-bold d-block mb-1">ALDIĞI PUAN (0 - 100)</label>
-              <input type="text" data-oneri-tur="puan" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="3"
-                class="form-control puan-numpad-input"
-                value="${puanVal}" placeholder="PUAN"
-                oninput="yolPuanDegistir(${idx}, this)">
+              <div class="oneri-kapsayici">
+                <input type="text" data-oneri-tur="puan" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="3"
+                  class="form-control puan-numpad-input"
+                  value="${puanVal}" placeholder="PUAN"
+                  oninput="yolPuanDegistir(${idx}, this)">
+              </div>
             </div>
             <div class="d-flex justify-content-between align-items-center px-1 mt-2">
               <small class="text-muted fw-bold">BAŞARI SINIRI: <span class="text-dark">${aktifFaaliyet.gorevIfaSiniri} PUAN</span></small>
