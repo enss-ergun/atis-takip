@@ -486,8 +486,9 @@
             <select id="fBirlikSelect" class="form-select form-select-sm fw-bold" onchange="oturumDurumunuKaydet()"></select>
           </div>
           <div class="col-12 col-md-4">
-         <label class="form-label small fw-bold">ATIŞ MÜDÜRÜ * (ZORUNLU)</label>
-<input type="text" id="fAtisMuduru" class="form-control form-control-sm fw-bold" placeholder="ATIŞ MÜDÜRÜ RÜTBE VE ADI SOYADI" required oninput="oturumDurumunuGecikmeliKaydet()"> </div>
+            <label class="form-label small fw-bold">ATIŞ MÜDÜRÜ * (ZORUNLU)</label>
+            <input type="text" id="fAtisMuduru" class="form-control form-control-sm fw-bold" placeholder="ATIŞ MÜDÜRÜ RÜTBE VE ADI SOYADI" required oninput="oturumDurumunuGecikmeliKaydet()">
+          </div>
 
           <div class="col-12 col-md-6">
             <label class="form-label small fw-bold d-block">SİLAH TÜRÜ</label>
@@ -2460,7 +2461,18 @@
         const buffer = await dosya.arrayBuffer();
         const wb = XLSX.read(buffer, { type: 'array' });
         const ilkSayfaAdi = wb.SheetNames[0];
-        const satirlar = XLSX.utils.sheet_to_json(wb.Sheets[ilkSayfaAdi], { defval: "" });
+        const hamSayfa = wb.Sheets[ilkSayfaAdi];
+
+        const hamSatirlar = XLSX.utils.sheet_to_json(hamSayfa, { header: 1, defval: "" });
+        const baslikSatirIdx = hamSatirlar.findIndex(row =>
+          Array.isArray(row) && row.some(hucre => {
+            const norm = baslikNormalizeEt(hucre);
+            return norm === "KURSNO" || norm === "ADISOYADI" || norm === "ADSOYAD";
+          })
+        );
+        const satirlar = baslikSatirIdx > 0
+          ? XLSX.utils.sheet_to_json(hamSayfa, { range: baslikSatirIdx, defval: "" })
+          : XLSX.utils.sheet_to_json(hamSayfa, { defval: "" });
 
         if (!satirlar || satirlar.length === 0) {
           alert(`"${buyukHarfTr(dosya.name)}" DOSYASINDA VERİ SATIRI BULUNAMADI!`);
@@ -2547,13 +2559,39 @@
 
     const varsayilanMermi = Number(aktifFaaliyet.mermi) || 3;
     const sinirDeger = Number(aktifFaaliyet.gorevIfaSiniri) || (aktifFaaliyet.hedefTuru === "SABİT HEDEF" ? 3 : 60);
+    const atisMuduruAdi = buyukHarfTr(
+      (aktifFaaliyet.atisMuduru && aktifFaaliyet.atisMuduru.trim() !== "")
+        ? aktifFaaliyet.atisMuduru
+        : (exportListe[0] && exportListe[0].atisMuduru ? exportListe[0].atisMuduru : "-")
+    );
 
-    const satirlar = exportListe.map((k, idx) => {
+    const aoa = [
+      [`ATIŞ MÜDÜRÜ: ${atisMuduruAdi}`, "", "", "", "", "", "", "", "", "", "", "", "", ""],
+      [],
+      [
+        "SIRA",
+        "RÜTBE",
+        "KURS NO",
+        "ADI SOYADI",
+        "FAALİYET ADI",
+        "TABUR / BİRLİK",
+        "SİLAH TÜRÜ",
+        "TARİH",
+        "NEZARETÇİ",
+        "FİŞEK SAYISI",
+        "PUAN",
+        "İSABETLİ ATIŞ",
+        "GÖREV İFA",
+        "YOKLAMA DURUMU"
+      ]
+    ];
+
+    exportListe.forEach((k, idx) => {
       const durum = buyukHarfTr(k.yoklamaDurumu || "GELDİ");
-      let fisekYazilacak = k.fisekSayisi > 0 ? k.fisekSayisi : varsayilanMermi;
-      let isabetSayisi = (k.isabetliAtis !== null && k.isabetliAtis !== undefined && k.isabetliAtis !== "") ? Number(k.isabetliAtis) || 0 : 0;
-      let puanYazilacak = puanDegeriOlustur(k);
-      let isabetYazilacak = isabetliAtisDegeriOlustur(k);
+      const fisekYazilacak = k.fisekSayisi > 0 ? k.fisekSayisi : varsayilanMermi;
+      const isabetSayisi = (k.isabetliAtis !== null && k.isabetliAtis !== undefined && k.isabetliAtis !== "") ? Number(k.isabetliAtis) || 0 : 0;
+      const puanYazilacak = puanDegeriOlustur(k);
+      const isabetYazilacak = isabetliAtisDegeriOlustur(k);
 
       let gorevDurumu = k.gorevIfa;
       if ((!gorevDurumu || gorevDurumu === "-") && durum === "GELDİ") {
@@ -2572,39 +2610,40 @@
         }
       }
 
-      const atisMuduruYazilacak = buyukHarfTr((k.atisMuduru && k.atisMuduru.trim() !== "") ? k.atisMuduru : (aktifFaaliyet.atisMuduru || "-"));
-
-      return {
-        "SIRA": idx + 1,
-        "RÜTBE": (k.rutbe && k.rutbe.trim() !== "") ? buyukHarfTr(k.rutbe) : "-",
-        "KURS NO": String(k.kursNo),
-        "ADI SOYADI": buyukHarfTr(k.ad),
-        "FAALİYET ADI": k.faaliyetAdi || aktifFaaliyet.adi || "TEMEL ATIŞ EĞİTİMİ",
-        "TABUR / BİRLİK": k.tabur || aktifFaaliyet.birlik || "1.TABUR",
-        "SİLAH TÜRÜ": k.silah || aktifFaaliyet.silah || "TÜFEK",
-        "TARİH": k.tarih || "",
-        "NEZARETÇİ": nezaretciYazilacak,
-        "FİŞEK SAYISI": fisekYazilacak,
-        "PUAN": puanYazilacak,
-        "İSABETLİ ATIŞ": isabetYazilacak,
-        "GÖREV İFA": gorevDurumu,
-        "YOKLAMA DURUMU": durum,
-        "ATIŞ MÜDÜRÜ": atisMuduruYazilacak
-      };
+      aoa.push([
+        idx + 1,
+        (k.rutbe && k.rutbe.trim() !== "") ? buyukHarfTr(k.rutbe) : "-",
+        String(k.kursNo),
+        buyukHarfTr(k.ad),
+        k.faaliyetAdi || aktifFaaliyet.adi || "TEMEL ATIŞ EĞİTİMİ",
+        k.tabur || aktifFaaliyet.birlik || "1.TABUR",
+        k.silah || aktifFaaliyet.silah || "TÜFEK",
+        k.tarih || "",
+        nezaretciYazilacak,
+        fisekYazilacak,
+        puanYazilacak,
+        isabetYazilacak,
+        gorevDurumu,
+        durum
+      ]);
     });
 
-    const ws = XLSX.utils.json_to_sheet(satirlar);
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+    ws['!merges'] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 13 } }
+    ];
 
     const colWidths = [];
-    satirlar.forEach(row => {
-      Object.keys(row).forEach((key, colIdx) => {
-        const val = String(row[key] !== undefined && row[key] !== null ? row[key] : "");
-        const uzunluk = Math.max(val.length, key.length) + 4;
+    for (let r = 2; r < aoa.length; r++) {
+      aoa[r].forEach((hucre, colIdx) => {
+        const val = String(hucre !== undefined && hucre !== null ? hucre : "");
+        const uzunluk = val.length + 4;
         if (!colWidths[colIdx] || uzunluk > colWidths[colIdx]) {
           colWidths[colIdx] = uzunluk;
         }
       });
-    });
+    }
     ws['!cols'] = colWidths.map(w => ({ wch: Math.max(w, 15) }));
 
     const wb = XLSX.utils.book_new();
@@ -3172,7 +3211,6 @@
 
     new bootstrap.Modal(document.getElementById('atisOnIzlemeModal')).show();
   }
-
   function atisOnIzlemeGeriDon() {
     const onIzlemeModal = bootstrap.Modal.getInstance(document.getElementById('atisOnIzlemeModal'));
     if (onIzlemeModal) onIzlemeModal.hide();
