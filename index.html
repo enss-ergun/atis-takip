@@ -1433,7 +1433,9 @@
         if (fHedefEl) aktifFaaliyet.hedefSayisi = Math.max(1, Number(fHedefEl.value) || 1);
       }
 
-      const sinirliYigin = siraGecmisYigini.slice(-15);
+      fisekPuanInputlariniSenkronizeEt();
+      aktifYolPuanInputlariniSenkronizeEt();
+      const sinirliYigin = siraGecmisYigini.slice(-25);
 
       const kayitPaketi = {
         bagliExcelDosyaAdi,
@@ -1455,7 +1457,12 @@
         tamamlananKisiIds: Array.from(tamamlananKisiIdSet),
         atisVerisiKorumaMap
       };
-      localStorage.setItem(LS_KEY_OTURUM_DURUMU, JSON.stringify(kayitPaketi));
+      try {
+        localStorage.setItem(LS_KEY_OTURUM_DURUMU, JSON.stringify(kayitPaketi));
+      } catch (kotaHatasi) {
+        kayitPaketi.siraGecmisYigini = siraGecmisYigini.slice(-3);
+        localStorage.setItem(LS_KEY_OTURUM_DURUMU, JSON.stringify(kayitPaketi));
+      }
     } catch (e) {
       console.warn("Oturum durumu kaydedilemedi:", e);
     }
@@ -1912,10 +1919,36 @@
 
     const onceki = siraGecmisYigini.pop();
 
-    excelTablosu = JSON.parse(JSON.stringify(onceki.excelTablosu));
-    atisKuyrugu = JSON.parse(JSON.stringify(onceki.atisKuyrugu));
-    aktifYollar = JSON.parse(JSON.stringify(onceki.aktifYollar));
+    if (Array.isArray(onceki.oncekiSatirlar)) {
+      const eskiSatirMap = new Map(onceki.oncekiSatirlar.map(s => [String(s.id), s]));
+      excelTablosu = excelTablosu.map(k => eskiSatirMap.has(String(k.id)) ? eskiSatirMap.get(String(k.id)) : k);
+    } else if (Array.isArray(onceki.excelTablosu)) {
+      excelTablosu = JSON.parse(JSON.stringify(onceki.excelTablosu));
+    }
+
     tamamlananKisiIdSet = new Set(onceki.tamamlananKisiIds || []);
+    if (onceki.siraBazliKapaliYollar) {
+      siraBazliKapaliYollar = JSON.parse(JSON.stringify(onceki.siraBazliKapaliYollar));
+      kapaliYollariKaydet();
+    }
+
+    if (Array.isArray(onceki.atisKuyrugu)) {
+      atisKuyrugu = JSON.parse(JSON.stringify(onceki.atisKuyrugu));
+    } else {
+      const aktifYollarListesi = aktifOlanYollariGetir();
+      const varsayilanNezaretci = nezaretciListesi.length > 0 ? buyukHarfTr(`${nezaretciListesi[0].rutbe} ${nezaretciListesi[0].ad}`) : "SUBAY AHMET";
+      atisKuyrugu = [];
+      aktifGrupSatirlariniGetir().forEach((p, idx) => {
+        const durum = buyukHarfTr(p.yoklamaDurumu || "GELDİ");
+        if (durum === "GELDİ" && !tamamlananKisiIdSet.has(String(p.id))) {
+          const atananYol = aktifYollarListesi.length > 0 ? aktifYollarListesi[idx % aktifYollarListesi.length] : null;
+          const nezaretciAdi = (atananYol && atananYol.nezaretci && atananYol.nezaretci !== "-") ? atananYol.nezaretci : varsayilanNezaretci;
+          atisKuyrugu.push({ ...p, atananNezaretci: nezaretciAdi });
+        }
+      });
+    }
+
+    aktifYollar = JSON.parse(JSON.stringify(onceki.aktifYollar));
     siraNumarasi = onceki.siraNumarasi;
     bitenSayisi = onceki.bitenSayisi;
     atisBasladiMi = true;
@@ -2013,6 +2046,46 @@
 
   function cihazSaatiniAl() {
     return new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function gecerliTarihSaatGetir(mevcutTarih) {
+    const temiz = String(mevcutTarih || "").trim();
+    if (temiz !== "" && temiz !== "-") return temiz;
+    if (aktifFaaliyet && aktifFaaliyet.baslamaZamani && String(aktifFaaliyet.baslamaZamani).trim() !== "") {
+      return String(aktifFaaliyet.baslamaZamani).trim();
+    }
+    return cihazSaatiniAl();
+  }
+
+  function fisekPuanInputlariniSenkronizeEt() {
+    document.querySelectorAll('.fisek-puan-input[data-fisek-no]').forEach(inp => {
+      const fNo = Number(inp.getAttribute('data-fisek-no'));
+      const rakam = String(inp.value || '').replace(/\D/g, '').slice(0, 4);
+      if (fNo > 0) {
+        if (rakam === "") {
+          delete aktifFaaliyet.fisekPuanHaritasi[fNo];
+        } else {
+          aktifFaaliyet.fisekPuanHaritasi[fNo] = Number(rakam);
+        }
+      }
+    });
+  }
+
+  function aktifYolPuanInputlariniSenkronizeEt() {
+    document.querySelectorAll('.puan-numpad-input[data-yol-index]').forEach(inp => {
+      const idx = Number(inp.getAttribute('data-yol-index'));
+      const item = aktifYollar[idx];
+      if (!item || !item.kisi) return;
+      const temiz = String(inp.value || '').replace(/\D/g, '').slice(0, 3);
+      if (temiz === "") {
+        item.puan = null;
+        item.vurusGirildiMi = false;
+      } else {
+        item.puan = Number(temiz);
+        item.vurusGirildiMi = true;
+        kisiAtisVerisiniKaydet(item);
+      }
+    });
   }
 
   function aktifExcelGrupBilgisiniGuncelle() {
@@ -2124,7 +2197,7 @@
       let puanHam = sutunDegeriBul(r, ["PUAN", "İSABETLİ ATIŞ/PUAN"]);
       let puanSayi = null;
       if (puanHam !== "") {
-        const pEslesme = puanHam.match(/\d+/);
+        const pEslesme = puanHam.replace(',', '.').match(/\d+(\.\d+)?/);
         if (pEslesme) puanSayi = Number(pEslesme[0]);
       }
 
@@ -2445,7 +2518,7 @@
         const ilkSayfaAdi = wb.SheetNames[0];
         const hamSayfa = wb.Sheets[ilkSayfaAdi];
 
-        const hamSatirlar = XLSX.utils.sheet_to_json(hamSayfa, { header: 1, defval: "" });
+        const hamSatirlar = XLSX.utils.sheet_to_json(hamSayfa, { header: 1, raw: false, defval: "" });
         const baslikSatirIdx = hamSatirlar.findIndex(row =>
           Array.isArray(row) && row.some(hucre => {
             const norm = baslikNormalizeEt(hucre);
@@ -2453,8 +2526,8 @@
           })
         );
         const satirlar = baslikSatirIdx > 0
-          ? XLSX.utils.sheet_to_json(hamSayfa, { range: baslikSatirIdx, defval: "" })
-          : XLSX.utils.sheet_to_json(hamSayfa, { defval: "" });
+          ? XLSX.utils.sheet_to_json(hamSayfa, { range: baslikSatirIdx, raw: false, defval: "" })
+          : XLSX.utils.sheet_to_json(hamSayfa, { raw: false, defval: "" });
 
         if (!satirlar || satirlar.length === 0) {
           alert(`"${buyukHarfTr(dosya.name)}" DOSYASINDA VERİ SATIRI BULUNAMADI!`);
@@ -2537,8 +2610,9 @@
   }
 
   function islenmisExcelWorkbookOlustur() {
-    const tumKayitlar = tumIslenmisKayitlariGetir();
-    const gecerliListe = tumKayitlar.filter(k => (k.yoklamaDurumu && k.yoklamaDurumu !== "") || k.fisekSayisi > 0 || k.isabetliAtis > 0);
+    const hamKayitlar = tumIslenmisKayitlariGetir();
+    const tumKayitlar = hamKayitlar.length > 0 ? hamKayitlar : excelTablosu;
+    const gecerliListe = tumKayitlar.filter(k => (k.yoklamaDurumu && k.yoklamaDurumu !== "") || k.fisekSayisi > 0 || k.isabetliAtis > 0 || (k.puanSonucu !== null && k.puanSonucu !== undefined));
     const exportListe = gecerliListe.length > 0 ? gecerliListe : tumKayitlar;
 
     const varsayilanMermi = Number(aktifFaaliyet.mermi) || 3;
@@ -2577,11 +2651,15 @@
       const puanYazilacak = puanDegeriOlustur(k);
       const isabetYazilacak = isabetliAtisDegeriOlustur(k);
 
+      const karsilastirmaDegeri = (aktifFaaliyet.hedefTuru === "SABİT HEDEF")
+        ? isabetSayisi
+        : (Number(puanYazilacak) || 0);
+
       let gorevDurumu = k.gorevIfa;
       if ((!gorevDurumu || gorevDurumu === "-") && durum === "GELDİ") {
-        gorevDurumu = gorevIfaDurumuHesapla(isabetSayisi, aktifFaaliyet.hedefTuru, sinirDeger);
-      } else if (!gorevDurumu) {
-        gorevDurumu = "-";
+        gorevDurumu = gorevIfaDurumuHesapla(karsilastirmaDegeri, aktifFaaliyet.hedefTuru, sinirDeger);
+      } else if (!gorevDurumu || gorevDurumu === "-") {
+        gorevDurumu = durum !== "GELDİ" ? "BAŞARISIZ" : "-";
       }
 
       let nezaretciYazilacak = k.nezaretci;
@@ -2594,15 +2672,17 @@
         }
       }
 
+      const tarihYazilacak = gecerliTarihSaatGetir(k.tarih);
+
       aoa.push([
         idx + 1,
         (k.rutbe && k.rutbe.trim() !== "") ? buyukHarfTr(k.rutbe) : "-",
-        String(k.kursNo),
-        buyukHarfTr(k.ad),
-        k.faaliyetAdi || aktifFaaliyet.adi || "TEMEL ATIŞ EĞİTİMİ",
-        k.tabur || aktifFaaliyet.birlik || "1.TABUR",
-        k.silah || aktifFaaliyet.silah || "TÜFEK",
-        k.tarih || "",
+        String(k.kursNo || (idx + 1)),
+        buyukHarfTr(k.ad || "İSİMSİZ KAYIT"),
+        buyukHarfTr(k.faaliyetAdi || aktifFaaliyet.adi || "TEMEL ATIŞ EĞİTİMİ"),
+        buyukHarfTr(k.tabur || aktifFaaliyet.birlik || "1.TABUR"),
+        buyukHarfTr(k.silah || aktifFaaliyet.silah || "TÜFEK"),
+        tarihYazilacak,
         nezaretciYazilacak,
         fisekYazilacak,
         puanYazilacak,
@@ -2875,6 +2955,7 @@
       let secilenHedefBtn = document.querySelector('#grpHedef .aktif');
       aktifFaaliyet.hedefTuru = secilenHedefBtn ? buyukHarfTr(secilenHedefBtn.innerText) : "SABİT HEDEF";
 
+      fisekPuanInputlariniSenkronizeEt();
       aktifFaaliyet.mermi = Math.max(1, Number(String(document.getElementById('fMermi').value).replace(/\D/g, '')) || 3);
       aktifFaaliyet.gorevIfaSiniri = Math.max(1, Number(String(document.getElementById('fGorevIfaSiniri').value).replace(/\D/g, '')) || (aktifFaaliyet.hedefTuru === "SABİT HEDEF" ? 3 : 60));
       aktifFaaliyet.yolSayisi = Math.max(1, Number(String(document.getElementById('fYolSayisi').value).replace(/\D/g, '')) || 10);
@@ -3675,7 +3756,7 @@
           <div class="my-2">
             <div class="puan-numpad-kutu ${puanVal !== '' ? 'girildi' : ''}">
               <label class="form-label small fw-bold d-block mb-1">ALDIĞI PUAN (0 - 100)</label>
-              <input type="text" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="3"
+              <input type="text" data-yol-index="${idx}" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="3"
                 class="form-control puan-numpad-input"
                 value="${puanVal}" placeholder="PUAN"
                 oninput="yolPuanDegistir(${idx}, this)">
@@ -3743,7 +3824,6 @@
 
     let sayi = Number(puanDegeri);
     if (isNaN(sayi) || sayi < 0) sayi = 0;
-    if (sayi > 100) sayi = 100;
 
     item.puan = sayi;
     item.vurusGirildiMi = true;
@@ -3775,7 +3855,6 @@
     }
 
     let sayi = Number(temiz);
-    if (sayi > 100) sayi = 100;
     inputEl.value = String(sayi);
     item.puan = sayi;
     item.vurusGirildiMi = true;
@@ -3861,6 +3940,7 @@
 
   function siraTamamlaOnayAc() {
     ozelOneriMenusuKapat();
+    aktifYolPuanInputlariniSenkronizeEt();
     const sabitMi = aktifFaaliyet.hedefTuru === "SABİT HEDEF";
     const aktifAticilar = aktifYollar.filter(y => !y.kapali && y.kisi !== null);
     if (aktifAticilar.length === 0) return;
@@ -3918,12 +3998,19 @@
   }
 
   function sirayiKesinTamamla() {
+    aktifYolPuanInputlariniSenkronizeEt();
     const modal = bootstrap.Modal.getInstance(document.getElementById('siraTamamlaModal'));
     if (modal) modal.hide();
 
+    const buSiraKisiIds = new Set(
+      aktifYollar.filter(item => !item.kapali && item.kisi).map(item => String(item.kisi.id))
+    );
+    const oncekiSatirlar = excelTablosu
+      .filter(k => buSiraKisiIds.has(String(k.id)))
+      .map(k => JSON.parse(JSON.stringify(k)));
+
     siraGecmisYigini.push({
-      excelTablosu: JSON.parse(JSON.stringify(excelTablosu)),
-      atisKuyrugu: JSON.parse(JSON.stringify(atisKuyrugu)),
+      oncekiSatirlar: oncekiSatirlar,
       aktifYollar: JSON.parse(JSON.stringify(aktifYollar)),
       siraBazliKapaliYollar: JSON.parse(JSON.stringify(siraBazliKapaliYollar)),
       tamamlananKisiIds: Array.from(tamamlananKisiIdSet),
@@ -4125,8 +4212,9 @@
       const seciliClass = String(k.id) === String(seciliSatirId) ? "secili-satir" : "";
       const rutbeGoster = (k.rutbe && k.rutbe.trim() !== "") ? buyukHarfTr(k.rutbe) : "-";
       const durum = buyukHarfTr(k.yoklamaDurumu || "GELDİ");
-      const puanGoster = (k.tarih || k.fisekSayisi > 0) ? puanDegeriOlustur(k) : "-";
-      const isabetGoster = (k.tarih || k.fisekSayisi > 0) ? isabetliAtisDegeriOlustur(k) : "-";
+      const sonucVarMi = Boolean(k.tarih) || k.fisekSayisi > 0 || (k.puanSonucu !== null && k.puanSonucu !== undefined) || k.isabetliAtis > 0;
+      const puanGoster = sonucVarMi ? puanDegeriOlustur(k) : "-";
+      const isabetGoster = sonucVarMi ? isabetliAtisDegeriOlustur(k) : "-";
       const gorevIfaGoster = k.gorevIfa || "-";
 
       return `
@@ -4276,7 +4364,7 @@
           <td>${buyukHarfTr(k.faaliyetAdi || aktifFaaliyet.adi || "-")}</td>
           <td>${buyukHarfTr(k.tabur || aktifFaaliyet.birlik || "-")}</td>
           <td>${buyukHarfTr(k.silah || aktifFaaliyet.silah || "TÜFEK")}</td>
-          <td>${k.tarih || "-"}</td>
+          <td>${gecerliTarihSaatGetir(k.tarih)}</td>
           <td>${buyukHarfTr(k.nezaretci || "-")}</td>
           <td class="fw-bold">${fisekGoster}</td>
           <td class="fw-bold">${puanGoster}</td>
@@ -4542,7 +4630,7 @@
         const ilkSayfaAdi = wb.SheetNames[0];
         const hamSayfa = wb.Sheets[ilkSayfaAdi];
 
-        const hamSatirlar = XLSX.utils.sheet_to_json(hamSayfa, { header: 1, defval: "" });
+        const hamSatirlar = XLSX.utils.sheet_to_json(hamSayfa, { header: 1, raw: false, defval: "" });
         const baslikSatirIdx = hamSatirlar.findIndex(row =>
           Array.isArray(row) && row.some(hucre => {
             const norm = baslikNormalizeEt(hucre);
@@ -4550,8 +4638,8 @@
           })
         );
         const satirlar = baslikSatirIdx > 0
-          ? XLSX.utils.sheet_to_json(hamSayfa, { range: baslikSatirIdx, defval: "" })
-          : XLSX.utils.sheet_to_json(hamSayfa, { defval: "" });
+          ? XLSX.utils.sheet_to_json(hamSayfa, { range: baslikSatirIdx, raw: false, defval: "" })
+          : XLSX.utils.sheet_to_json(hamSayfa, { raw: false, defval: "" });
 
         if (!satirlar || satirlar.length === 0) {
           alert(`"${dosyaAdiNorm}" DOSYASINDA VERİ SATIRI BULUNAMADI!`);
