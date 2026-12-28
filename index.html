@@ -2773,37 +2773,24 @@ html:has(#kilavuzGorsel[open]){overflow:hidden}
   .avis-telefon .modal-dialog-scrollable .modal-body,.avis-telefon .main-content,.avis-telefon .sidebar{-webkit-overflow-scrolling:touch}
 }
 </style>
-<script>// Android önce fiziksel yatay yönü ister. Pencere dik kalırsa yalnızca AVİS döner.
-// Aynı yerleşim bilgisi açılış, iletişim kutuları ve imza koordinatlarında kullanılır.
-const avisAndroid=typeof window.AndroidExcel?.dosyayiKaydet==='function';
-if(avisAndroid)document.documentElement.classList.add('avis-android');
+<script>// Sistem yön kilidi kısıtlıysa da uygulamanın çalışma alanı yatay kalır.
 const avisEkran=(()=>{
   const kok=document.documentElement;
   const mobil=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   const dokunmatik=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
   const kisa=Math.min(screen.width,screen.height)||Math.min(innerWidth,innerHeight);
-  if(!avisAndroid&&!mobil&&!dokunmatik&&innerWidth>540)return null;
+  if(!mobil&&innerWidth>540&&(!dokunmatik||(kisa>1024&&!matchMedia('(pointer:coarse)').matches)))return null;
   kok.classList.add('avis-telefon');
-  if(kisa>=600&&Math.max(screen.width,screen.height,innerHeight,innerWidth)>=800&&!/iPhone|iPod/i.test(navigator.userAgent))kok.classList.add('avis-tablet');
+  if(kisa>=600&&Math.max(innerHeight,innerWidth)>=800&&!/iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent))kok.classList.add('avis-tablet');
   const yon=screen.orientation, dik=matchMedia('(orientation: portrait)');
   let hazir=false,istek=false,kilitli=false,kare=0,gecikme=0;
-  let oncekiEn=0, oncekiBoy=0, cevrili=false, klavyeYonu=false;
   function boyut(){
     const w=innerWidth,h=innerHeight;
     if(!(w>0&&h>0))return;
-    // Klavye, dik bir pencerenin yüksekliğini azaltabilir. Metin girişi
-    // sırasında yalnızca bu yüzden tuşların ve alanların yönü değişmesin.
-    const odak=document.activeElement;
-    const yaziyor=odak&&(odak.matches('input,textarea')||odak.isContentEditable);
-    if(w!==oncekiEn || h>w)klavyeYonu=false;
-    else if(cevrili&&yaziyor&&h<oncekiBoy)klavyeYonu=true;
-    cevrili=h>w||klavyeYonu;
-    oncekiEn=w;oncekiBoy=h;
-    kok.classList.toggle('avis-yan',cevrili);
-    kok.classList.toggle('avis-kucuk',(cevrili?h:w)<740);
+    kok.classList.toggle('avis-kucuk',Math.max(w,h)<740);
     if(!CSS.supports('height:100dvh')){
-      kok.style.setProperty('--en',(cevrili?h:w)+'px');
-      kok.style.setProperty('--boy',(cevrili?w:h)+'px');
+      kok.style.setProperty('--en',Math.max(w,h)+'px');
+      kok.style.setProperty('--boy',Math.min(w,h)+'px');
     }
   }
   function yenile(){
@@ -2814,7 +2801,7 @@ const avisEkran=(()=>{
     gecikme=setTimeout(boyut,240);
   }
   async function kilitle(){
-    if(avisAndroid||!hazir||istek||kilitli||document.hidden||typeof yon?.lock!=='function')return;
+    if(!hazir||istek||kilitli||document.hidden||typeof yon?.lock!=='function')return;
     istek=true;
     try{await yon.lock('landscape');kilitli=true;}
     catch{kilitli=false;}
@@ -2828,7 +2815,6 @@ const avisEkran=(()=>{
   boyut();
   addEventListener('resize',yenile);
   addEventListener('orientationchange',yenile);
-  addEventListener('focus',yenile);
   window.visualViewport?.addEventListener('resize',yenile);
   yon?.addEventListener?.('change',dondu);
   dik.addEventListener?.('change',dondu);
@@ -2838,7 +2824,7 @@ const avisEkran=(()=>{
   // Tarayıcı çubuklarını gizlemeden, desteklenen ilk kullanıcı etkileşiminde tekrar dene.
   addEventListener('pointerup',kilitle,{once:true,passive:true});
   return {
-    dik:()=>!avisAndroid&&dik.matches,
+    dik:()=>dik.matches,
     basla(){hazir=true;yenile();kilitle();}
   };
 })();
@@ -2871,7 +2857,7 @@ const avisEkran=(()=>{
 <style>@media screen{
   html.avis-telefon{
     --en:100vw;--boy:100vh;
-    --en:100dvw;--boy:100dvh;
+    --en:max(100dvw,100dvh);--boy:min(100dvw,100dvh);
     min-height:100%;overscroll-behavior:none;
     background:#2b3035;
   }
@@ -2903,28 +2889,18 @@ const avisEkran=(()=>{
   #yonBaslik{font-size:21px;font-weight:700}
   #yonIpucu{font-size:15px;margin:10px 0 0;color:#bdc9d6;text-wrap:balance}
 }
-@media screen {
-  /* Çentiğe kadar arka planı uzat, etkileşimli içeriği güvenli alanda tut. */
-  html.avis-telefon.avis-android body{
-    background:linear-gradient(to right,#2b3035 var(--sol),var(--bg-ana) var(--sol));
-  }
-  html.avis-telefon.avis-android .modal{
-    padding-left:var(--sol)!important;padding-right:var(--sag)!important;
-  }
-}
-@media screen{
-  html.avis-telefon.avis-yan{
-    --en:100vh;--boy:100vw;--en:100dvh;--boy:100dvw;
+@media screen and (orientation:portrait){
+  html.avis-telefon{
     --sol:env(safe-area-inset-top,0px);--sag:env(safe-area-inset-bottom,0px);
     --ust:env(safe-area-inset-right,0px);--alt:env(safe-area-inset-left,0px);
     --menu:clamp(139px,18vh,166px);
   }
-  .avis-telefon.avis-yan body,.avis-telefon.avis-yan #girisFilmi{transform-origin:top left;transform:translateX(var(--boy)) rotate(90deg)}
-  .avis-telefon.avis-yan.avis-tablet .sidebar{width:clamp(166px,18vh,208px)}
-  .avis-telefon.avis-yan :is(#kilavuzGorsel,#siraUyari){
+  .avis-telefon body,.avis-telefon #girisFilmi{transform-origin:top left;transform:translateX(var(--boy)) rotate(90deg)}
+  .avis-telefon.avis-tablet .sidebar{width:clamp(166px,18vh,208px)}
+  .avis-telefon :is(#kilavuzGorsel,#siraUyari){
     position:fixed;inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%) rotate(90deg)
   }
-  .avis-telefon.avis-yan #siraUyari{width:min(390px,calc(var(--en) * .85));max-width:calc(var(--en)*.9)}
+  .avis-telefon #siraUyari{width:min(390px,calc(var(--en) * .85));max-width:calc(var(--en)*.9)}
 }
 @media screen and (prefers-reduced-motion:no-preference){
   #yonPerde[open] .yon-icerik{animation:avisYonGiris 1.65s ease-in-out both}
@@ -4312,13 +4288,6 @@ const avisEkran=(()=>{
     }catch(e){kayitSorunu(e);}
   }
   function dosyaIndir(blob,ad){
-    if(avisAndroid){
-      const okuyucu=new FileReader();
-      okuyucu.onload=()=>window.AndroidExcel.dosyayiKaydet(okuyucu.result,ad,blob.type);
-      okuyucu.onerror=()=>alert('Rapor okunamadı. Dosyayı tekrar indirin.');
-      okuyucu.readAsDataURL(blob);
-      return;
-    }
     const url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download=ad;a.target='_blank';a.rel='noopener';
     document.body.appendChild(a);a.click();a.remove();
@@ -7774,7 +7743,7 @@ let sonProfilKaynakHavuz = [];
 
   function yerelNokta(r,cx,cy){
     const x=(cx-r.left)/r.width,y=(cy-r.top)/r.height;
-    return document.documentElement.classList.contains('avis-yan')
+    return document.documentElement.classList.contains('avis-telefon')&&matchMedia('(orientation: portrait)').matches
       ?{x:y,y:1-x}:{x,y};
   }
   function imzaCanvasHazirla(canvasId) {
