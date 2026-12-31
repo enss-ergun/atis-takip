@@ -2773,24 +2773,37 @@ html:has(#kilavuzGorsel[open]){overflow:hidden}
   .avis-telefon .modal-dialog-scrollable .modal-body,.avis-telefon .main-content,.avis-telefon .sidebar{-webkit-overflow-scrolling:touch}
 }
 </style>
-<script>// Sistem yön kilidi kısıtlıysa da uygulamanın çalışma alanı yatay kalır.
+<script>// Android önce fiziksel yatay yönü ister. Pencere dik kalırsa yalnızca AVİS döner.
+// Aynı yerleşim bilgisi açılış, iletişim kutuları ve imza koordinatlarında kullanılır.
+const avisAndroid=typeof window.AndroidExcel?.dosyayiKaydet==='function';
+if(avisAndroid)document.documentElement.classList.add('avis-android');
 const avisEkran=(()=>{
   const kok=document.documentElement;
   const mobil=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   const dokunmatik=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
   const kisa=Math.min(screen.width,screen.height)||Math.min(innerWidth,innerHeight);
-  if(!mobil&&innerWidth>540&&(!dokunmatik||(kisa>1024&&!matchMedia('(pointer:coarse)').matches)))return null;
+  if(!avisAndroid&&!mobil&&!dokunmatik&&innerWidth>540)return null;
   kok.classList.add('avis-telefon');
-  if(kisa>=600&&Math.max(innerHeight,innerWidth)>=800&&!/iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent))kok.classList.add('avis-tablet');
+  if(kisa>=600&&Math.max(screen.width,screen.height,innerHeight,innerWidth)>=800&&!/iPhone|iPod/i.test(navigator.userAgent))kok.classList.add('avis-tablet');
   const yon=screen.orientation, dik=matchMedia('(orientation: portrait)');
   let hazir=false,istek=false,kilitli=false,kare=0,gecikme=0;
+  let oncekiEn=0, oncekiBoy=0, cevrili=false, klavyeYonu=false;
   function boyut(){
     const w=innerWidth,h=innerHeight;
     if(!(w>0&&h>0))return;
-    kok.classList.toggle('avis-kucuk',Math.max(w,h)<740);
+    // Klavye, dik bir pencerenin yüksekliğini azaltabilir. Metin girişi
+    // sırasında yalnızca bu yüzden tuşların ve alanların yönü değişmesin.
+    const odak=document.activeElement;
+    const yaziyor=odak&&(odak.matches('input,textarea')||odak.isContentEditable);
+    if(w!==oncekiEn || h>w)klavyeYonu=false;
+    else if(cevrili&&yaziyor&&h<oncekiBoy)klavyeYonu=true;
+    cevrili=h>w||klavyeYonu;
+    oncekiEn=w;oncekiBoy=h;
+    kok.classList.toggle('avis-yan',cevrili);
+    kok.classList.toggle('avis-kucuk',(cevrili?h:w)<740);
     if(!CSS.supports('height:100dvh')){
-      kok.style.setProperty('--en',Math.max(w,h)+'px');
-      kok.style.setProperty('--boy',Math.min(w,h)+'px');
+      kok.style.setProperty('--en',(cevrili?h:w)+'px');
+      kok.style.setProperty('--boy',(cevrili?w:h)+'px');
     }
   }
   function yenile(){
@@ -2801,7 +2814,7 @@ const avisEkran=(()=>{
     gecikme=setTimeout(boyut,240);
   }
   async function kilitle(){
-    if(!hazir||istek||kilitli||document.hidden||typeof yon?.lock!=='function')return;
+    if(avisAndroid||!hazir||istek||kilitli||document.hidden||typeof yon?.lock!=='function')return;
     istek=true;
     try{await yon.lock('landscape');kilitli=true;}
     catch{kilitli=false;}
@@ -2815,6 +2828,7 @@ const avisEkran=(()=>{
   boyut();
   addEventListener('resize',yenile);
   addEventListener('orientationchange',yenile);
+  addEventListener('focus',yenile);
   window.visualViewport?.addEventListener('resize',yenile);
   yon?.addEventListener?.('change',dondu);
   dik.addEventListener?.('change',dondu);
@@ -2824,7 +2838,7 @@ const avisEkran=(()=>{
   // Tarayıcı çubuklarını gizlemeden, desteklenen ilk kullanıcı etkileşiminde tekrar dene.
   addEventListener('pointerup',kilitle,{once:true,passive:true});
   return {
-    dik:()=>dik.matches,
+    dik:()=>!avisAndroid&&dik.matches,
     basla(){hazir=true;yenile();kilitle();}
   };
 })();
@@ -2857,7 +2871,7 @@ const avisEkran=(()=>{
 <style>@media screen{
   html.avis-telefon{
     --en:100vw;--boy:100vh;
-    --en:max(100dvw,100dvh);--boy:min(100dvw,100dvh);
+    --en:100dvw;--boy:100dvh;
     min-height:100%;overscroll-behavior:none;
     background:#2b3035;
   }
@@ -2889,18 +2903,28 @@ const avisEkran=(()=>{
   #yonBaslik{font-size:21px;font-weight:700}
   #yonIpucu{font-size:15px;margin:10px 0 0;color:#bdc9d6;text-wrap:balance}
 }
-@media screen and (orientation:portrait){
-  html.avis-telefon{
+@media screen {
+  /* Çentiğe kadar arka planı uzat, etkileşimli içeriği güvenli alanda tut. */
+  html.avis-telefon.avis-android body{
+    background:linear-gradient(to right,#2b3035 var(--sol),var(--bg-ana) var(--sol));
+  }
+  html.avis-telefon.avis-android .modal{
+    padding-left:var(--sol)!important;padding-right:var(--sag)!important;
+  }
+}
+@media screen{
+  html.avis-telefon.avis-yan{
+    --en:100vh;--boy:100vw;--en:100dvh;--boy:100dvw;
     --sol:env(safe-area-inset-top,0px);--sag:env(safe-area-inset-bottom,0px);
     --ust:env(safe-area-inset-right,0px);--alt:env(safe-area-inset-left,0px);
     --menu:clamp(139px,18vh,166px);
   }
-  .avis-telefon body,.avis-telefon #girisFilmi{transform-origin:top left;transform:translateX(var(--boy)) rotate(90deg)}
-  .avis-telefon.avis-tablet .sidebar{width:clamp(166px,18vh,208px)}
-  .avis-telefon :is(#kilavuzGorsel,#siraUyari){
+  .avis-telefon.avis-yan body,.avis-telefon.avis-yan #girisFilmi{transform-origin:top left;transform:translateX(var(--boy)) rotate(90deg)}
+  .avis-telefon.avis-yan.avis-tablet .sidebar{width:clamp(166px,18vh,208px)}
+  .avis-telefon.avis-yan :is(#kilavuzGorsel,#siraUyari,#gec14){
     position:fixed;inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%) rotate(90deg)
   }
-  .avis-telefon #siraUyari{width:min(390px,calc(var(--en) * .85));max-width:calc(var(--en)*.9)}
+  .avis-telefon.avis-yan :is(#siraUyari,#gec14){max-height:calc(var(--boy) - 20px);overflow:auto;width:min(390px,calc(var(--en) * .85));max-width:calc(var(--en)*.9)}
 }
 @media screen and (prefers-reduced-motion:no-preference){
   #yonPerde[open] .yon-icerik{animation:avisYonGiris 1.65s ease-in-out both}
@@ -2913,8 +2937,21 @@ const avisEkran=(()=>{
   @keyframes avisArmaGiris{0%{opacity:0}11%,92%{opacity:1}100%{opacity:0}}
 }
 </style>
-</head>
-<body>
+<style>
+@media screen and (min-width:769px){
+html:not(.avis-telefon) .app-wrapper{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+html:not(.avis-telefon) :is(.main-content,.sidebar){height:100%;overflow-y:auto;min-height:0}
+}
+#panel14{display:none}
+#sekme-atis.liste14>:not(#panel14){display:none!important}
+#sekme-atis.liste14 #panel14{display:block}
+.satir14{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:15px;border-radius:8px;background:#f7f9fb;border:1px solid #dce3ea;margin-top:10px;overflow-wrap:anywhere}
+.satir14:first-child{background:#eef5fa;border-color:#afc8da}
+#gec14{border:0;border-radius:12px;padding:20px;width:min(95%,470px);color:#212932}
+#gec14::backdrop{background:#111923aa}
+@media(max-height:475px){#yonPerde .yon-icerik{padding:6px}#yonPerde svg{height:54px}}
+</style></head>
+<body><dialog id="gec14" aria-labelledby="gecBaslik"><h5 id="gecBaslik" class="fw-bold">Sonradan gelen atıcı</h5><p class="small text-muted" id="gecBilgi"></p><input id="gecAra" type="search" class="form-control mb-2" placeholder="Kurs no veya isim ara" aria-label="Kurs no veya isim ara" autocomplete="off" hidden><select class="form-select mb-3" id="gecKisi" aria-label="Kurs no ve isim"></select><div class="d-flex justify-content-end gap-2"><button class="btn btn-outline-secondary" onclick="this.closest('dialog').close()">VAZGEÇ</button><button class="btn btn-gri" id="gecOnay" onclick="sonradanGelenEkle()">GELDİ • SIRAYA AL</button></div></dialog>
 <dialog id="yonPerde" aria-labelledby="yonBaslik" aria-describedby="yonIpucu">
   <div class="yon-icerik">
     <svg width="68" height="68" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2977,11 +3014,15 @@ const avisEkran=(()=>{
   function yonKontrol(){
     if(!avisEkran.dik())acilisiGoster();
   }
-  if(avisEkran?.dik()){
+  let faaliyetGecisi=false;
+  try{faaliyetGecisi=sessionStorage.getItem(location.pathname+'|faaliyetler')==='gec';sessionStorage.removeItem(location.pathname+'|faaliyetler')}catch{}
+  if(faaliyetGecisi){acilisiGoster();giris.click()}
+  else if(avisEkran&&(avisEkran.dik()||!document.documentElement.classList.contains('avis-tablet'))){
+    if(!avisEkran.dik()){document.getElementById('yonBaslik').textContent='Yatay görünüm';document.getElementById('yonIpucu').textContent='AVİS • Atış Veri İşleme Sistemi'}
     if(yonPerde.showModal)yonPerde.showModal();else yonPerde.setAttribute('open','');
     yonPerde.addEventListener('click',acilisiGoster,{once:true});
     yonPerde.addEventListener('cancel',e=>{e.preventDefault();acilisiGoster();},{once:true});
-    addEventListener('resize',yonKontrol);
+    if(avisEkran.dik())addEventListener('resize',yonKontrol);
     zaman=setTimeout(acilisiGoster,sakin?1300:1650);
   }else acilisiGoster();
 })();
@@ -3069,7 +3110,7 @@ const avisEkran=(()=>{
       <button class="nav-item-btn active" data-sekme="anaekran" onclick="sekmeAc('anaekran', this)">
         <i class="bi bi-house-door"></i> Ana Ekran
       </button>
-      <button class="nav-item-btn" data-sekme="atis" onclick="sekmeAc('atis', this)">
+      <button class="nav-item-btn" data-sekme="atis" onclick="faaliyetListesiniAc()">
         <i class="bi bi-crosshair"></i> Atış Ekranı
       </button>
       <button class="nav-item-btn" data-sekme="personel" onclick="sekmeAc('personel', this)">
@@ -3127,10 +3168,10 @@ const avisEkran=(()=>{
                 <span class="badge bg-dark">FAALİYET PLANLA</span>
                 <i class="bi bi-crosshair fs-5 text-secondary"></i>
               </div>
-              <h6 class="fw-bold mb-1">Yeni Atış Başlat</h6>
+              <h6 class="fw-bold mb-1">Atış Ekranı</h6>
               <p class="text-muted small mb-0">Yeni atış faaliyeti oluşturun veya beklemedeki Excel gruplarından seçip atışa alın.</p>
             </div>
-            <button onclick="yeniFaaliyetSihirbaziAc()" class="btn btn-gri btn-sm w-100 fw-bold py-2">YENİ ATIŞ BAŞLAT</button>
+            <button onclick="faaliyetListesiniAc()" class="btn btn-gri btn-sm w-100 fw-bold py-2">ATIŞ EKRANINI AÇ</button>
           </div>
         </div>
         <div class="col-12 col-md-3">
@@ -3176,6 +3217,10 @@ const avisEkran=(()=>{
     </div>
 
     <div id="sekme-atis" class="ekran-bolumu">
+<section id="panel14" class="custom-card">
+<div class="d-flex align-items-center flex-wrap gap-2 border-bottom pb-3 mb-3"><div class="me-auto"><h5 class="fw-bold mb-1">Atış faaliyetleri</h5><div class="small text-muted">Kaldığınız adımdan devam edin veya aynı listelerle yeni bir faaliyet açın.</div></div>
+<button class="btn btn-gri fw-bold" onclick="faaliyetDegistir()"><i class="bi bi-plus-lg me-1"></i> YENİ ATIŞ BAŞLAT</button></div>
+<div id="kartlar14"></div></section>
       <div id="atis-adim-1" class="custom-card">
         <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
           <div>
@@ -3199,18 +3244,18 @@ const avisEkran=(()=>{
         </div>
 
         <div class="row g-3">
-          <div class="col-12 col-md-4">
+          <div class="col-12 col-md-3">
             <label class="form-label small fw-bold">FAALİYET ADI * (ZORUNLU)</label>
             <input type="text" id="fAdi" class="form-control form-control-sm fw-bold" placeholder="FAALİYET ADINI ELLE GİRİNİZ" required oninput="oturumDurumunuGecikmeliKaydet()">
           </div>
-          <div class="col-12 col-md-4">
+          <div class="col-12 col-md-3">
             <label class="form-label small fw-bold">TABUR / BİRLİK * <a href="#" onclick="sekmeAc('admin', document.querySelector('[data-sekme=admin]')); return false;" class="text-dark ms-1">[+ EKLE]</a></label>
             <select id="fBirlikSelect" class="form-select form-select-sm fw-bold" onchange="oturumDurumunuKaydet()"></select>
           </div>
-          <div class="col-12 col-md-4">
+          <div class="col-12 col-md-3">
             <label class="form-label small fw-bold">ATIŞ MÜDÜRÜ * (ZORUNLU)</label>
             <input type="text" id="fAtisMuduru" class="form-control form-control-sm fw-bold" placeholder="ATIŞ MÜDÜRÜ RÜTBE VE ADI SOYADI" required oninput="oturumDurumunuGecikmeliKaydet()">
-          </div>
+          </div><div class="col-12 col-md-3"><label class="form-label small fw-bold" for="fYer">ATIŞ YERİ *</label><input id="fYer" type="text" class="form-control form-control-sm fw-bold" required maxlength="150" placeholder="ATIŞ YERİ" oninput="oturumDurumunuGecikmeliKaydet()"></div>
 
           <div class="col-12 col-md-6">
             <label class="form-label small fw-bold d-block">SİLAH TÜRÜ</label>
@@ -3378,7 +3423,7 @@ const avisEkran=(()=>{
                     <span id="sonrakiSure" role="timer" aria-live="off" aria-label="Sonraki sıranın süresi">00:00,000</span>
                   </div>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-dark fw-bold" id="btnYoklamaGeriAl" hidden onclick="yolYoklamaGeriAl()"><i class="bi bi-arrow-counterclockwise me-1"></i>YOKLAMAYI GERİ AL</button>
+                <button type="button" class="btn btn-sm btn-outline-dark fw-bold" onclick="sonradanGelenSec()">SONRADAN GELEN</button><button class="btn btn-sm btn-outline-dark fw-bold" id="btnYoklamaGeriAl" hidden onclick="yolYoklamaGeriAl()"><i class="bi bi-arrow-counterclockwise me-1"></i>YOKLAMAYI GERİ AL</button>
                 <select hidden id="yoklamaDuzelt" aria-label="Yoklaması geri alınacak kişiyi seç" class="form-select form-select-sm" onchange="if(this.value)yolYoklamaGeriAl(this.value)"></select>
                 <div class="d-flex align-items-center gap-2"><span class="badge bg-dark" id="rozetAsama1">1 YERLEŞİM</span>
                 <span class="badge bg-secondary" id="rozetAsama2">2 ATIŞ</span>
@@ -3604,6 +3649,7 @@ const avisEkran=(()=>{
     </div>
 
     <div id="sekme-admin" class="ekran-bolumu">
+<section class="custom-card mb-3"><h6 class="fw-bold">Faaliyete göre Excel indir</h6><div class="small text-muted">Onaylanmayan sonuçlar bekliyor olarak gösterilir. Canlı sıra girişleri cihazdaki taslakta korunur.</div><div id="indir14"></div></section>
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div class="d-flex align-items-center gap-2">
           <div>
@@ -4288,6 +4334,13 @@ const avisEkran=(()=>{
     }catch(e){kayitSorunu(e);}
   }
   function dosyaIndir(blob,ad){
+    if(avisAndroid){
+      const okuyucu=new FileReader();
+      okuyucu.onload=()=>window.AndroidExcel.dosyayiKaydet(okuyucu.result,ad,blob.type);
+      okuyucu.onerror=()=>avisUyar('Rapor okunamadı. Dosyayı tekrar indirin.');
+      okuyucu.readAsDataURL(blob);
+      return;
+    }
     const url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download=ad;a.target='_blank';a.rel='noopener';
     document.body.appendChild(a);a.click();a.remove();
@@ -4349,7 +4402,7 @@ const avisEkran=(()=>{
   function anahtar() { return crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'); }
   function faaliyetAlanlari(kisi) {
     aktifFaaliyet.uid ||= anahtar();
-    return { kronometre:!!aktifFaaliyet.kronometre,faaliyetId:aktifFaaliyet.uid, faaliyetKodu:aktifFaaliyet.kod, faaliyetAdi:aktifFaaliyet.adi,
+    return { atisYeri:aktifFaaliyet.atisYeri,kronometre:!!aktifFaaliyet.kronometre,faaliyetId:aktifFaaliyet.uid, faaliyetKodu:aktifFaaliyet.kod, faaliyetAdi:aktifFaaliyet.adi,
       tabur:kisi?.kaynakTabur||aktifFaaliyet.birlik, atisMuduru:aktifFaaliyet.atisMuduru, silah:aktifFaaliyet.silah,
       hedefTuru:aktifFaaliyet.hedefTuru, gorevIfaSiniri:aktifFaaliyet.gorevIfaSiniri };
   }
@@ -4439,6 +4492,8 @@ const avisEkran=(()=>{
       ekler[raporBaslik[i]]=satir[i];
     }
     if(sureli)satir.push(sonuc&&sureliKayit(k)&&k.sureMs>0?k.sureMs/86400000:0);
+    satir.push(k.atisYeri||'BELİRTİLMEDİ');
+    if(!k.atisYeri)ekler['ATIŞ YERİ']='BELİRTİLMEDİ';
     return {satir,ekler};
   }
 
@@ -4446,7 +4501,7 @@ const avisEkran=(()=>{
     const mudurler=new Set();
     for(const g of gruplar) for(const k of g.liste)if(dolu(k.atisMuduru))mudurler.add(k.atisMuduru);
     const mudur=[...mudurler].join(' / ')||'BELİRTİLMEDİ';
-    const enSon=gruplar.some(g=>g.sureli)?14:13;
+    const enSon=gruplar.some(g=>g.sureli)?15:14;
     const veri=[],birlesim=[],renkler=new Map(),sureSatirlari=[];
     function baslik(tip,...parcalar) {
       const row=[],r=veri.length;
@@ -4458,9 +4513,9 @@ const avisEkran=(()=>{
     baslik(0,[0,enSon,'ATIŞ MÜDÜRÜ: '+mudur]);
     baslik(1,[0,6,'GENEL BAŞARI YÜZDESİ: '+genel.oran],[7,enSon,`TOPLAM MÜHİMMAT: ${genel.sarf} FİŞEK`]);
     for(const {ad,liste,ozet,sureli} of gruplar){
-      const son=sureli?14:13;
+      const son=sureli?15:14;
       baslik(2,[0,3,ad],[4,7,'BAŞARI YÜZDESİ: '+ozet.oran],[8,son,`HARCANAN MÜHİMMAT: ${ozet.sarf} FİŞEK`]);
-      renkler.set(veri.push(sureli?[...raporBaslik,'ATIŞ SÜRESİ']:raporBaslik),3);
+      renkler.set(veri.push([...raporBaslik,...(sureli?['ATIŞ SÜRESİ']:[]),'ATIŞ YERİ']),3);
       for(const [i,k] of liste.entries()){
         const {satir,ekler}=raporSatiri(k,i+1,tarih,sureli);
         const r=veri.push(satir);
@@ -4477,7 +4532,7 @@ const avisEkran=(()=>{
     }
     const ws=XLSX.utils.aoa_to_sheet(veri);
     ws['!merges']=birlesim;
-    ws['!cols']=[11,18,18,32,19,18,19,24,26,18,28,24,19,22,20].slice(0,enSon+1).map(wch=>({wch}));
+    ws['!cols']=[11,18,18,32,19,18,19,24,26,18,28,24,19,22,30,30].slice(0,enSon+1).map(wch=>({wch}));
     for (let r=0;r<veri.length;r++) {
       if(renkler.has(r+1))continue;
       for(const c of [1,2,3,7,8,10,11,12]) ws['!cols'][c].wch=Math.min(72,Math.max(ws['!cols'][c].wch,String(veri[r][c]).length+3));
@@ -4485,14 +4540,14 @@ const avisEkran=(()=>{
     for(const r of sureSatirlari)ws['O'+r].z='[h]:mm:ss.000';
     ws['!rows']=[];
     for(const [r,tip] of renkler)ws['!rows'][r-1]={hpt:tip===0?24:21};
-    if(gruplar.length===1&&gruplar[0].liste.length)ws['!autofilter']={ref:'A4:'+(enSon===14?'O':'N')+veri.length};
+    if(gruplar.length===1&&gruplar[0].liste.length)ws['!autofilter']={ref:'A4:'+(enSon===15?'P':'O')+veri.length};
     ws['!renkler']=renkler;
     return ws;
   }
-  function islenmisExcelWorkbookOlustur() {
-    const kayitlar=tumIslenmisKayitlariGetir(),wb=XLSX.utils.book_new(),kaynaklar=new Map();
+  function islenmisExcelWorkbookOlustur(kayitlar=tumIslenmisKayitlariGetir(),dosyalar=yuklenenExcellerListesi) {
+    const wb=XLSX.utils.book_new(),kaynaklar=new Map();
     const genel=listeOzeti(kayitlar),tarih=cihazSaatiniAl();
-    for(const ex of yuklenenExcellerListesi)kaynaklar.set(ex.dosyaAdi,[]);
+    for(const ex of dosyalar)kaynaklar.set(ex.dosyaAdi,[]);
     for(const k of kayitlar) {
       const ad=k.kaynakExcelAdi||'MANUEL EKLEME';
       if(!kaynaklar.has(ad))kaynaklar.set(ad,[]);
@@ -4605,7 +4660,7 @@ const avisEkran=(()=>{
       if(!kaydaHazir)return;
       if (document.getElementById('atis-adim-1') && document.getElementById('atis-adim-1').style.display !== 'none') {
         saatSeciminiOku();
-        const fAdiEl = document.getElementById('fAdi');
+        aktifFaaliyet.atisYeri=$id('fYer').value.trim();const fAdiEl = document.getElementById('fAdi');
         const fBirlikEl = document.getElementById('fBirlikSelect');
         const fAtisMuduruEl = document.getElementById('fAtisMuduru');
         const fMermiEl = document.getElementById('fMermi');
@@ -4627,7 +4682,7 @@ const avisEkran=(()=>{
       const sinirliYigin = siraGecmisYigini.slice(-25);
 
       const kayitPaketi = {
-        surum:2, birlikListesi, nezaretciListesi, imzaSahibi, imzaDefteri, siraBazliKapaliYollar,
+        surum:2, faaliyetListesinde:$id('sekme-atis').classList.contains('liste14'), birlikListesi, nezaretciListesi, imzaSahibi, imzaDefteri, siraBazliKapaliYollar,
         baslandi:$id('zorunluExcelPerdesi').style.display==='none',
         bagliExcelDosyaAdi,
         yuklenenExcellerListesi,
@@ -4655,7 +4710,11 @@ const avisEkran=(()=>{
   function oturumDurumunuYukle(veri) {
     try {
       if(!veri || !Array.isArray(veri.excelTablosu))return false;
-      if(!veri.excelTablosu.length && !veri.arsivlenmisAtisSonuclari?.length)return false;
+      if(!veri.excelTablosu.length && !veri.arsivlenmisAtisSonuclari?.length){
+        faaliyetSayac=Number(veri.faaliyetSayac)||1;
+        $id('yeniFaaliyetKodu').textContent=aktifFaaliyet.kod=faaliyetKoduUret(faaliyetSayac);
+        return false;
+      }
       veriHazirla(veri);
       bagliExcelDosyaAdi = veri.bagliExcelDosyaAdi || "KAYITLI_OTURUM.XLSX";
       yuklenenExcellerListesi = Array.isArray(veri.yuklenenExcellerListesi) && veri.yuklenenExcellerListesi.length > 0
@@ -4697,7 +4756,7 @@ const avisEkran=(()=>{
       document.getElementById('yeniFaaliyetKodu').innerText = aktifFaaliyet.kod || faaliyetKoduUret(faaliyetSayac);
       document.getElementById('fAdi').value = buyukHarfTr(aktifFaaliyet.adi || "");
       if (aktifFaaliyet.birlik) document.getElementById('fBirlikSelect').value = aktifFaaliyet.birlik;
-      document.getElementById('fAtisMuduru').value = buyukHarfTr(aktifFaaliyet.atisMuduru || "");
+      $id('fYer').value=aktifFaaliyet.atisYeri||'';document.getElementById('fAtisMuduru').value = buyukHarfTr(aktifFaaliyet.atisMuduru || "");
       document.getElementById('fMermi').value = aktifFaaliyet.mermi || 3;
       document.getElementById('fGorevIfaSiniri').value = aktifFaaliyet.gorevIfaSiniri || 3;
       document.getElementById('fYolSayisi').value = aktifFaaliyet.yolSayisi || 10;
@@ -4761,10 +4820,10 @@ const avisEkran=(()=>{
     }
   }
 
-  function tumOturumuSifirla() {
-    const onay = confirm("TÜM AKTİF ATIŞ VE EXCEL VERİLERİ SİLİNECEK VE YENİ EXCEL YÜKLEME EKRANINA DÖNÜLECEKTİR. ONAYLIYOR MUSUNUZ?");
+  async function tumOturumuSifirla() {
+    const onay = await avisSor('Açık oturum sıfırlansın mı?', 'Bu oturumun listeleri, sonuçları, imzası ve açık sıra girişleri silinecek. Ayrı saklanan diğer faaliyetler ve yüklediğiniz Excel dosyaları korunacak. Önce sonuçları indirdiğinizden emin olun.', 'Oturumu sıfırla','sil');
     if (!onay) return;
-    if(!kaydaHazir)return;
+    if(!kaydaHazir||cakisma)return avisUyar('Kayıt hazır değil. Oturum sıfırlanmadı.');
 
     clearTimeout(kayitZamanlayici);
     imzaSahibi='';imzaDefteri={};siraBazliKapaliYollar={};
@@ -4774,7 +4833,7 @@ const avisEkran=(()=>{
     bagliExcelDosyaAdi = "";
     yuklenenExcellerListesi = [];
     excelYuklemeModu = "karsilama";
-    faaliyetSayac = 1;
+    faaliyetSayac++;
     kayitliImzaDataUrl = null;
     aktifSekmeAdi = "anaekran";
     aktifAtisAdimi = 1;
@@ -4794,7 +4853,7 @@ const avisEkran=(()=>{
     seciliSatirId = null;
 
     aktifFaaliyet = {
-      kod: faaliyetKoduUret(1),
+      kod: faaliyetKoduUret(faaliyetSayac),
       adi: "",
       birlik: "",
       atisMuduru: "",
@@ -4811,9 +4870,9 @@ const avisEkran=(()=>{
     const gizliInput = document.getElementById('gizliExcelInput');
     if (gizliInput) gizliInput.value = "";
 
-    document.getElementById('yeniFaaliyetKodu').innerText = faaliyetKoduUret(1);
+    document.getElementById('yeniFaaliyetKodu').innerText = faaliyetKoduUret(faaliyetSayac);
     document.getElementById('fAdi').value = "";
-    document.getElementById('fAtisMuduru').value = "";
+    $id('fYer').value=aktifFaaliyet.atisYeri||'';document.getElementById('fAtisMuduru').value = "";
     document.getElementById('fMermi').value = 3;
     document.getElementById('fGorevIfaSiniri').value = 3;
     saatSeciminiGoster();
@@ -4889,8 +4948,8 @@ const avisEkran=(()=>{
 
     excelTablosu.forEach(p => {
       if (seciliSet.has(p.kaynakExcelId) || p.kaynakExcelId === "manuel") {
-        if(!kayitTamam(p) && p.faaliyetId===oncekiUID)Object.assign(p,{faaliyetId:'',faaliyetKodu:'',faaliyetAdi:'',tabur:p.kaynakTabur||'',silah:'',hedefTuru:'',atisMuduru:'',gorevIfaSiniri:null,yoklamaOnayli:false});
-        if(kayitTamam(p))Object.assign(p,{kronometre:false,sonucId:'',puanBos:false,aktarilanSarf:false,faaliyetId:'',faaliyetKodu:'',faaliyetAdi:'',tabur:p.kaynakTabur||'',silah:'',hedefTuru:'',gorevIfaSiniri:null,
+        if(!kayitTamam(p) && p.faaliyetId===oncekiUID)Object.assign(p,{atisYeri:'',faaliyetId:'',faaliyetKodu:'',faaliyetAdi:'',tabur:p.kaynakTabur||'',silah:'',hedefTuru:'',atisMuduru:'',gorevIfaSiniri:null,yoklamaOnayli:false});
+        if(kayitTamam(p))Object.assign(p,{kronometre:false,sonucId:'',puanBos:false,aktarilanSarf:false,atisYeri:'',faaliyetId:'',faaliyetKodu:'',faaliyetAdi:'',tabur:p.kaynakTabur||'',silah:'',hedefTuru:'',gorevIfaSiniri:null,
           atisMuduru:'',fisekSayisi:null,isabetliAtis:null,puanSonucu:null,gorevIfa:'',yoklamaDurumu:GELDI,yoklamaOnayli:false,
           sonuclandi:false,tarih:'',nezaretci:'',sureMs:null,not:''});
       }
@@ -4907,7 +4966,7 @@ const avisEkran=(()=>{
 
     faaliyetSayac++;
     aktifFaaliyet.kod = faaliyetKoduUret(faaliyetSayac);
-    aktifFaaliyet.adi = "";
+    aktifFaaliyet.adi = "";aktifFaaliyet.atisYeri="";$id("fYer").value="";delete aktifFaaliyet.taslak;delete aktifFaaliyet.sonuclarOnaylandi;
     aktifFaaliyet.baslamaZamani = "";
     delete aktifFaaliyet.grupSaati;
     delete aktifFaaliyet.ileriSaatler;
@@ -4918,6 +4977,7 @@ const avisEkran=(()=>{
     aktifFaaliyet.kronometre=aktifFaaliyet.ciftKronometre=false;saatSeciminiGoster();
     aktifFaaliyet.uid='';imzaKaldir();siraBazliKapaliYollar={};
     delete aktifFaaliyet.kaynaklar;
+    delete aktifFaaliyet.ozelKuyruk;
     document.getElementById('yeniFaaliyetKodu').innerText = aktifFaaliyet.kod;
     document.getElementById('fAdi').value = "";
 
@@ -5012,6 +5072,16 @@ const avisEkran=(()=>{
   }
 
 
+  // Kuyruk düzeni yalnızca yolları etkiler. Excel satırları kendi dizisinde kalır.
+  function kuyrukSirasiniKoru(ids){
+    const bekleyen=new Map(atisKuyrugu.map(k=>[String(k.id),k]));
+    const yeni=[];
+    for(const id of ids){
+      if(bekleyen.has(id)){yeni.push(bekleyen.get(id));bekleyen.delete(id)}
+    }
+    atisKuyrugu=yeni.concat([...bekleyen.values()]);
+  }
+
   function oncekiAtisSirasınaGeriDon() {
     if (siraGecmisYigini.length === 0) {
       mevcutYollarVerisiniKorumayaAl();
@@ -5023,6 +5093,7 @@ const avisEkran=(()=>{
     if(aktifFaaliyet.ciftKronometre&&aktifFaaliyet.grupSaati&&sureYollari().some(sureVar)){
       (aktifFaaliyet.ileriSaatler??={})[siraNumarasi]={...aktifFaaliyet.grupSaati,erken:true};
     }
+    delete aktifFaaliyet.sonuclarOnaylandi;
     const onceki = siraGecmisYigini.pop();
 
     if (Array.isArray(onceki.oncekiSatirlar)) {
@@ -5038,12 +5109,17 @@ const avisEkran=(()=>{
       
     }
 
+    const kuyrukSirasi=aktifFaaliyet.ozelKuyruk?[
+      ...onceki.aktifYollar.filter(y=>y.kisi).map(y=>String(y.kisi.id)),
+      ...atisKuyrugu.map(k=>String(k.id))
+    ]:[];
     if (Array.isArray(onceki.atisKuyrugu)) {
       atisKuyrugu = JSON.parse(JSON.stringify(onceki.atisKuyrugu));
     } else {
       atisKuyrugu=aktifGrupSatirlariniGetir().filter(p=>durumAl(p)===GELDI&&!tamamlananKisiIdSet.has(String(p.id)));
     }
 
+    if(kuyrukSirasi.length)kuyrukSirasiniKoru(kuyrukSirasi);
     aktifYollar = JSON.parse(JSON.stringify(onceki.aktifYollar));
     const canli=new Map(excelTablosu.map(p=>[p.id,p]));
     for(const y of aktifYollar)if(y.kisi)y.kisi=canli.get(y.kisi.id)||null;
@@ -5056,7 +5132,7 @@ const avisEkran=(()=>{
     siradakiGrubuYollaraYerlestir(true);
     if(sureYollari().length)$id('atisYonergeMetni').innerText=siraNumarasi+'. sıraya geri dönüldü. Düzeltmeyi yaptıktan sonra Atışı Bitir & Sırayı Tamamla düğmesine basın.';
     tabloVeDurumGuncelle();
-    if(document.documentElement.classList.contains('avis-telefon'))document.querySelector('.main-content').scrollTop=0;
+    if(document.querySelector('.main-content'))document.querySelector('.main-content').scrollTop=0;
     else window.scrollTo(0, 0);
   }
 
@@ -5129,6 +5205,16 @@ const avisEkran=(()=>{
     kaydaHazir=!yuklemedeHata;
     $id('zorunluExcelPerdesi').inert=false;
     document.documentElement.dataset.hazir='1';
+    if(geriYuklendi){
+      sonPaket??=veri;
+      if(aktifSekmeAdi==='atis'&&veri.faaliyetListesinde){
+        $id('sekme-atis').classList.add('liste14');
+        faaliyetKartlariniCiz(false);
+      }else if(aktifSekmeAdi==='atis'&&aktifFaaliyet.sonuclarOnaylandi&&!atisKuyrugu.length){
+        setTimeout(()=>{if(aktifSekmeAdi==='atis'&&!$id('sekme-atis').classList.contains('liste14'))atisOnIzlemeModalAc()},150);
+      }
+      if(aktifSekmeAdi==='admin')faaliyetKartlariniCiz(true);
+    }
     if((geriYuklendi&&!veri.surum)||kurtarildi)oturumDurumunuKaydet();
     else if(geriYuklendi)kayitBilgi('Kayıtlı oturum açıldı.');
   });
@@ -5317,7 +5403,7 @@ if (temiz === "") {
         if(bag&&sureMs===0)sureMs=null;
         if(durum!==GELDI&&sureMs>0)throw Error('Katılmayan kişide ölçülmüş süre var');
         const tabur=oku('TABUR','TABUR NO','TABUR ADI')||oku('TABUR / BİRLİK','TABUR/BİRLİK','BİRLİK');
-        const kayit={id:'kisi_'+anahtar(),kaynakTabur:tabur,kronometre:sureMs>0||(bilgi?.kronometre??(sureMs!==null)),rutbe:oku('RÜTBE','RÜTBESİ','SINIF VE RÜTBE'),kursNo,ad:adSoyad,
+        const kayit={id:'kisi_'+anahtar(),kaynakTabur:tabur,atisYeri:oku('ATIŞ YERİ'),kronometre:sureMs>0||(bilgi?.kronometre??(sureMs!==null)),rutbe:oku('RÜTBE','RÜTBESİ','SINIF VE RÜTBE'),kursNo,ad:adSoyad,
           kaynakExcelAdi:ozel && oku('KAYNAK LİSTE')||ad,faaliyetAdi:oku('FAALİYET ADI','FAALİYET'),tabur,
           atisMuduru:oku('ATIŞ MÜDÜRÜ','ATIS MUDURU'),nezaretci:oku('NEZARETÇİ'),silah:oku('SİLAH TÜRÜ','SİLAH'),tarih:oku('TARİH'),
           hedefTuru:oku('HEDEF TÜRÜ'),gorevIfaSiniri:sayi('BAŞARI SINIRI'),faaliyetKodu:oku('FAALİYET KODU'),faaliyetId:oku('FAALİYET KİMLİĞİ'),
@@ -5332,7 +5418,7 @@ if (temiz === "") {
   async function excelDosyaSecildi(input) {
     if(!input.files?.length || yukleniyor) return;
     yukleniyor=true;
-    const dosyalar=Array.from(input.files), notlar=[];
+    const dosyalar=Array.from(input.files), notlar=[], ilkAdet=excelTablosu.length;
     const anaListe=excelYuklemeModu==='karsilama';
     const kisiMap=new Map([...arsivlenmisAtisSonuclari,...excelTablosu].map(k=>[kursNoNormalizeEt(k.kursNo),k]));
     const bekle=document.getElementById('btnKarsilamaBirlestirBasla');
@@ -5340,7 +5426,24 @@ if (temiz === "") {
     try {
       for(const dosya of dosyalar) {
         try{
-          const wb=XLSX.read(await dosya.arrayBuffer(),{type:'array'});
+          const ad=dosya.name||'Seçilen dosya';
+          if(!/\.xlsx?$/i.test(ad)){
+            notlar.push(ad+' bir Excel dosyası değil. .xlsx veya .xls uzantılı bir dosya seçin.');
+            continue;
+          }
+          if(!dosya.size){notlar.push(ad+' boş. İçinde kursiyerlerin bulunduğu Excel dosyasını seçin.');continue}
+          const icerik=new Uint8Array(await dosya.arrayBuffer());
+          let wb;
+          try{
+            // Uzantısı değiştirilmiş resimler ve PDF belgeleri de reddedilir.
+            const imza=Array.from(icerik.subarray(0,4)).join(',');
+            if(['137,80,78,71','37,80,68,70','71,73,70,56','82,73,70,70'].includes(imza)||imza.startsWith('255,216,255,'))throw Error('resim');
+            wb=XLSX.read(icerik,{type:'array'});
+            if(!wb.SheetNames?.length)throw Error('bos');
+          }catch(hata){
+            notlar.push(ad+(/password|encrypt/i.test(hata.message)?' parola korumalı. Parolasız bir Excel kopyası seçin.':' okunamadı. Dosyayı Excel’de açıp .xlsx biçiminde yeniden kaydedin.'));
+            continue;
+          }
           const {satirlar,hatalar}=excelSatirlariniOku(wb,dosya.name);
           const eklenen=new Map(),gruplar=new Map();
           for(const {kayit:k,no,ozel} of satirlar){
@@ -5367,15 +5470,19 @@ if (temiz === "") {
             eklenen.set(key,new Set([k.sonucId,'faaliyet:'+k.faaliyetId]));
             kisiMap.set(key,k);excelTablosu.push(k);
           }
-          if(hatalar.length || !eklenen.size || !anaListe) notlar.push(`${dosya.name} • ${eklenen.size} yeni kişi / ${hatalar.length} atlanan satır\n${hatalar.slice(0,12).join('\n')}${hatalar.length>12?'\n…':''}`);
-        }catch(e){notlar.push(dosya.name+' • '+e.message);}
+          if(!satirlar.length&&!hatalar.length)notlar.push(dosya.name+' dosyasında başlıklar var ancak kursiyer bulunamadı.');
+          else if(hatalar.length || !eklenen.size || !anaListe) notlar.push(`${dosya.name} • ${eklenen.size} yeni kişi / ${hatalar.length} atlanan satır\n${hatalar.slice(0,12).join('\n')}${hatalar.length>12?'\n…':''}`);
+        }catch(e){notlar.push(dosya.name+' • '+(e.message.includes('KURS NO VE ADI SOYADI')?'İlk sayfada Kurs No ve Adı Soyadı sütunları bulunmalıdır.':'Liste okunamadı. İlk sayfayı ve sütun başlıklarını kontrol edin.'));}
       }
       listeAdiniGuncelle();
       if(anaListe){karsilamaExcelListesiniCiz();oturumDurumunuKaydet();}
       else {
         excelGrupSecimModalListesiniCiz();baglantiDurumunuGuncelle(bagliExcelDosyaAdi);tabloVeDurumGuncelle();
       }
-      if(notlar.length)alert(notlar.join('\n\n'));
+      if(notlar.length){
+        const basarili=excelTablosu.length>ilkAdet;
+        avisMesaj(notlar.join('\n\n'),{baslik:basarili?'Excel aktarım özeti':(dosyalar.length===1?'Dosya eklenemedi':'Dosyalar eklenemedi'),tur:basarili?'bilgi':'dikkat',simge:basarili?'file-earmark-excel':'file-earmark-x'});
+      }
     }finally {yukleniyor=false;input.value='';bekle.disabled=false;}
   }
   function listeAdiniGuncelle(){
@@ -5493,7 +5600,7 @@ if (temiz === "") {
   function excelGrupSeciminiOnayla() {
     const seciliSayisi = yuklenenExcellerListesi.filter(ex => ex.secili !== false).length;
     if (seciliSayisi === 0) {
-      alert("LÜTFEN EN AZ 1 EXCEL DOSYASI SEÇİN!");
+      avisUyar("LÜTFEN EN AZ 1 EXCEL DOSYASI SEÇİN!");
       return;
     }
 
@@ -5596,8 +5703,9 @@ if (temiz === "") {
     }
   }
 
-  function yuklenenExcelKaldir(excelId) {
-    if(!confirm('Bu listedeki kişilerin ve mevcut sonuçlarının silinmesini onaylıyor musunuz?'))return;
+  async function yuklenenExcelKaldir(excelId) {
+    const dosya=yuklenenExcellerListesi.find(e=>e.id===excelId);
+    if(!dosya||!await avisSor('Liste kaldırılsın mı?',dosya.dosyaAdi+' dosyasındaki kişiler ve bu oturumdaki sonuçları kaldırılacak. Orijinal dosya değişmeyecek.','Listeyi kaldır','sil'))return;
     const silinen=new Set(excelTablosu.filter(k=>k.kaynakExcelId===excelId).map(k=>k.id));
     yuklenenExcellerListesi = yuklenenExcellerListesi.filter(ex => ex.id !== excelId);
     excelTablosu = excelTablosu.filter(k => k.kaynakExcelId !== excelId);
@@ -5622,12 +5730,12 @@ if (temiz === "") {
 
   function karsilamaBirlestirVeBasla() {
     if (excelTablosu.length === 0) {
-      alert("LÜTFEN EN AZ 1 EXCEL DOSYASI YÜKLEYİN!");
+      avisUyar("LÜTFEN EN AZ 1 EXCEL DOSYASI YÜKLEYİN!");
       return;
     }
     const seciliSayisi = yuklenenExcellerListesi.filter(ex => ex.secili !== false).length;
     if (seciliSayisi === 0) {
-      alert("LÜTFEN ATIŞA ALMAK İÇİN EN AZ 1 EXCEL DOSYASINI İŞARETLEYİN!");
+      avisUyar("LÜTFEN ATIŞA ALMAK İÇİN EN AZ 1 EXCEL DOSYASINI İŞARETLEYİN!");
       return;
     }
 
@@ -5682,14 +5790,14 @@ if (temiz === "") {
   }
 
 
-  function islenmisExcelIndir() {
+  async function islenmisExcelIndir() {
     if (excelTablosu.length === 0 && arsivlenmisAtisSonuclari.length === 0) {
-      alert("İNDİRİLECEK EXCEL VERİSİ YOK! ÖNCE BİR EXCEL DOSYASI BAĞLAYIN.");
+      avisUyar("İNDİRİLECEK EXCEL VERİSİ YOK! ÖNCE BİR EXCEL DOSYASI BAĞLAYIN.");
       return;
     }
     const taslak=Object.values(atisVerisiKorumaMap).some(v=>v.vurusGirildiMi||dolu(v.puan)||sureVar(v));
-    if(taslak&&!confirm('Henüz onaylanmamış sıra verileri var. Bu sıradaki sonuçlar ve süreler Excel’e ancak sıra kaydedildikten sonra yazılır. Şimdi kayıtlı sonuçlar indirilsin mi?'))return;
-    let wb;try {wb=islenmisExcelWorkbookOlustur();}catch(e){alert('Excel oluşturulamadı: '+e.message);return;}
+    if(taslak&&!await avisSor('Onaylanmamış sıra var','Bu sıradaki puan ve süreler onaylanınca Excel’e aktarılır. Şimdi yalnızca kayıtlı sonuçları indirmek istiyor musunuz?','Excel indir','onay','file-earmark-excel'))return;
+    let wb;try {wb=islenmisExcelWorkbookOlustur();}catch(e){avisUyar('Excel oluşturulamadı: '+e.message);return;}
     const an=new Date(),tarihStr=an.toLocaleDateString('sv-SE')+'_'+an.toTimeString().slice(0,8).replaceAll(':','');
     let yeniDosyaAdi = "";
 
@@ -5701,7 +5809,7 @@ if (temiz === "") {
       yeniDosyaAdi = `${temelAd}_ISLENMIS_${tarihStr}.xlsx`;
     }
 
-    try { dosyaIndir(new Blob([raporDosyasi(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),yeniDosyaAdi); }catch(e){alert('Excel indirilemedi: '+e.message);return;}
+    try { dosyaIndir(new Blob([raporDosyasi(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),yeniDosyaAdi); }catch(e){avisUyar('Excel indirilemedi: '+e.message);return;}
     baglantiDurumunuGuncelle(bagliExcelDosyaAdi);
   }
 
@@ -5751,6 +5859,7 @@ if (temiz === "") {
       mevcutYollarVerisiniKorumayaAl();
     }
     aktifSekmeAdi = sekmeAdi;
+    if(sekmeAdi==='atis')$id('sekme-atis').classList.remove('liste14');
 
     document.querySelectorAll('.ekran-bolumu').forEach(el => el.classList.remove('aktif'));
     document.getElementById('sekme-' + sekmeAdi).classList.add('aktif');
@@ -5778,15 +5887,16 @@ if (temiz === "") {
       baglantiDurumunuGuncelle(bagliExcelDosyaAdi);
     }
     if (!kayitAtla) oturumDurumunuKaydet();
-    if(document.documentElement.classList.contains('avis-telefon'))document.querySelector('.main-content').scrollTop=0;
+    if(sekmeAdi==='admin'&&!kayitAtla)faaliyetKartlariniCiz(true);
+    if(document.querySelector('.main-content'))document.querySelector('.main-content').scrollTop=0;
     else window.scrollTo(0, 0);
   }
 
   document.getElementById('birlikFormu').addEventListener('submit', function(e) {
     e.preventDefault();
     const val = buyukHarfTr(document.getElementById('yeniBirlikInput').value.trim());
-    if (!val) return alert("TABUR / BİRLİK ADI BOŞ BIRAKILAMAZ!");
-    if (birlikListesi.includes(val)) return alert("BU TABUR / BİRLİK ZATEN EKLİ!");
+    if (!val) return avisUyar("TABUR / BİRLİK ADI BOŞ BIRAKILAMAZ!");
+    if (birlikListesi.includes(val)) return avisUyar("BU TABUR / BİRLİK ZATEN EKLİ!");
     birlikListesi.push(val);
     document.getElementById('yeniBirlikInput').value = "";
     kaliciVerileriKaydet();
@@ -5824,24 +5934,231 @@ if (temiz === "") {
     }
   }
 
-  function yeniFaaliyetSihirbaziAc() {
-    if (devamEdenAtisVarMi()) {
-      const onay = confirm("Onaylanan sonuçlar arşivlenecek. Henüz onaylanmayan sıra girişleri sıfırlanacak. Yeni faaliyete geçilsin mi?");
-      if (!onay) return;
-      tamamlananGrubuArsivleVeSifirla();
-    }
 
-    document.getElementById('yeniFaaliyetKodu').innerText = aktifFaaliyet.kod || faaliyetKoduUret(faaliyetSayac);
-    sekmeAc('atis', document.querySelector('[data-sekme=atis]'));
-    atisAdimGec(1);
-
-    const beklemedeVarMi = yuklenenExcellerListesi.some(ex => !ex.tamamlandi);
-    if (yuklenenExcellerListesi.length > 1 && beklemedeVarMi) {
-      setTimeout(() => {
-        excelGrupSecimModalAc();
-      }, 180);
-    }
-  }
+function arsivGruplari(p){
+ const gruplar=new Map();
+ for(const k of p.arsivlenmisAtisSonuclari||[]){
+   const key=k.faaliyetId||JSON.stringify([k.faaliyetKodu,k.faaliyetAdi,k.atisYeri]);
+   if(!gruplar.has(key))gruplar.set(key,[]);
+   gruplar.get(key).push(k);
+ }
+ return [...gruplar.values()];
+}
+const defter=veriAnahtari+'|faaliyetler', kayitKodu=id=>defter+'|'+id;
+function faaliyetKaydiniOku(key){
+  return new Promise((ok,hata)=>{
+    if(!depo)return hata(Error('Cihaz deposu açılamadı.'));const q=depo.transaction('oturum').objectStore('oturum').get(key);
+    q.onsuccess=()=>ok(q.result);q.onerror=()=>hata(q.error);
+  });
+}
+const faaliyetPaketiniAc=r=>r.sikisan?paketAc(r.sikisan):r.paket;
+function faaliyetKisileri(p){
+ const ids=new Set(p.aktifFaaliyet.kaynaklar||p.yuklenenExcellerListesi.filter(e=>e.secili!==false).map(e=>e.id));
+ return p.excelTablosu.filter(k=>!p.yuklenenExcellerListesi.length||ids.has(k.kaynakExcelId)||k.kaynakExcelId==='manuel');
+}
+function arsivBasliklari(p,id){
+ return arsivGruplari(p).map((g,arsiv)=>({
+   id,arsiv,kod:g[0].faaliyetKodu,ad:g[0].faaliyetAdi||'Önceki grup',
+   yer:g[0].atisYeri,adet:g.length,n:g.length,bitti:true,adim:'Arşiv'
+ }));
+}
+function faaliyetOzeti(p){
+ const f=p.aktifFaaliyet,g=faaliyetKisileri(p),n=g.filter(kayitTamam).length;
+ const bitti=!!f.sonuclarOnaylandi&&g.length>0&&n===g.length;
+ return {ad:f.adi||'İsimsiz hazırlık',kod:f.kod,yer:f.atisYeri,adet:g.length,n,bitti,
+ adim:bitti?'Tamamlandı':(['','Faaliyet bilgileri','Toplu yoklama','Nezaretçiler',p.siraNumarasi+'. sıra'][p.aktifAtisAdimi]||'Hazırlık'),
+ sil:!f.baslamaZamani&&!p.atisBasladiMi&&!p.bitenSayisi&&!p.arsivlenmisAtisSonuclari.length&&!p.excelTablosu.some(kayitTamam)};
+}
+function faaliyetKaydiVar(p){return !!(p.aktifFaaliyet.taslak||p.aktifFaaliyet.adi||p.aktifFaaliyet.atisYeri||p.aktifFaaliyet.baslamaZamani||p.aktifAtisAdimi>1||p.arsivlenmisAtisSonuclari.length||p.excelTablosu.some(kayitTamam))}
+function yeniFaaliyetPaketi(p,no){
+ return {...p,faaliyetSayac:no,aktifFaaliyet:{taslak:true,kod:faaliyetKoduUret(no),adi:'',birlik:'',atisYeri:'',atisMuduru:'',silah:'TÜFEK',hedefTuru:'SABİT HEDEF',mermi:3,gorevIfaSiniri:3,yolSayisi:10,hedefSayisi:1,baslamaZamani:'',fisekPuanHaritasi:{}},
+ excelTablosu:p.excelTablosu.map(({id,kaynakExcelId,kaynakExcelAdi,kaynakTabur,orijinalSira,rutbe,kursNo,ad})=>({id,kaynakExcelId,kaynakExcelAdi,kaynakTabur,orijinalSira,rutbe,kursNo,ad,tabur:kaynakTabur||'',yoklamaDurumu:GELDI,yoklamaOnayli:false,sonuclandi:false})),
+ yuklenenExcellerListesi:p.yuklenenExcellerListesi.map(e=>({...e,tamamlandi:false,secili:e.secili||!p.yuklenenExcellerListesi.some(t=>t.secili)})),
+ aktifAtisAdimi:1,siraNumarasi:1,imzaSahibi:'',imzaDefteri:{},kayitliImzaDataUrl:null,siraBazliKapaliYollar:{},aktifYollar:[],yolAyarlari:{},kuyrukIds:[],atisBasladiMi:false,bitenSayisi:0,siraGecmisYigini:[],tamamlananKisiIds:[],atisVerisiKorumaMap:{},arsivlenmisAtisSonuclari:[]};
+}
+// Süreleri aynı anda durdur. İşlem geri alınırsa çalışan ekranın verisine dokunulmaz.
+function faaliyetSaatleri(f,yollar,veriler){
+ return [...yollar,...Object.values(veriler||{}),f.grupSaati,...Object.values(f.ileriSaatler||{})].filter(a=>a?.saatBaslangic);
+}
+function faaliyetSaatleriniDondur(p,an){
+ const f=p.aktifFaaliyet;
+ for(const saat of faaliyetSaatleri(f,p.aktifYollar,p.atisVerisiKorumaMap)){
+   saat.sureMs=anlikSure(saat,an);
+   saat.saatBaslangic=null;
+ }
+ delete f.eklenenSaatler;delete f.erkenBaslayanlar;
+}
+let faaliyetDegisiyor=false;
+async function faaliyetDegistir(id='',sil=false){
+ if(faaliyetDegisiyor)return;
+ if(!kaydaHazir||!depo||cakisma)return avisUyar('Cihaz kaydı hazır değil. Faaliyet değiştirilmedi.');
+ if(yukleniyor)return avisUyar('Excel yüklemesi bitince tekrar deneyin.');
+ if(sil&&!await avisSor('Hazırlık silinsin mi?', 'Seçilen hazırlık kalıcı olarak silinecek ve yeni bir faaliyet açılacak. Başlamış atışlar korunacak.','Sil ve yeni başla','sil'))return;
+ const calisan=faaliyetSaatleri(aktifFaaliyet,aktifYollar,atisVerisiKorumaMap);
+ if(calisan.length&&!await avisSor('Kronometre çalışıyor', 'Başka bir faaliyete geçmeden önce çalışan grup ve kişi kronometreleri duraklatılıp kaydedilecek. Vazgeçerseniz süreler işlemeye devam eder.','Duraklat ve kaydet','onay','stopwatch'))return;
+ const durmaAni=Date.now();
+ if(!id&&!sil&&sonPaket&&!faaliyetKaydiVar(sonPaket)){aktifFaaliyet.taslak=true;acikFaaliyeteDon();return;}
+ if(aktifAtisAdimi===4){aktifYolPuanInputlariniSenkronizeEt();mevcutYollarVerisiniKorumayaAl()}
+ const once=degisim;oturumDurumunuKaydet();
+ if(degisim===once)return;
+ faaliyetDegisiyor=true; kaydaHazir=false; document.querySelector('.app-wrapper').inert=true;
+ let neden='Kayıt tamamlanamadı. Cihazda boş alanı kontrol edin.';
+ function basarisiz(){
+   faaliyetDegisiyor=false;
+   kaydaHazir=true;
+   document.querySelector('.app-wrapper').inert=false;
+   avisUyar(neden+' Faaliyet değiştirilmedi.'+(calisan.length?' Kronometreler çalışmaya devam ediyor.':''));
+ }
+ // Arşiv, aktif oturum ve sürüm tek bir IndexedDB işleminde yer değiştirir.
+ let tx;
+ try{tx=depo.transaction('oturum','readwrite')}catch{basarisiz();return}
+ tx.onabort=basarisiz;
+ const s=tx.objectStore('oturum');
+ const aktif=s.get(veriAnahtari),d=s.get(defter),hedef=id?s.get(kayitKodu(id)):d;
+ hedef.onsuccess=()=>{
+ try{
+   if(cakisma||aktif.result?.sira!==sonSurum||aktif.result.yazar!==yazar||aktif.result.no!==degisim)throw Error('Güncel kayıt doğrulanamadı.');
+   const p=faaliyetPaketiniAc(aktif.result), def=d.result||{liste:[],no:0}, aranan=def.liste.find(x=>x.id===id);
+   if(id&&(!aranan||!hedef.result))throw Error('Kayıt bulunamadı.');
+   const eski=id?faaliyetPaketiniAc(hedef.result):null;
+   if(sil&&!faaliyetOzeti(eski||p).sil)throw Error('Başlayan faaliyet silinemez.');
+   def.no=Math.max(def.no,p.faaliyetSayac);
+   if((!sil||id)&&faaliyetKaydiVar(p)){
+     faaliyetSaatleriniDondur(p,durmaAni);
+     const k=anahtar();
+     s.add({sikisan:paketSikistir(p)},kayitKodu(k));
+     def.liste.unshift({...faaliyetOzeti(p),id:k,oncekiGruplar:arsivBasliklari(p,k)});
+   }
+   if(id){def.liste=def.liste.filter(t=>t.id!==id);s.delete(kayitKodu(id))}
+   const yeni=eski&&!sil?eski:yeniFaaliyetPaketi(p,++def.no);
+   if(!yeni.aktifFaaliyet||!yeni.excelTablosu?.length||!Array.isArray(yeni.aktifYollar))
+     throw Error('Kayıt içeriği eksik.');
+   const kisiIdleri=new Set(yeni.excelTablosu.map(k=>String(k.id)));
+   const siraIds=(yeni.kuyrukIds||[]).map(String);
+   if(kisiIdleri.size!==yeni.excelTablosu.length||new Set(siraIds).size!==siraIds.length||
+      siraIds.some(id=>!kisiIdleri.has(id)))throw Error('Kuyruk ve kişi kayıtları uyuşmuyor.');
+   yeni.faaliyetListesinde=false;
+   yeni.aktifSekmeAdi='atis';yeni.faaliyetSayac=def.no;
+   for(const alan of ['birlikListesi','nezaretciListesi']){
+     const key=v=>buyukHarfTr(v.ad||String(v));
+     yeni[alan]=Array.from(new Map([...p[alan],...yeni[alan]].map(v=>[key(v),v])).values());
+   }
+   s.put(def,defter);
+   s.put({sira:sonSurum+1,sikisan:paketSikistir(yeni)},veriAnahtari);
+   s.put(sonSurum+1,veriAnahtari+'|sürüm');
+ }catch(e){neden=e.message;tx.abort()}
+ };
+ tx.oncomplete=()=>{try{sessionStorage.setItem(defter,'gec')}catch{}location.reload()};
+}
+function acikFaaliyeteDon(){
+ $id('sekme-atis').classList.remove('liste14');
+ document.querySelector('.main-content').scrollTop=0;
+ if(aktifAtisAdimi===4&&!atisKuyrugu.length)atisOnIzlemeModalAc();
+ oturumDurumunuKaydet();
+}
+function faaliyetListesiniAc(){
+ sekmeAc('atis',null,true);
+ $id('sekme-atis').classList.add('liste14');
+ oturumDurumunuKaydet();
+ faaliyetKartlariniCiz(false);
+}
+async function faaliyetKartlariniCiz(admin){
+ const host=$id(admin?'indir14':'kartlar14');
+ host.textContent='Kayıtlar okunuyor…';
+ try{
+ const p=sonPaket,def=depo?await faaliyetKaydiniOku(defter):null;
+ const arr=[...(p&&faaliyetKaydiVar(p)?[{...faaliyetOzeti(p),id:''}]:[]),...(def?.liste||[])];
+ host.replaceChildren();
+ if(admin){
+   if(p)arr.push(...arsivBasliklari(p,''));
+   for(const kayit of def?.liste||[])arr.push(...(kayit.oncekiGruplar||[]));
+ }
+ if(!arr.length)host.textContent='Henüz kayıtlı faaliyet yok.';
+ for(const x of arr.sort((a,b)=>Number(a.bitti)-Number(b.bitti))){
+  const div=document.createElement('div');
+  div.className='satir14';
+  const bilgi=document.createElement('div');bilgi.className='me-auto';
+  const ad=document.createElement('strong');ad.textContent=x.ad;
+  const alt=document.createElement('div');alt.className='small text-muted';
+  alt.textContent=[x.kod,x.yer,x.adim,x.n+' / '+x.adet+' kayıt',!x.id&&x.arsiv==null?'Açık':''].filter(Boolean).join(' • ');
+  bilgi.append(ad,alt);div.append(bilgi);
+  function btn(t,c,fn){const b=document.createElement('button');b.className='btn btn-sm fw-bold '+c;b.textContent=t;b.onclick=fn;div.append(b)}
+  if(!admin)btn(x.bitti?'SONUÇLAR':'DEVAM ET','btn-gri',()=>x.id?faaliyetDegistir(x.id):acikFaaliyeteDon());
+  if(admin||x.bitti)btn('EXCEL İNDİR','btn-outline-success',()=>faaliyetExcelIndir(x.id,x.arsiv));
+  if(!admin&&x.sil)btn('SİL VE YENİ BAŞLA','btn-outline-danger',()=>faaliyetDegistir(x.id,true));
+  host.append(div);
+ }
+ }catch(e){host.textContent='Kayıtlar okunamadı. '+e.message}
+}
+async function faaliyetExcelIndir(id,arsiv){
+ try{
+ if(!id)oturumDurumunuKaydet();
+ const sakli=id?await faaliyetKaydiniOku(kayitKodu(id)):null;
+ if(id&&!sakli)throw Error('Kayıt değişti. Faaliyet listesini yeniden açın.');
+ const p=id?faaliyetPaketiniAc(sakli):sonPaket;
+ if(arsiv!=null){
+   const g=arsivGruplari(p)[arsiv];
+   if(!g)throw Error('Arşiv grubu değişti. Admin sekmesini yeniden açın.');
+   const wb=islenmisExcelWorkbookOlustur(g,[]);
+   return dosyaIndir(new Blob([raporDosyasi(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),[g[0].faaliyetKodu,g[0].faaliyetAdi||'Arşiv'].filter(Boolean).join('_').replace(/[\\/:*?"<>|]/g,'_')+'.xlsx');
+ }
+ const f=p.aktifFaaliyet;
+ // Ön hazırlıkta faaliyet alanları henüz kişi satırlarına yazılmamış olabilir.
+ const liste=faaliyetKisileri(p).map(k=>kayitTamam(k)?k:{
+    ...k,atisYeri:f.atisYeri||k.atisYeri,faaliyetAdi:f.adi||k.faaliyetAdi,
+    faaliyetKodu:f.kod,faaliyetId:f.uid,atisMuduru:f.atisMuduru||k.atisMuduru,
+    tabur:k.kaynakTabur||f.birlik||k.tabur,silah:f.silah||k.silah,
+    hedefTuru:f.hedefTuru,gorevIfaSiniri:f.gorevIfaSiniri,kronometre:!!f.kronometre
+ });
+ if(!liste.length)throw Error('Seçili grupta kişi yok.');
+ if(new Set(liste.map(k=>kursNoNormalizeEt(k.kursNo))).size!==liste.length)throw Error('Tekrarlanan kurs numarası bulundu.');
+ const adlar=new Set(liste.map(k=>k.kaynakExcelAdi));
+ const wb=islenmisExcelWorkbookOlustur(liste,p.yuklenenExcellerListesi.filter(e=>adlar.has(e.dosyaAdi)));
+ const ad=(f.kod+'_'+(f.adi||'Hazırlık')+'_'+(faaliyetOzeti(p).bitti?'Tamamlandı':'Taslak')).replace(/[\\/:*?"<>|]/g,'_').slice(0,100);
+ dosyaIndir(new Blob([raporDosyasi(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),ad+'.xlsx');
+ }catch(e){avisUyar('Excel oluşturulamadı. '+e.message)}
+}
+function sonradanGelenSec(){
+ const sec=$id('gecKisi'),arama=$id('gecAra');
+ const katilmayan=aktifGrupSatirlariniGetir().filter(k=>durumAl(k)!==GELDI&&!girisVar(k));
+ if(!katilmayan.length)return siraUyar('Katılmayan kişi yok.');
+ arama.value='';arama.hidden=katilmayan.length<6;
+ arama.oninput=()=>{
+   const ara=metinTamNormalizeEt(arama.value);
+   const eslesen=katilmayan.filter(k=>metinTamNormalizeEt(k.kursNo+' '+k.ad).includes(ara));
+   const satirlar=document.createDocumentFragment();
+   if(eslesen.length!==1)satirlar.append(new Option(eslesen.length?'Atıcı seçin ('+eslesen.length+')':'Eşleşen kişi yok',''));
+   for(const k of eslesen)satirlar.append(new Option(k.kursNo+' • '+k.ad+' — '+durumAl(k),k.id));
+   sec.replaceChildren(satirlar);
+   sec.disabled=!eslesen.length;
+   sec.onchange();
+ };
+ sec.onchange=()=>{$id('gecOnay').disabled=!sec.value};
+ arama.oninput();
+ $id('gecBilgi').textContent=atisBasladiMi?'Devam eden sıra korunur. Kişi sonraki sıranın ilk açık yoluna alınır.':'Kişi ilk açık yola alınır. Excel sırası korunur.';
+ $id('gec14').showModal();sec.focus();
+}
+function sonradanGelenEkle(){
+ const id=$id('gecKisi').value,p=aktifGrupSatirlariniGetir().find(k=>String(k.id)===id);
+ $id('gec14').close();
+ if(!p||durumAl(p)===GELDI||girisVar(p)||atisKuyrugu.some(k=>String(k.id)===id))return;
+ mevcutYollarVerisiniKorumayaAl();
+ const n=atisBasladiMi?sureYollari().length:0;delete aktifFaaliyet.sonuclarOnaylandi;
+ for(const [no,a] of Object.entries(aktifFaaliyet.yolYoklamalari||{}))aktifFaaliyet.yolYoklamalari[no]=a.filter(k=>k.id!==id);
+ katilimiAyarla(p,GELDI);
+ Object.assign(p,faaliyetAlanlari(p),{yoklamaOnayli:true,puanBos:false});
+ delete atisVerisiKorumaMap[id];
+ atisKuyrugu.splice(n,0,p);
+ aktifFaaliyet.ozelKuyruk=true;
+ aktifFaaliyet.yoklamaKaymasi={id,sira:siraNumarasi};
+ if(!aktifOlanYollariGetir().length){
+   atisAdimGec(3);
+   avisUyar('Gelen kişi listeye eklendi. Devam etmek için açık bir yol ve nezaretçi seçin.');
+   return;
+ }
+ siradakiGrubuYollaraYerlestir(atisBasladiMi);
+ ekranSayaclariniGuncelle();
+}
 
   function secenekSec(grupId, btn) {
     document.querySelectorAll(`#${grupId} .secenek-btn`).forEach(b => b.classList.remove('aktif'));
@@ -5884,27 +6201,26 @@ if (temiz === "") {
     if (adimNo === 2) {
       const seciliSayisi = yuklenenExcellerListesi.filter(ex => ex.secili !== false).length;
       if (yuklenenExcellerListesi.length > 0 && seciliSayisi === 0) {
-        alert("LÜTFEN EN AZ 1 EXCEL GRUBU SEÇİN!");
-        excelGrupSecimModalAc();
+        avisMesaj('Lütfen en az bir Excel grubu seçin.').then(tamam=>{if(tamam)excelGrupSecimModalAc()});
         return;
       }
 
+      aktifFaaliyet.atisYeri=$id('fYer').value.trim();
+      if(!aktifFaaliyet.atisYeri)return avisUyar('Atış yeri boş bırakılamaz.', $id('fYer'));
       const faaliyetAdiInput = document.getElementById('fAdi').value.trim();
       const seciliBirlik = document.getElementById('fBirlikSelect').value;
       const atisMuduruInput = document.getElementById('fAtisMuduru').value.trim();
 
       if (!faaliyetAdiInput) {
-        alert("FAALİYET ADI BOŞ BIRAKILAMAZ!");
-        document.getElementById('fAdi').focus();
+        avisUyar('Faaliyet adı boş bırakılamaz.', $id('fAdi'));
         return;
       }
       if (!seciliBirlik) {
-        alert("LÜTFEN TABUR / BİRLİK SEÇİN!");
+        avisUyar("LÜTFEN TABUR / BİRLİK SEÇİN!");
         return;
       }
       if (!atisMuduruInput) {
-        alert("ATIŞ MÜDÜRÜ BOŞ BIRAKILAMAZ!");
-        document.getElementById('fAtisMuduru').focus();
+        avisUyar('Atış müdürü boş bırakılamaz.', $id('fAtisMuduru'));
         return;
       }
 
@@ -5933,7 +6249,7 @@ if (temiz === "") {
 
     if(imzaSahibi && imzaSahibi!==imzaId())imzaKaldir();
       aktifGrupSatirlariniGetir().forEach(p => {
-        if(!kayitTamam(p))Object.assign(p,faaliyetAlanlari(p));
+        if(!kayitTamam(p))Object.assign(p,faaliyetAlanlari(p));else if(p.faaliyetId&&p.faaliyetId===aktifFaaliyet.uid)p.atisYeri=aktifFaaliyet.atisYeri;
         if(!p.yoklamaDurumu)p.yoklamaDurumu=GELDI;
       });
 
@@ -5957,7 +6273,7 @@ if (temiz === "") {
       aktifExcelGrupBilgisiniGuncelle();
       document.getElementById('fAdi').value = buyukHarfTr(aktifFaaliyet.adi);
       if (aktifFaaliyet.birlik) document.getElementById('fBirlikSelect').value = aktifFaaliyet.birlik;
-      document.getElementById('fAtisMuduru').value = buyukHarfTr(aktifFaaliyet.atisMuduru || "");
+      $id('fYer').value=aktifFaaliyet.atisYeri||'';document.getElementById('fAtisMuduru').value = buyukHarfTr(aktifFaaliyet.atisMuduru || "");
       document.getElementById('fMermi').value = aktifFaaliyet.mermi;
       document.getElementById('fGorevIfaSiniri').value = aktifFaaliyet.gorevIfaSiniri;
       document.getElementById('fYolSayisi').value = aktifFaaliyet.yolSayisi;
@@ -5969,7 +6285,7 @@ if (temiz === "") {
       geriAlButonunuGuncelle();
     }
     oturumDurumunuKaydet();
-    if(document.documentElement.classList.contains('avis-telefon'))document.querySelector('.main-content').scrollTop=0;
+    if(document.querySelector('.main-content'))document.querySelector('.main-content').scrollTop=0;
     else window.scrollTo(0, 0);
   }
 
@@ -6244,12 +6560,12 @@ if (temiz === "") {
     grupSaatiGuncelle(grup.map(k=>atisVerisiKorumaMap[k.id]),an,true);
     saatDugmeleriniGuncelle();oturumDurumunuKaydet();
   }
-  function topluSureSifirla(ileri=false){
+  async function topluSureSifirla(ileri=false){
     if((!sureEtkin()&&!(ileri&&sureVar(ileriSaat())))||(ileri&&!aktifFaaliyet.ciftKronometre))return;
     const liste=ileri?siradakiYerlesim().sonrakiGrup.map(k=>atisVerisiKorumaMap[k.id]).filter(Boolean):sureYollari();
     if(!liste.some(sureVar))return;
     const no=siraNumarasi+(ileri?1:0);
-    if(!confirm(no+'. sıradaki tüm kişisel süreleri ve grup kronometresini sıfırlamak istediğinize emin misiniz? Diğer sıralar ve puanlar korunur.'))return;
+    if(!await avisSor('Sıra süreleri sıfırlansın mı?',no+'. sıranın grup kronometresi ve tüm kişisel süreleri sıfırlanacak. Puanlar ve diğer sıralar korunacak.','Sıfırla','sil','arrow-counterclockwise'))return;
     for(const y of liste){
       y.saatBaslangic=null;y.sureMs=null;
       if(!ileri)kisiAtisVerisiniKaydet(y);
@@ -6269,12 +6585,12 @@ if (temiz === "") {
     grupSaatiGuncelle(sureYollari(),an);
     yolKartlariniCiz();oturumDurumunuKaydet();
   }
-  function saatTikla(idx,sifirla=false){
+  async function saatTikla(idx,sifirla=false){
     const item=aktifYollar[idx];
     if(!sureEtkin()||!item?.kisi||item.kapali||durumAl(item.kisi)!==GELDI)return;
     const an=Date.now();
     if(sifirla) {
-      if(!confirm(item.kisi.kursNo+' numaralı atıcının kronometresini sıfırlamak istediğinize emin misiniz?'))return;
+      if(!await avisSor('Kronometre sıfırlansın mı?',item.kisi.kursNo+' numaralı '+item.kisi.ad+' için ölçülen süre sıfırlanacak. Diğer süreler korunacak.','Sıfırla','sil','arrow-counterclockwise'))return;
       item.saatBaslangic=null;item.sureMs=null;
     }else if(item.saatBaslangic)sureDurdur(item,an);
     else if(!dolu(item.sureMs)&&!sureYollari().some(y=>y.saatBaslangic||dolu(y.sureMs)))return topluSaat(true);
@@ -6321,14 +6637,17 @@ if (temiz === "") {
     $id('btnYoklamaIleri').onclick=()=>yok?atisiBaslat():atisAdimGec(3);
   }
   function atisiBaslat(){
+    if(!aktifFaaliyet.baslamaZamani&&!aktifFaaliyet.atisYeri?.trim()){
+      atisAdimGec(1);return avisUyar('Devam etmek için atış yerini girin.',$id('fYer'));
+    }
     const liste=aktifGrupSatirlariniGetir();
-    if(!liste.length)return alert('Önce bir Excel grubu seçin.');
+    if(!liste.length)return avisUyar('Önce bir Excel grubu seçin.');
     const katilan=liste.some(k=>durumAl(k)===GELDI&&!girisVar(k));
     if(katilan){
       const yollar=aktifOlanYollariGetir();
-      if(!yollar.length)return alert('En az bir aktif yol seçin.');
+      if(!yollar.length)return avisUyar('En az bir aktif yol seçin.');
       const adlar=nezaretciListesi.map(n=>buyukHarfTr(n.ad));
-      if(!adlar.length || yollar.some(y=>!adlar.includes(y.nezaretci)))return alert('Her aktif yola kayıtlı bir nezaretçi atayın.');
+      if(!adlar.length || yollar.some(y=>!adlar.includes(y.nezaretci)))return avisUyar('Her aktif yola kayıtlı bir nezaretçi atayın.');
     }
     aktifFaaliyet.baslamaZamani ||= cihazSaatiniAl();
     saatSeciminiGoster();
@@ -6340,6 +6659,7 @@ if (temiz === "") {
     const liste=aktifGrupSatirlariniGetir();
     aktifFaaliyet.kaynaklar=[...new Set([...(aktifFaaliyet.kaynaklar||[]),...aktifSeciliExcelIdSetiGetir()])];
     const tamam=new Set();
+    const oncekiSira=aktifFaaliyet.ozelKuyruk?atisKuyrugu.map(k=>String(k.id)):[];
     atisKuyrugu=[];
     for(const p of liste){
       if(durumAl(p)!==GELDI){
@@ -6350,6 +6670,7 @@ if (temiz === "") {
         atisKuyrugu.push(p);
       }
     }
+    if(oncekiSira.length)kuyrukSirasiniKoru(oncekiSira);
     tamamlananKisiIdSet=tamam;bitenSayisi=tamam.size;
     const acik=aktifOlanYollariGetir();
     if(!acik.some(y=>!aktifSiraKapaliYolSetiGetir().has(+y.yolNo)))delete siraBazliKapaliYollar[String(siraNumarasi)];
@@ -6389,7 +6710,7 @@ if (temiz === "") {
   }
   function topluYoklamaDurumGuncelle(id,durum) {
     const p=excelTablosu.find(k=>String(k.id)===String(id));if(!p)return;
-    if(girisVar(p)){topluYoklamaListesiniCiz();return alert('Önce tamamlanan sırayı geri alın.');}
+    if(girisVar(p)){topluYoklamaListesiniCiz();return avisUyar('Önce tamamlanan sırayı geri alın.');}
     katilimiAyarla(p,durum);yoklamaDugmesi();oturumDurumunuKaydet();
   }
   function tumuneYoklamaVer(durum) {
@@ -6397,17 +6718,8 @@ if (temiz === "") {
     topluYoklamaListesiniCiz();oturumDurumunuKaydet();
   }
   function siraUyar(metin,odak,onay){
-    const pencere=$id('siraUyari');
-    $id('siraUyariMetin').textContent=metin;
-    if(odak)pencere.addEventListener('close',()=>odak.focus(),{once:true});
-    const form=pencere.querySelector('form');
-    form.onsubmit=e=>{
-      e.preventDefault();
-      form.onsubmit=null;
-      pencere.close();
-      if(onay)onay();
-    };
-    if(!pencere.open)pencere.showModal();
+    const ayar=onay?{baslik:'Kronometre çalışıyor',simge:'stopwatch',eylem:'Tamam',tur:'onay'}:{baslik:'Atış kaydını kontrol edin',odak};
+    avisMesaj(metin,ayar).then(kabul=>{if(kabul&&onay)onay()});
     return false;
   }
 
@@ -6443,7 +6755,7 @@ if (temiz === "") {
     }
     const taslak={...atisVerisiKorumaMap[id],sureMs:anlikSure(y)??null,saatBaslangic:null,ozelNezaretci:y.nezaretci};
     katilmadiKaydet(p,durum);
-    kayitlar.push({id,yol:Number(y.yol),ad:p.ad,kursNo:p.kursNo,durum,sonucId:p.sonucId,onceki,taslak,baslamisti:atisBasladiMi});
+    kayitlar.push({id,kuyrukYeri:atisKuyrugu.findIndex(k=>String(k.id)===id),yol:Number(y.yol),ad:p.ad,kursNo:p.kursNo,durum,sonucId:p.sonucId,onceki,taslak,baslamisti:atisBasladiMi});
     (aktifFaaliyet.yolYoklamalari??={})[siraNumarasi]=kayitlar;
     atisKuyrugu=atisKuyrugu.filter(k=>String(k.id)!==id);
     aktifFaaliyet.yoklamaKaymasi={id,sira:siraNumarasi};
@@ -6520,7 +6832,7 @@ if (temiz === "") {
     yoklamaTaslaginiGeriYukle(p,r);
     // Yol numarası değişebilir. Kişiyi güncel Excel sırasına göre kuyruğa geri al.
     const sira=new Map(excelTablosu.map((k,i)=>[String(k.id),i]));
-    const konum=atisKuyrugu.findIndex(k=>sira.get(String(k.id))>sira.get(r.id));
+    const konum=aktifFaaliyet.ozelKuyruk&&r.kuyrukYeri>=0?r.kuyrukYeri:atisKuyrugu.findIndex(k=>sira.get(String(k.id))>sira.get(r.id));
     atisKuyrugu.splice(konum<0?atisKuyrugu.length:konum,0,p);
     atisBasladiMi=atisBasladiMi||r.baslamisti;
     siradakiGrubuYollaraYerlestir(atisBasladiMi);
@@ -6718,6 +7030,7 @@ let sonProfilKaynakHavuz = [];
   }
 
   function atisOnIzlemeGeriDon() {
+    delete aktifFaaliyet.sonuclarOnaylandi;
     const onIzlemeModal = bootstrap.Modal.getInstance(document.getElementById('atisOnIzlemeModal'));
     if (onIzlemeModal) onIzlemeModal.hide();
     if(!atisKuyrugu.length&&yolYoklamalari().length)return;
@@ -6852,11 +7165,12 @@ let sonProfilKaynakHavuz = [];
     depolananExcellerPanelleriniGuncelle();
   }
 
-  function depolananExcelSil(excelId) {
-    yuklenenExcelKaldir(excelId);
+  async function depolananExcelSil(excelId) {
+    await yuklenenExcelKaldir(excelId);
   }
 
   function atisOnIzlemeOnaylaDevamEt() {
+    aktifFaaliyet.sonuclarOnaylandi=true;oturumDurumunuKaydet();
     const onIzlemeModal = bootstrap.Modal.getInstance(document.getElementById('atisOnIzlemeModal'));
     if (onIzlemeModal) onIzlemeModal.hide();
 
@@ -7431,23 +7745,23 @@ let sonProfilKaynakHavuz = [];
     const adVal = buyukHarfTr(document.getElementById('pAd').value.trim());
 
     if (!kursNoVal) {
-      alert("KURS NO ZORUNLUDUR!");
+      avisUyar("KURS NO ZORUNLUDUR!");
       document.getElementById('pKursNo').focus();
       return;
     }
     if (!adVal) {
-      alert("ADI SOYADI ZORUNLUDUR!");
+      avisUyar("ADI SOYADI ZORUNLUDUR!");
       document.getElementById('pAd').focus();
       return;
     }
 
-    if(arsivlenmisAtisSonuclari.some(k=>kursNoNormalizeEt(k.kursNo)===kursNoNormalizeEt(kursNoVal)&&String(k.id)!==String(duzenlenenId)))return alert('Bu kurs no arşivde kayıtlı.');
-    if(duzenlenenId && arsivlenmisAtisSonuclari.some(k=>String(k.id)===String(duzenlenenId)&&kursNoNormalizeEt(k.kursNo)!==kursNoNormalizeEt(kursNoVal)))return alert('Arşivdeki kişinin kurs numarası değiştirilemez.');
+    if(arsivlenmisAtisSonuclari.some(k=>kursNoNormalizeEt(k.kursNo)===kursNoNormalizeEt(kursNoVal)&&String(k.id)!==String(duzenlenenId)))return avisUyar('Bu kurs no arşivde kayıtlı.');
+    if(duzenlenenId && arsivlenmisAtisSonuclari.some(k=>String(k.id)===String(duzenlenenId)&&kursNoNormalizeEt(k.kursNo)!==kursNoNormalizeEt(kursNoVal)))return avisUyar('Arşivdeki kişinin kurs numarası değiştirilemez.');
     const cakisanKayit = excelTablosu.find(k =>
       kursNoNormalizeEt(k.kursNo) === kursNoNormalizeEt(kursNoVal) && String(k.id) !== String(duzenlenenId)
     );
     if (cakisanKayit) {
-      alert(`"${kursNoVal}" KURS NO ZATEN KAYITLI (${buyukHarfTr(cakisanKayit.ad)})! KURS NO BENZERSİZ (PRIMARY KEY) OLMALIDIR.`);
+      avisUyar(`${kursNoVal} kurs numarası ${cakisanKayit.ad} adına kayıtlı. Her kursiyer için farklı bir numara girin.`);
       document.getElementById('pKursNo').focus();
       return;
     }
@@ -7506,8 +7820,9 @@ let sonProfilKaynakHavuz = [];
     personelTablosunuCiz();
   }
 
-  function kayitSil(id) {
-    if (!confirm("BU KURSİYER KAYDI LİSTEDEN SİLİNSİN Mİ?")) return;
+  async function kayitSil(id) {
+    const kisi=excelTablosu.find(k=>String(k.id)===String(id));
+    if(!kisi||!await avisSor('Kursiyer silinsin mi?',kisi.kursNo+' numaralı '+kisi.ad+' bu oturumun listesinden silinecek.','Kursiyeri sil','sil'))return;
     const silinecek = excelTablosu.find(k => String(k.id) === String(id));
     if (silinecek && silinecek.kaynakExcelId) {
       const ex = yuklenenExcellerListesi.find(item => item.id === silinecek.kaynakExcelId);
@@ -7526,7 +7841,7 @@ let sonProfilKaynakHavuz = [];
   function topluRutbeUygula() {
     const yeniRutbe = buyukHarfTr(document.getElementById('topluYeniRutbeInput').value.trim());
     if (!yeniRutbe) {
-      alert("LÜTFEN BİR RÜTBE SEÇİN VEYA YAZIN!");
+      avisUyar("LÜTFEN BİR RÜTBE SEÇİN VEYA YAZIN!");
       return;
     }
     aktifGrupSatirlariniGetir().forEach(p => {
@@ -7604,12 +7919,12 @@ let sonProfilKaynakHavuz = [];
     const adVal = buyukHarfTr(document.getElementById('gAd').value.trim());
 
     if (!adVal) {
-      alert("NEZARETÇİ ADI SOYADI ZORUNLUDUR!");
+      avisUyar("NEZARETÇİ ADI SOYADI ZORUNLUDUR!");
       return;
     }
 
     if(nezaretciListesi.some(n=>String(n.id)!==String(duzenlenenId)&&metinTamNormalizeEt(n.ad)===metinTamNormalizeEt(adVal))){
-      alert('Bu ad zaten kayıtlı. Aynı adlı kişiler için ayırt edici bir ek kullanın.');return;
+      avisUyar('Bu ad zaten kayıtlı. Aynı adlı kişiler için ayırt edici bir ek kullanın.');return;
     }
     if (duzenlenenId) {
       const mevcut = nezaretciListesi.find(g => String(g.id) === String(duzenlenenId));
@@ -7652,8 +7967,9 @@ let sonProfilKaynakHavuz = [];
     nezaretciTablosunuCiz();
   }
 
-  function nezaretciSil(id) {
-    if (!confirm("BU NEZARETÇİ SİLİNSİN Mİ?")) return;
+  async function nezaretciSil(id) {
+    const kisi=nezaretciListesi.find(g=>String(g.id)===String(id));
+    if(!kisi||!await avisSor('Nezaretçi silinsin mi?',kisi.ad+' kayıtlı nezaretçilerden silinecek.','Nezaretçiyi sil','sil'))return;
     nezaretciListesi = nezaretciListesi.filter(g => String(g.id) !== String(id));
     kaliciVerileriKaydet();
     nezaretciTablosunuCiz();
@@ -7743,7 +8059,7 @@ let sonProfilKaynakHavuz = [];
 
   function yerelNokta(r,cx,cy){
     const x=(cx-r.left)/r.width,y=(cy-r.top)/r.height;
-    return document.documentElement.classList.contains('avis-telefon')&&matchMedia('(orientation: portrait)').matches
+    return document.documentElement.classList.contains('avis-yan')
       ?{x:y,y:1-x}:{x,y};
   }
   function imzaCanvasHazirla(canvasId) {
@@ -7824,8 +8140,8 @@ let sonProfilKaynakHavuz = [];
   }
   function imzaAl(id){
     const c=$id(id);
-    if(!imzaDolu(c)){alert('Lütfen önce imza alanına imza atın.');return false;}
-    if(!imzaId()){alert('Önce faaliyetin atış müdürünü girin.');return false;}
+    if(!imzaDolu(c)){avisUyar('Lütfen önce imza alanına imza atın.');return false;}
+    if(!imzaId()){avisUyar('Önce faaliyetin atış müdürünü girin.');return false;}
     kayitliImzaDataUrl=c.toDataURL('image/png');
     imzaSahibi=imzaId();imzaDefteri[imzaSahibi]=kayitliImzaDataUrl;
     ekranSayaclariniGuncelle();oturumDurumunuKaydet();return true;
@@ -7847,8 +8163,8 @@ let sonProfilKaynakHavuz = [];
   // Ekran, Excel ve PDF aynı kayıtları ve aynı sütun sırasını kullanır.
   function raporTablosu(liste,tarih,profil=null) {
     const sureli=liste.some(sureliKayit);
-    const head=[...raporBaslik,...(sureli?['ATIŞ SÜRESİ']:[])];
-    const widths=[10,17,15,28,18,18,19,19,22,13,25,19,17,19,...(sureli?[18]:[])];
+    const head=[...raporBaslik,...(sureli?['ATIŞ SÜRESİ']:[]),'ATIŞ YERİ'];
+    const widths=[10,17,15,28,18,18,19,19,22,13,25,19,17,19,...(sureli?[18]:[]),20];
     const rows=liste.map((k,i)=>raporSatiri(k,i+1,tarih,sureli).satir);
     const times=liste.map(k=>k.sureMs);
     if(profil){
@@ -7931,7 +8247,7 @@ let sonProfilKaynakHavuz = [];
     const ilk=veri.push(d.head);renkler.set(ilk,3);
     const ws=XLSX.utils.aoa_to_sheet(veri.concat(d.rows));
     ws['!merges']=birlesim;ws['!renkler']=renkler;
-    ws['!cols']=[12,20,19,31,20,18,19,22,26,19,28,24,21,23,...(d.sureli?[19]:[]),16,14].map(wch=>({wch}));
+    ws['!cols']=[12,20,19,31,20,18,19,22,26,19,28,24,21,23,...(d.sureli?[19]:[]),28,16,14].map(wch=>({wch}));
     ws['!rows']=veri.map(()=>({hpt:23}));
     ws['!autofilter']={ref:'A'+ilk+':'+XLSX.utils.encode_cell({r:ilk+d.rows.length-1,c:n-1})};
     for(let i=0;i<d.rows.length;i++){
@@ -7943,7 +8259,7 @@ let sonProfilKaynakHavuz = [];
     return raporDosyasi(wb);
   }
   function bolukIndir(tur){
-    if(!bolukTablosu.length)return alert('Bu seçimde indirilecek kayıt yok.');
+    if(!bolukTablosu.length)return avisUyar('Bu seçimde indirilecek kayıt yok.');
     const b=$id(tur==='pdf'?'bolukPdf':'bolukExcel');
     try{
       b.disabled=true;
@@ -7951,12 +8267,12 @@ let sonProfilKaynakHavuz = [];
       const ad=($id('bolukBirim').value||$id('bolukKaynak').value||'Tum-Birlikler').replace(/[\\/:*?"<>|]/g,'-').slice(0,70);
       const blob=tur==='pdf'?tabloPdf([d]):new Blob([bolukExcelDosyasi(d)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
       dosyaIndir(blob,'Boluk-Profili-'+ad+'-'+Date.now()+'.'+tur);
-    }catch(e){console.error(e);alert('Bölük raporu oluşturulamadı. '+e.message);}
+    }catch(e){console.error(e);avisUyar('Bölük raporu oluşturulamadı. '+e.message);}
     finally{b.disabled=!bolukTablosu.length;}
   }
   function raporYazdirAc(){
     raporVerisi=tumTutanaklar();
-    if(!raporVerisi.length)return alert('Rapor için kayıt yok.');
+    if(!raporVerisi.length)return avisUyar('Rapor için kayıt yok.');
     raporOnizle(0);
     bootstrap.Modal.getOrCreateInstance($id('raporModal')).show();
   }
@@ -8114,7 +8430,7 @@ let sonProfilKaynakHavuz = [];
       const n=pdf.getNumberOfPages();
       for(let i=1;i<=n;i++){pdf.setPage(i);pdf.setFontSize(8);pdf.setTextColor(90);pdf.text(`${i} / ${n}`,105,291,{align:'center'});}
       dosyaIndir(pdf.output('blob'),'Atici-Profil-'+Date.now()+'.pdf');
-    }catch(e){console.error(e);alert('PDF oluşturulamadı. Yazdır seçeneğini kullanabilirsiniz. '+e.message);}
+    }catch(e){console.error(e);avisUyar('PDF oluşturulamadı. Yazdır seçeneğini kullanabilirsiniz. '+e.message);}
     finally{b.disabled=false;}
   }
 
@@ -8172,7 +8488,7 @@ let sonProfilKaynakHavuz = [];
   function bolukAc(yeniSecim=false){
     const el=$id('bolukModal');
     bolukHavuz=tumIslenmisKayitlariGetir();
-    if(!bolukHavuz.length)return alert('Listelenecek kayıt bulunamadı.');
+    if(!bolukHavuz.length)return avisUyar('Listelenecek kayıt bulunamadı.');
     const alanlar=[['bolukBirim','tabur','Tüm birlikler'],['bolukKaynak','kaynakExcelAdi','Tüm Excel listeleri'],['bolukFaaliyet','faaliyetAdi','Tüm faaliyetler']];
     for(const [id,key,title] of alanlar){
       const select=$id(id),deger=select.value;
@@ -8583,6 +8899,7 @@ const kYuzdeStr = kiyaslanabilirMi ? s.basariYuzde.toFixed(1).replace('.', ',') 
                 <tr><th class="bg-light w-40">RÜTBE</th><td class="fw-bold">${htmlGuvenliMetin(rutbeGoster)}</td></tr>
                 <tr><th class="bg-light">KURS NO</th><td class="fw-bold">${htmlGuvenliMetin(String(k.kursNo))}</td></tr>
                 <tr><th class="bg-light">TABUR / BİRLİK</th><td class="fw-bold">${htmlGuvenliMetin(bolukAdiGoster)}</td></tr>
+                <tr><th class="bg-light">ATIŞ YERİ</th><td>${htmlGuvenliMetin(k.atisYeri||"BELİRTİLMEDİ")}</td></tr>
                 <tr><th class="bg-light">FAALİYET ADI</th><td>${htmlGuvenliMetin(buyukHarfTr(k.faaliyetAdi || "-"))}</td></tr>
                 <tr><th class="bg-light">SİLAH TÜRÜ</th><td>${htmlGuvenliMetin(buyukHarfTr(k.silah || ""))}</td></tr>
                 <tr><th class="bg-light">FİŞEK / İSABET</th><td class="fw-bold">${s.fisek} FİŞEK • ${s.katildiMi ? (s.sonucVarMi ? `${s.isabet} İSABET` : '-') : htmlGuvenliMetin(s.durum)}</td></tr>
@@ -8683,7 +9000,7 @@ aktifProfilVerisi = {
       ["GÖREV İFA", s.gorevIfa, "YOKLAMA DURUMU", s.durum],
       ["NEZARETÇİ", nezaretciAdi, "ATIŞ MÜDÜRÜ", atisMuduruAdi],
       ["TARİH", tarihSaat, "KAYNAK LİSTE", k.kaynakExcelAdi ? buyukHarfTr(k.kaynakExcelAdi) : "-"],
-      ["NOT",k.not||"BELİRTİLMEDİ","",""],
+      ["NOT",k.not||"BELİRTİLMEDİ","ATIŞ YERİ",k.atisYeri||"BELİRTİLMEDİ"],
       ["KIYASLAMA ÖZETİ", "", "", ""],
       ["GENEL SIRALAMA", v.kiyaslanabilirMi ? `${v.seciliSira} / ${v.siraliListe.length}` : "-", "ÜST DİLİM", v.kiyaslanabilirMi ? `%${v.ustYuzdeDilimStr} (${v.gecilenSayisi} ATICI GERİDE)` : "-"],
       ["TABUR / BİRLİK SIRASI", v.kiyaslanabilirMi ? `${v.bolukSira} / ${v.bolukToplam}` : "-", "BÖLÜK ORTALAMASI", `${v.bolukOrtPuanStr} PUAN`],
@@ -8698,7 +9015,7 @@ aktifProfilVerisi = {
       { s: { r: 1, c: 0 }, e: { r: 1, c: 1 } },
       { s: { r: 1, c: 2 }, e: { r: 1, c: 3 } },
       { s: { r: 3, c: 0 }, e: { r: 3, c: 3 } },
-      { s: { r: 12, c: 1 }, e: { r: 12, c: 3 } },
+      
       { s: { r: 13, c: 0 }, e: { r: 13, c: 3 } }
     ];
     wsProfil['!cols'] = [{ wch: 28 }, { wch: 26 }, { wch: 26 }, { wch: 28 }];
@@ -8706,7 +9023,7 @@ aktifProfilVerisi = {
     if(sureliKayit(k)&&k.sureMs>0)wsProfil.D3.z='[h]:mm:ss.000';
     const sureliGecmis=v.kisiTumAtislari.some(g=>sureliKayit(g.kayit));
     const gecmisAoa = [
-      ["TARİH", "FAALİYET ADI", "TABUR / BİRLİK", "SİLAH TÜRÜ", "FİŞEK", "PUAN", "İSABET", "BAŞARI %", "GÖREV İFA", "YOKLAMA DURUMU", "NEZARETÇİ",...(sureliGecmis?["ATIŞ SÜRESİ"]:[])]
+      ["TARİH", "FAALİYET ADI", "TABUR / BİRLİK", "SİLAH TÜRÜ", "FİŞEK", "PUAN", "İSABET", "BAŞARI %", "GÖREV İFA", "YOKLAMA DURUMU", "NEZARETÇİ",...(sureliGecmis?["ATIŞ SÜRESİ"]:[]),"ATIŞ YERİ"]
     ];
     v.kisiTumAtislari.forEach(g => {
       gecmisAoa.push([
@@ -8721,14 +9038,14 @@ aktifProfilVerisi = {
         g.skor.gorevIfa,
         g.skor.durum,
         buyukHarfTr(nezaretciMetni(g.kayit))
-        ,...(sureliGecmis?[g.kayit.sureMs>0?g.kayit.sureMs/86400000:0]:[])
+        ,...(sureliGecmis?[g.kayit.sureMs>0?g.kayit.sureMs/86400000:0]:[]), g.kayit.atisYeri
       ].map(v=>dolu(v)?v:"BELİRTİLMEDİ"));
     });
     const wsGecmis = XLSX.utils.aoa_to_sheet(gecmisAoa);
     if(sureliGecmis)for(let r=2;r<=gecmisAoa.length;r++)if(wsGecmis['L'+r].v>0)wsGecmis['L'+r].z='[h]:mm:ss.000';
     wsGecmis['!cols'] = [
       { wch: 18 }, { wch: 24 }, { wch: 18 }, { wch: 14 }, { wch: 8 },
-      { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 16 }, { wch: 22 }, {wch:18}
+      { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 16 }, { wch: 22 }, ...(sureliGecmis?[{wch:18}]:[]), {wch:30}
     ];
 
 
@@ -8742,7 +9059,7 @@ aktifProfilVerisi = {
     try{
       const blob=new Blob([raporDosyasi(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
       dosyaIndir(blob,`ATICI_PROFIL_${temizKursNo}_${temizAd}_${tarihStr}.xlsx`);
-    }catch(e){alert('Kişisel Excel indirilemedi. '+e.message);}
+    }catch(e){avisUyar('Kişisel Excel indirilemedi. '+e.message);}
   }
 
   function aticiProfilPdfIndir() {
@@ -9456,7 +9773,7 @@ aktifProfilVerisi = {
 <aside id="yrd-uyari" class="yrd-sifirla"><strong>Oturumu Sıfırla (Yeni Excel)</strong>Mevcut listeleri, arşiv sonuçlarını ve imzaları siler. Yeni bir dosya ekleyecekseniz <b>Excel Ekle</b> seçeneğini kullanın.<br><button type="button" onclick="yardimBolumeGit('yrd-sifirla')">Sıfırlamadan önce neleri kaydetmeliyim?</button></aside><div id="yardimBosAramaUyarisi" class="yrd-uyari-kutusu text-center" style="display:none">Eşleşen bölüm bulunamadı. Daha kısa bir sözcük deneyin.</div>
 <section id="yrd-akis" class="yrd-bolum yrd-arama-hedef" data-yrd-arama="başlangıç çevrimdışı internet mobil otomatik kayıt devam et"><div class="yrd-bolum-baslik"><h5>1. İlk kullanım ve ana ekran</h5><span class="yrd-bolum-kod">Bölüm 1</span></div>
 <div class="yrd-uygulama"><strong>Örnek faaliyet</strong> &nbsp; İki dosyadaki sekiz kursiyerin yoklamasını alıp beş katılımcının sonuçlarını kaydedeceğiz. Ekranlardaki adlar ve sonuçlar örnektir. Görsele dokunarak büyütebilir, ayrıntılar için tekrar dokunup kaydırabilirsiniz.</div>
-<ol class="yrd-adimlar"><li><strong>index.html</strong> dosyasını tarayıcıda açın. Açılışı geçmek için görsele dokunun. İlk kullanımda Excel listesini yükleyin. Kayıtlı oturumunuz varsa aynı cihaz, tarayıcı profili ve dosya konumuyla açın.</li><li><strong>Kursiyer</strong> ve <strong>Nezaretçiler</strong> listelerini kontrol edin. <strong>Admin</strong> panelinde birliğinizi tanımlayın. <strong>Yeni Atış Başlat</strong> ile faaliyet bilgilerine geçin.</li><li>Faaliyet sürüyorsa devam kartından kaldığınız sıraya dönün. Tamamlanan kayıtları <strong>Sonuçlar &amp; Rapor</strong> ekranında inceleyin. Excel ve PDF dosyalarını Admin panelinden indirebilirsiniz.</li></ol>
+<ol class="yrd-adimlar"><li><strong>index.html</strong> dosyasını tarayıcıda açın. Açılışı geçmek için görsele dokunun. İlk kullanımda Excel listesini yükleyin. Kayıtlı oturumunuz varsa aynı cihaz, tarayıcı profili ve dosya konumuyla açın.</li><li><strong>Kursiyer</strong> ve <strong>Nezaretçiler</strong> listelerini kontrol edin. <strong>Admin</strong> panelinde birliğinizi tanımlayın. <strong>Atış Ekranı</strong> ile faaliyet bilgilerine geçin.</li><li>Faaliyet sürüyorsa devam kartından kaldığınız sıraya dönün. Tamamlanan kayıtları <strong>Sonuçlar &amp; Rapor</strong> ekranında inceleyin. Excel ve PDF dosyalarını Admin panelinden indirebilirsiniz.</li></ol>
 <figure class="yrd-kare" style="max-width:910px">
     <button type="button" class="yrd-resim" aria-label="Ana ekran görselini aç" onclick="kilavuzGorselAc(this)">
       <img width="1922" height="1052" loading="lazy" decoding="async" data-baslik="01 · Ana ekran" alt="Seçili kursiyer ve kayıtlı nezaretçi sayılarını ana ekrandan kontrol edin." src="data:image/webp;base64,${$id('gorsel-anaekran').textContent}">
@@ -9514,6 +9831,9 @@ aktifProfilVerisi = {
 
 <button type="button" class="yrd-yukari-don" onclick="yardimAramayiTemizle()">↑ Kılavuz başına dön</button></section>
 <section id="yrd-sifirla" class="yrd-bolum yrd-arama-hedef" data-yrd-arama="admin sıfırlama baştan başla iptal veri kaybı silme excel indir kaydet"><div class="yrd-bolum-baslik"><h5>5. Oturumu Sıfırla (Yeni Excel) ne zaman kullanılır?</h5><span class="yrd-bolum-kod">Bölüm 5</span></div>
+<div class="yrd-uygulama"><strong>Birden çok faaliyet için oturumu sıfırlamayın.</strong> Atış Ekranı → Yeni Atış Başlat ile aynı kursiyerlerden boş bir faaliyet oluşturun. Atış yerini girin. Eski faaliyete dönmek için Atış Ekranı listesindeki kodu ve sırayı kontrol edip Devam Et düğmesini kullanın. Başka bir faaliyete geçişte çalışan kronometreler varsa Duraklat ve kaydet seçeneği çıkar. Vazgeçerseniz süreler çalışmaya devam eder. Geri döndüğünüzde duraklatılan ölçümleri başlat düğmesiyle sürdürebilirsiniz. Sil ve Yeni Başla yalnızca başlamamış hazırlıklarda onayla kullanılabilir.</div>
+<div class="yrd-uygulama"><strong>Sonradan gelen atıcı</strong> Yerleşimde Sonradan Gelen düğmesine basın, kurs numarasını doğrulayın ve Geldi • Sıraya Al seçeneğine dokunun. Örneğin 001 numaralı kişi ikinci sırada geldiyse ilk açık yola alınır. Sıra başladıysa sıradaki grubun başına geçer. Excel satırı değişmez.</div>
+<div class="yrd-uygulama"><strong>Faaliyet çıktısı</strong> Admin ekranında faaliyet adını ve kodunu bulun. Excel İndir sadece o faaliyeti verir. Süre ölçülüyorsa atış yeri süre sütunundan sonra gelir. Onaylanmamış puanlar sonuca eklenmez. Tarayıcı veya uygulama verilerini silmek cihazdaki faaliyetleri kaldırır.</div>
 <div class="yrd-uygulama"><strong>Önce amacınızı belirleyin.</strong> Yeni gelen taburun dosyasını mevcut sonuçlara eklemek için Excel Ekle seçeneğini kullanın. Önceden yüklediğiniz bir tabura geçmek için Excel Grubu Seç yeterlidir. Oturumu Sıfırla, mevcut listeleri tamamen kaldırarak yeni bir oturum açar.</div>
 <ol class="yrd-adimlar"><li>Açık bir sıra varsa önce sonuçlarını ve harcanan fişekleri kontrol edip kaydedin. Devam eden sayaçlar ve henüz onaylanmamış girişler, indirdiğiniz dosyadan geri yüklenemez.</li><li><strong>Admin → Yeni İşlenmiş Excel İndir</strong> ile tüm listeleri dışarı alın. İndirilen dosyayı açın. Son kişinin kurs numarasını, her listenin satır sayısını, süreleri ve genel mühimmatı kontrol edin. Tek taburun profil dosyası diğer taburların kayıtlarını içermez.</li><li>İmzalı tutanak gerekiyorsa atış müdürünün imzasını kaydedin. <strong>PDF Rapor Oluştur → PDF İndir</strong> yoluyla belgeyi alın. İmza alanını ve son sayfayı kontrol edin.</li><li>Admin panelinde <strong>Oturumu Sıfırla (Yeni Excel)</strong> düğmesine basın. Emin değilseniz açılan onay penceresinde <strong>İptal</strong> seçin. Onay verirseniz uygulama Excel yükleme ekranına döner. Bu işlem için Geri Al kullanılamaz.</li><li>Yeni Excel’i seçin. Dosya adının, kursiyer sayısının ve seçili dosyaların doğru olduğunu görün. Yeni bir faaliyet kurarken birlik ve nezaretçi atamalarını tekrar kontrol edin.</li></ol>
 <figure class="yrd-kare" style="max-width:910px">
@@ -9521,7 +9841,7 @@ aktifProfilVerisi = {
       <img width="1846" height="98" loading="lazy" decoding="async" data-baslik="05 · Oturum sıfırlama" alt="Admin panelindeki kırmızı çerçeveli düğme. Bu kılavuzdaki görsele dokunmak yalnızca görseli açar." src="data:image/webp;base64,${$id('gorsel-sifirla').textContent}">
     </button>
     <figcaption><span><b>Görsel 05</b> Admin panelindeki kırmızı çerçeveli düğme. Bu kılavuzdaki görsele dokunmak yalnızca görseli açar.</span><button class="yrd-resim-ac" type="button" onclick="kilavuzGorselAc(this)"><i class="bi bi-zoom-in" aria-hidden="true"></i> Büyüt</button></figcaption></figure>
-<div class="yrd-ornek-tablo" tabindex="0"><table class="yrd-tablo"><thead><tr><th scope="col">İşlem sonrası</th><th scope="col">Kapsam</th></tr></thead><tbody><tr><td>Oturumdan silinir</td><td>Kursiyer listeleri, sonuçlar, arşiv ve imzalar</td></tr><tr><td>Baştan başlar</td><td>Faaliyet sayacı, sıradaki kişiler, yol atamaları ve geri alma geçmişi</td></tr><tr><td>Cihaz kaydında kalır</td><td>Kayıtlı birlik ve nezaretçi adları</td></tr><tr><td>Dosyalarda korunur</td><td>Yüklediğiniz asıl Excel ve daha önce indirdiğiniz belgeler</td></tr></tbody></table></div>
+<div class="yrd-ornek-tablo" tabindex="0"><table class="yrd-tablo"><thead><tr><th scope="col">İşlem sonrası</th><th scope="col">Kapsam</th></tr></thead><tbody><tr><td>Oturumdan silinir</td><td>Kursiyer listeleri, sonuçlar, arşiv ve imzalar</td></tr><tr><td>Baştan başlar</td><td>Sıradaki kişiler, yol atamaları ve geri alma geçmişi</td></tr><tr><td>Cihaz kaydında kalır</td><td>Kayıtlı birlik ve nezaretçi adları</td></tr><tr><td>Dosyalarda korunur</td><td>Yüklediğiniz asıl Excel ve daha önce indirdiğiniz belgeler</td></tr></tbody></table></div>
 <div class="yrd-uygulama"><strong>Örnek</strong> &nbsp; İlk taburun dört kişisi tamamlandı, ikinci taburun dört kişisi bekliyor. Sekiz kişilik tek sonuç dosyası istiyorsanız ikinci grubu seçerek devam edin. Bir sonraki dönemin kayıtlarına başlamak için önce sekiz kişinin çıktısını doğrulayıp ardından sıfırlayın.</div><button type="button" class="yrd-yukari-don" onclick="yardimAramayiTemizle()">↑ Kılavuz başına dön</button></section>
 <section id="yrd-personel" class="yrd-bolum yrd-arama-hedef" data-yrd-arama="sil toplu değiştir profil manuel"><div class="yrd-bolum-baslik"><h5>6. Kursiyer ekleme, arama ve rütbe</h5><span class="yrd-bolum-kod">Bölüm 6</span></div>
 <ol class="yrd-adimlar"><li>Kursiyer ekranında seçili listeleri ve kursiyer sayısını kontrol edin. <strong>Tüm Yüklenenleri Göster</strong> ile diğer dosyaları da görebilirsiniz. Ad veya kurs numarasıyla arayın.</li><li>Elle kayıt için rütbeyi gerekiyorsa girin. Kurs numarasını, adı ve soyadı yazıp <strong>Kursiyer Ekle</strong> düğmesini kullanın. Kayıt ilk seçili Excel’e eklenir. Doğru listeyi önce seçin.</li><li><strong>Tüm Rütbeleri Değiştir</strong> seçili gruptaki herkesi etkiler. Arama sonucunda yalnızca bir isim görünse bile önce grup seçimini kontrol edin.</li><li><strong>Profil</strong> kişisel sonuçları açar. <strong>Sil</strong> işlemini onaylamadan önce ad ve kurs numarasını karşılaştırın. Yalnızca yoklamada bulunmayan birini listeden silmeyin.</li></ol>
@@ -9538,7 +9858,7 @@ aktifProfilVerisi = {
     </button>
     <figcaption><span><b>Görsel 07</b> Örnekte iki nezaretçi üç yola atanacak.</span><button class="yrd-resim-ac" type="button" onclick="kilavuzGorselAc(this)"><i class="bi bi-zoom-in" aria-hidden="true"></i> Büyüt</button></figcaption></figure><button type="button" class="yrd-yukari-don" onclick="yardimAramayiTemizle()">↑ Kılavuz başına dön</button></section>
 <section id="yrd-kurulum" class="yrd-bolum yrd-arama-hedef" data-yrd-arama="atış müdürü hedef türü silah fişek yol sayısı görev ifa başarı eşiği"><div class="yrd-bolum-baslik"><h5>8. Faaliyet bilgileri, puan ve kronometre seçimi</h5><span class="yrd-bolum-kod">Bölüm 8</span></div>
-<ol class="yrd-adimlar"><li><strong>Yeni Atış Başlat</strong> ekranının üstünde dosyaları ve toplam kişi sayısını kontrol edin. Gerekiyorsa <strong>Excel Grubu Seç / Değiştir</strong> ile düzeltin.</li><li>Faaliyet adını, tabur veya birliği ve atış müdürünü girin. Birlik listede yoksa <strong>+ Ekle</strong> seçeneğini kullanın. Silah türü ile hedef türünü seçin.</li><li>Faaliyet için belirlenmiş fişek sayısını, başarı eşiğini ve yol sayısını girin. Sabit hedefte bir yoldaki hedef sayısını da belirtin.</li><li>Süre kaydı gerekiyorsa <strong>Kronometre</strong> anahtarını faaliyet başlamadan açın. Açık olduğunda her katılımcının süresi zorunludur. Sonraki grubu önceden başlatmak için altta açılan <strong>Çift Kronometre</strong> anahtarını da etkinleştirin. Faaliyet başlayınca iki ayar da kilitlenir.</li></ol>
+<ol class="yrd-adimlar"><li><strong>Atış Ekranı</strong> ekranının üstünde dosyaları ve toplam kişi sayısını kontrol edin. Gerekiyorsa <strong>Excel Grubu Seç / Değiştir</strong> ile düzeltin.</li><li>Faaliyet adını, tabur veya birliği ve atış müdürünü girin. Birlik listede yoksa <strong>+ Ekle</strong> seçeneğini kullanın. Silah türü ile hedef türünü seçin.</li><li>Faaliyet için belirlenmiş fişek sayısını, başarı eşiğini ve yol sayısını girin. Sabit hedefte bir yoldaki hedef sayısını da belirtin.</li><li>Süre kaydı gerekiyorsa <strong>Kronometre</strong> anahtarını faaliyet başlamadan açın. Açık olduğunda her katılımcının süresi zorunludur. Sonraki grubu önceden başlatmak için altta açılan <strong>Çift Kronometre</strong> anahtarını da etkinleştirin. Faaliyet başlayınca iki ayar da kilitlenir.</li></ol>
 <figure class="yrd-kare" style="max-width:910px">
     <button type="button" class="yrd-resim" aria-label="Faaliyet bilgileri görselini aç" onclick="kilavuzGorselAc(this)">
       <img width="1922" height="1328" loading="lazy" decoding="async" data-baslik="08 · Faaliyet bilgileri" alt="Örnek formda üç yol, kişi başı üç fişek ve iki isabetlik başarı eşiği seçili." src="data:image/webp;base64,${$id('gorsel-kurulum').textContent}">
@@ -10799,9 +11119,92 @@ SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 </script>
-<dialog id="siraUyari" aria-labelledby="siraUyariMetin" role="alertdialog">
-  <p id="siraUyariMetin" class="mb-3"></p>
-  <form method="dialog" class="text-end"><button class="btn btn-dark fw-bold px-4" autofocus>TAMAM</button></form>
+<style>
+#siraUyari{padding:0;width:min(430px,92vw);border:1px solid #d9e0e6;border-radius:13px;max-height:calc(100dvh - 32px);box-shadow:0 18px 55px #10182040;background:#fff;color:#202b36;text-transform:none;overflow:hidden}
+#siraUyari:not([open]){display:none}
+#siraUyari[open]{display:flex;flex-direction:column}
+#siraUyari::backdrop{background:rgba(15,25,36,.50)}
+#siraUyari .avis-mesaj-bas{display:flex;gap:11px;align-items:center;margin:0 20px;padding:18px 0 13px;border-bottom:1px solid #dce3e9;flex-shrink:0}
+#siraUyari .avis-mesaj-bas i{border-radius:9px;background:#e9f0f7;color:#294863;width:35px;height:35px;display:grid;place-items:center;font-size:19px;flex:none}
+#siraUyari[data-tur="dikkat"] .avis-mesaj-bas i{background:#fff3dc;color:#79520b}
+#siraUyari[data-tur="sil"] .avis-mesaj-bas i{background:#fceaea;color:#a52c38}
+#avisMesajBaslik{font-size:17px;line-height:1.25;font-weight:700;margin:0;overflow-wrap:anywhere}
+#siraUyari #siraUyariMetin{font-size:15px;line-height:1.55;font-weight:400;padding:16px 20px;white-space:pre-line;overflow:auto;overscroll-behavior:contain;user-select:text;min-height:0;margin:0}
+#siraUyari .avis-mesaj-alt{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:3px 20px 18px;flex-shrink:0}
+#siraUyari .btn{font-size:14px;font-weight:600;padding:8px 16px;min-height:42px;min-width:96px;border-radius:7px}
+#siraUyari .btn:focus{box-shadow:none}
+#siraUyari .btn:focus-visible{outline:2px solid #70879c;outline-offset:2px}
+#gec14{max-height:calc(100dvh - 18px);overflow:auto}
+@media(max-height:400px){#gec14{padding:12px 16px}#gecBilgi{margin-bottom:8px}}
+html.avis-telefon #siraUyari{width:min(430px,calc(var(--en) - 30px));max-height:calc(var(--boy) - 24px)}
+html.avis-telefon.avis-yan #siraUyari{max-width:calc(var(--en) - 30px)}
+.avis-kucuk #siraUyari .avis-mesaj-bas{padding:10px 0}
+.avis-kucuk #siraUyari #siraUyariMetin{padding-block:10px}
+.avis-kucuk #siraUyari .avis-mesaj-alt{padding-bottom:10px}
+@media(prefers-reduced-motion:no-preference){#siraUyari[open]{animation:avisMesajAc .12s ease-out}@keyframes avisMesajAc{from{opacity:.35}to{opacity:1}}}
+</style>
+<dialog id="siraUyari" role="alertdialog" aria-modal="true" aria-labelledby="avisMesajBaslik" aria-describedby="siraUyariMetin" lang="tr">
+ <div class="avis-mesaj-bas"><i id="avisMesajSimge" aria-hidden="true"></i><h2 id="avisMesajBaslik"></h2></div>
+ <p id="siraUyariMetin"></p>
+ <div class="avis-mesaj-alt">
+   <button type="button" id="avisVazgec" class="btn btn-outline-secondary" hidden>Vazgeç</button>
+   <button type="button" id="avisTamam" class="btn btn-dark">Tamam</button>
+ </div>
 </dialog>
+<script>
+// Bir uyarı diğerini ezmez. Kapatma ve geri hareketleri hiçbir zaman onay sayılmaz.
+const avisMesaj = (() => {
+ const kutu=$id('siraUyari'),tamam=$id('avisTamam'),vazgec=$id('avisVazgec');
+ const bekleyen=[];
+ let aktif=null;
+ function siradakiniAc(){
+   if(aktif||!bekleyen.length)return;
+   aktif=bekleyen.shift();
+   const {baslik,metin,eylem,tur,simge}=aktif;
+   $id('avisMesajBaslik').textContent=baslik;
+   $id('siraUyariMetin').textContent=String(metin).trim();
+   $id('avisMesajSimge').className='bi bi-'+(simge||({dikkat:'exclamation-triangle',sil:'trash3',onay:'question-circle'}[tur]||'info-circle'));
+   kutu.dataset.tur=tur;
+   vazgec.hidden=!eylem;
+   tamam.className='btn '+(tur==='sil'?'btn-danger':'btn-dark');
+   tamam.textContent=eylem||'Tamam';
+   kutu.returnValue='';
+   kutu.showModal();
+   $id('siraUyariMetin').scrollTop=0;
+   (eylem?vazgec:tamam).focus({preventScroll:true});
+ }
+ // Üst katmandaki mesajın odağını alttaki Bootstrap formu geri çekmesin.
+ kutu.addEventListener('focusin',e=>e.stopPropagation());
+ kutu.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();kutu.close('vazgec')}});
+ kutu.addEventListener('cancel',e=>{e.preventDefault();kutu.close('vazgec')});
+ vazgec.onclick=()=>kutu.close('vazgec');
+ tamam.onclick=()=>kutu.close('tamam');
+ kutu.addEventListener('close',()=>{
+   if(!aktif)return;
+   const soru=aktif;
+   aktif=null;
+   const onay=kutu.returnValue==='tamam';
+   if(soru.odak?.isConnected)soru.odak.focus();
+   soru.sonuc(onay);
+   siradakiniAc();
+ });
+ return (metin,{baslik='İşlem tamamlanamadı',eylem='',tur='dikkat',simge='',odak}={})=>
+   new Promise(sonuc=>{bekleyen.push({metin,baslik,eylem,tur,simge,odak,sonuc});siradakiniAc()});
+})();
+function avisUyar(metin,odak){
+ const mesaj=String(metin);
+ const normal=mesaj===mesaj.toLocaleUpperCase('tr-TR')?mesaj.charAt(0)+mesaj.slice(1).toLocaleLowerCase('tr-TR').replace(/excel/g,'Excel').replace(/!$/,'.'):mesaj;
+ void avisMesaj(normal,{odak});
+}
+function avisSor(baslik,metin,eylem,tur='onay',simge=''){return avisMesaj(metin,{baslik,eylem,tur,simge})}
+function avisMesajiKapat(){
+ const d=$id('siraUyari');
+ if(d.open){d.close('vazgec');return true}
+ if($id('gec14').open){$id('gec14').close();return true}
+ return false;
+}
+// Gömülü PDF bileşeninden gelebilecek hata uyarıları da aynı kutuyu kullanır.
+window.alert=metin=>avisUyar(/^todo:|^Error in function/i.test(String(metin))?'Belge işlenemedi. Görseli ve dosya biçimini kontrol edin.':metin);
+</script>
 </body>
 </html>
